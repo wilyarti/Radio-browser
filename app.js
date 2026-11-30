@@ -156,21 +156,24 @@ function render() {
   for (const [i, rec] of listened()) { if (!onmap(i)) continue; const x = sx(i), y = sy(i); if (x < -30 || y < -30 || x > W + 30 || y > H + 30) continue;
     ctx.globalAlpha = rec.h ? 1 : 0.7; ctx.beginPath(); ctx.arc(x, y, 4 + Math.min(14, 2.2 * Math.log1p(rec.s / 60)), 0, 7); ctx.stroke(); }
   ctx.globalAlpha = 1;
-  if (sel >= 0 && onmap(sel)) { ctx.strokeStyle = '#ffffff30'; ctx.lineWidth = 1; ctx.beginPath(); for (const h of hits) { if (!onmap(h.i)) continue; ctx.moveTo(sx(sel), sy(sel)); ctx.lineTo(sx(h.i), sy(h.i)); } ctx.stroke(); }
+  if (sel >= 0 && onmap(sel)) { ctx.strokeStyle = '#ffffff30'; ctx.lineWidth = 1; ctx.beginPath(); const maxL = 0.3 * Math.min(W, H); let nl = 0;   // only short lines to the top neighbours: far ones just clutter
+    for (const h of hits) { if (nl >= 10) break; if (!onmap(h.i)) continue; const dx = sx(h.i) - sx(sel), dy = sy(h.i) - sy(sel); if (dx * dx + dy * dy > maxL * maxL) continue; ctx.moveTo(sx(sel), sy(sel)); ctx.lineTo(sx(h.i), sy(h.i)); nl++; } ctx.stroke(); }
   for (const h of hits) { if (!onmap(h.i)) continue; ctx.fillStyle = color(h.i); ctx.beginPath(); ctx.arc(sx(h.i), sy(h.i), 4.5, 0, 7); ctx.fill(); }
   if (sel >= 0 && onmap(sel)) { ctx.strokeStyle = '#ffb84d'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(sx(sel), sy(sel), 8, 0, 7); ctx.stroke(); }
   if (playing >= 0 && onmap(playing)) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(sx(playing), sy(playing), 12, 0, 7); ctx.stroke(); }
   // labels: selection + hits first, then popular stations, greedy collision grid
   ctx.font = '12px system-ui,sans-serif'; ctx.textBaseline = 'middle';
-  const occ = new Set(), CW = 110, CH = 16; let n = 0;
+  const occ = new Set(), CW = 75, CH = 18; let n = 0; const LMAX = Math.round(Math.min(90, W * H / 9000));
   const lab = (i, strong) => {
     if (!onmap(i)) return; const x = sx(i), y = sy(i); if (x < 0 || y < 0 || x > W || y > H) return;
-    const k = Math.floor(x / CW) + ',' + Math.floor(y / CH); if (occ.has(k) && !(strong && i === sel)) return; occ.add(k);
     const t = names[i].length > 22 ? names[i].slice(0, 21) + '…' : names[i];
+    const c0 = Math.floor(x / CW), r0 = Math.floor(y / CH), c1 = Math.floor((x + 7 + ctx.measureText(t).width) / CW), cells = [];   // reserve every cell the text covers
+    for (let c = c0; c <= c1; c++) cells.push(c + ',' + r0);
+    if (cells.some(k => occ.has(k)) && i !== sel) return; cells.forEach(k => occ.add(k));
     ctx.lineWidth = 3; ctx.strokeStyle = '#0d0f14'; ctx.strokeText(t, x + 7, y); ctx.fillStyle = strong ? '#fff' : '#c9cfdb'; ctx.fillText(t, x + 7, y); n++;
   };
-  if (sel >= 0) lab(sel, true); for (const h of hits) lab(h.i, true);
-  if (!focus || sc > 2500) { const lim = Math.min(N, Math.floor(sc / 8)); for (let j = 0; j < lim && n < 90; j++) if (!hidden.has(grp[byClicks[j]])) lab(byClicks[j], false); }
+  if (sel >= 0) lab(sel, true); for (const h of hits) { if (n >= 15) break; lab(h.i, true); }
+  if (!focus || sc > 2500) { const lim = Math.min(N, Math.floor(sc / 8)); for (let j = 0; j < lim && n < LMAX; j++) if (!hidden.has(grp[byClicks[j]])) lab(byClicks[j], false); }
 }
 // pan / pinch / wheel / tap
 const ptrs = new Map(); let moved = false, pinch0 = null;
@@ -599,6 +602,6 @@ $('#legend').addEventListener('click', e => {
 
 addEventListener('resize', fit); fit(); status();
 $('#loading').remove();
-if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.RM_EMBED) navigator.serviceWorker.register('sw.js').catch(() => {});
+// service worker is registered from index.html (scope './')
 window.RM = { nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
 })().catch(err => { document.getElementById('loading').innerHTML = '<div style="color:#f66">Failed to load: ' + err.message + '</div>'; console.error(err); });

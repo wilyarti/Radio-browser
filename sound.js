@@ -9,16 +9,19 @@ window.RadioSound = function (o) {
   const strike = key => (cache[key] === -1 || cache[key] === 0 ? 0 : -1);   // first failure -1 (retry next play), second 0
   const supported = !!(window.AudioContext && window.AudioWorkletNode && window.WebAssembly && window.fetch);
   let enabled = supported && localStorage.getItem('radiomap.sound') !== 'off';
-  let ctx = null, src = null, ready = null, mod = null, node = null, cur = null;
+  let ctx = null, src = null, ready = null, wl = null, mod = null, node = null, cur = null;
   function ensure() {
     if (!enabled) return null;
     if (!ctx) {
       try { ctx = new AudioContext({ latencyHint: 'playback' }); } catch (e) { o.log('AudioContext failed', e); enabled = false; return null; }
       src = ctx.createMediaElementSource(o.cors); src.connect(ctx.destination);   // the CORS element always plays through here
-      ready = Promise.all([ctx.audioWorklet.addModule(o.worklet), o.wasm().then(b => WebAssembly.compile(b)).then(m => { mod = m; })])
-        .catch(e => { o.log('sound analysis unavailable', e); mod = null; });
       ctx.onstatechange = () => o.onCtxState && o.onCtxState(ctx.state);
     }
+    // worklet module + wasm; a failed load (flaky network at launch) is retried once after 3 s and again on the next play
+    if (!ready) { const load = () => Promise.all([wl || (wl = ctx.audioWorklet.addModule(o.worklet).catch(e => { wl = null; throw e; })),
+        mod || o.wasm().then(b => WebAssembly.compile(b)).then(m => { mod = m; })]);
+      ready = load().catch(() => new Promise(r => setTimeout(r, 3000)).then(load))
+        .catch(e => { o.log('sound analysis unavailable for now', e); ready = null; }); }
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     return ctx;
   }
@@ -52,7 +55,7 @@ window.RadioSound = function (o) {
     // start analysing the CORS element (call on 'playing'); one fresh worklet node per session
     async start(key) {
       if (!enabled || !ensure()) return false;
-      await ready; if (!mod || !api.running()) return false;
+      await ready; if (!mod || !wl || !api.running()) return false;
       api.stop();
       node = new AudioWorkletNode(ctx, 'soundprof', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 2, channelCountMode: 'explicit' });
       node.port.onmessage = e => { const m = e.data; if (m.type === 'snap') o.onSnap(m.key, m.res, m.vec, m.kind); else if (m.type === 'zeros') o.onZeros(m.key); };

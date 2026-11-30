@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d0f14">
-<link rel="manifest" href="manifest.webmanifest?v=05ea2a35dd">
+<link rel="manifest" href="manifest.webmanifest?v=ae47409426">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=6d72ab37ca">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1a35f1f652">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -36,7 +36,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.
 .pill{font-size:11px;padding:2px 7px;border-radius:9px;background:#262c38;color:#cfd5e1;flex:none}
 .pill.artp{background:#3b2a57;color:#e2d4ff}.art{color:#d6c2ff}.achip{background:#2e2540;border-color:#4a3a66}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:6px 0 calc(env(safe-area-inset-bottom) + 4px);max-height:62vh;display:flex;flex-direction:column;transition:max-height .2s}
-#sheet.min{max-height:116px}
+#sheet.min{max-height:116px}#sheet.min:has(#gl:not(:empty)){max-height:232px}
 #grab{width:44px;height:5px;border-radius:3px;background:#3a4150;margin:2px auto 6px;flex:none}
 #head{padding:0 14px 8px;flex:none}
 #title{font-weight:650;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -76,6 +76,7 @@ button.play{background:var(--acc);color:#1b1404;border-color:var(--acc);font-wei
 #lgt{cursor:pointer;color:var(--dim)}
 .npb{padding:4px 9px;margin-left:3px;font-size:14px;line-height:1;min-width:40px;min-height:40px}
 #npheart{color:var(--dim)}#npheart.on{color:var(--acc);border-color:var(--acc)}
+#gl{font-size:12px;color:var(--dim);margin-top:4px;max-height:5.6em;overflow:hidden}#gl:empty{display:none}.gll{display:flex;flex-wrap:nowrap;gap:2px 7px;overflow:hidden;margin-bottom:2px}.gw{display:inline-flex;flex-direction:column;align-items:center;flex:none;line-height:1.15}.gw b{font-weight:500;font-size:16px;color:var(--fg)}.gw i{font-style:normal;font-size:10.5px;color:var(--dim);max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gw.unk b{color:#b9c0cf}.gw.cur b{color:var(--acc)}.gw.cur i{color:var(--acc)}.glm{padding:2px 0}.glm button{margin-left:6px}#nprg.on{background:var(--acc);color:#000}.lgc{font-size:10.5px;color:var(--dim)}.lgc a{color:var(--dim)}
 #snd{display:flex;gap:10px;align-items:center;font-size:11px;color:var(--dim);min-height:0;margin-top:2px;flex-wrap:wrap}#snd:empty{display:none}
 .sb{display:inline-flex;align-items:center;gap:4px}.sbt{display:inline-block;width:34px;height:5px;border-radius:3px;background:#2a303c;overflow:hidden}.sbt i{display:block;height:100%;background:var(--acc);opacity:.8}.sbn{color:#7d8698}
 .lgx{white-space:normal;color:var(--dim);margin-top:3px}
@@ -99,8 +100,9 @@ button.play{background:var(--acc);color:#1b1404;border-color:var(--acc);font-wei
     <div id="meta">Search, or tap a dot. Nearby dots play similar music.</div>
     <div id="chips"></div>
     <div id="btns"></div>
-    <div id="npw" style="display:flex;align-items:center;gap:6px"><div id="np" style="flex:1;min-width:0"></div><span id="npc" style="display:none;flex:none"><button id="npprev" class="npb" aria-label="Previous station">⏮</button><button id="nptog" class="npb" aria-label="Play/pause">❚❚</button><button id="npnext" class="npb" aria-label="Next station">⏭</button><button id="npheart" class="npb" aria-label="Add to favourites" aria-pressed="false">♡</button></span></div>
+    <div id="npw" style="display:flex;align-items:center;gap:6px"><div id="np" style="flex:1;min-width:0"></div><span id="npc" style="display:none;flex:none"><button id="nprg" class="npb" aria-label="Russian word glosses" title="RU gloss: English under each Russian word (audio delayed ~2 s)" style="display:none">RU</button><button id="npprev" class="npb" aria-label="Previous station">⏮</button><button id="nptog" class="npb" aria-label="Play/pause">❚❚</button><button id="npnext" class="npb" aria-label="Next station">⏭</button><button id="npheart" class="npb" aria-label="Add to favourites" aria-pressed="false">♡</button></span></div>
     <div id="snd"></div>
+    <div id="gl" aria-live="off"></div>
   </div>
   <div id="tabs"></div>
   <div id="list"></div>
@@ -109,12 +111,13 @@ button.play{background:var(--acc);color:#1b1404;border-color:var(--acc);font-wei
 <audio id="audiox" preload="none" crossorigin="anonymous"></audio>
 <div id="loading"><div>Loading stations…</div><div id="lprog" style="font-size:12px"></div></div>
 <script>
-window.RM_V = "05ea2a35dd"; window.RM_H = {"search_simd.wasm":"2977b115e5","search_scalar.wasm":"a70da6ca4b","stations.bin.gz":"898df435cb","soundprof_simd.wasm":"07cca9a14f","soundprof_scalar.wasm":"b34f0ababd","sound_seed.bin.gz":"643b60d42e","icons/icon-192.png":"6d72ab37ca","icons/icon-512.png":"45186ddd4b","icons/icon-maskable-512.png":"dfe7c7f551","icons/apple-touch-icon.png":"1a35f1f652"};   // asset version, stamped on every deploy
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=05ea2a35dd', { scope: './', updateViaCache: 'none' })
+window.RM_V = "ae47409426"; window.RM_H = {"search_simd.wasm":"2977b115e5","search_scalar.wasm":"a70da6ca4b","stations.bin.gz":"898df435cb","soundprof_simd.wasm":"30deb7fba7","soundprof_scalar.wasm":"c492535a29","sound_seed.bin.gz":"e51cb8f313","gloss.wasm":"5860525a1d","gloss_ru.bin.gz":"6d0311f7c2","vosk.js.gz":"ca86c34946","vosk-model-small-ru-0.22.tar.gz":"39409a432c","icons/icon-192.png":"6d72ab37ca","icons/icon-512.png":"45186ddd4b","icons/icon-maskable-512.png":"dfe7c7f551","icons/apple-touch-icon.png":"1a35f1f652"};   // asset version, stamped on every deploy
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=ae47409426', { scope: './', updateViaCache: 'none' })
   .then(r => r.update()).catch(e => console.warn('sw', e));
 </script>
-<script src="radiocore.js?v=05ea2a35dd" defer></script>
-<script src="sound.js?v=05ea2a35dd" defer></script>
-<script src="app.js?v=05ea2a35dd" defer></script>
+<script src="radiocore.js?v=ae47409426" defer></script>
+<script src="sound.js?v=ae47409426" defer></script>
+<script src="rugloss.js?v=ae47409426" defer></script>
+<script src="app.js?v=ae47409426" defer></script>
 </body>
 </html>

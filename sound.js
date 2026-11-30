@@ -9,9 +9,9 @@ window.RadioSound = function (o) {
   const strike = key => (cache[key] === -1 || cache[key] === 0 ? 0 : -1);   // first failure -1 (retry next play), second 0
   const supported = !!(window.AudioContext && window.AudioWorkletNode && window.WebAssembly && window.fetch);
   let enabled = supported && localStorage.getItem('radiomap.sound') !== 'off';
-  let ctx = null, src = null, ready = null, wl = null, mod = null, node = null, cur = null;
-  function ensure() {
-    if (!enabled) return null;
+  let ctx = null, src = null, dly = null, ready = null, wl = null, mod = null, node = null, cur = null;
+  function ensure(force) {
+    if (!enabled && !(force && supported)) return null;
     if (!ctx) {
       try { ctx = new AudioContext({ latencyHint: 'playback' }); } catch (e) { o.log('AudioContext failed', e); enabled = false; return null; }
       src = ctx.createMediaElementSource(o.cors); src.connect(ctx.destination);   // the CORS element always plays through here
@@ -34,12 +34,12 @@ window.RadioSound = function (o) {
     setEnabled(v) { enabled = !!v && supported; localStorage.setItem('radiomap.sound', enabled ? 'on' : 'off'); if (!enabled) api.stop(); },
     running: () => !!ctx && ctx.state === 'running',
     // element for this station. The CORS element only when the stream is known to allow CORS and audio can flow.
-    choose(key, url) {
-      if (!enabled || !httpsOK(url)) return o.plain;
-      ensure();
+    choose(key, url, force) {   // force: RU gloss wants the CORS player even with sound analysis switched off
+      if ((!enabled && !force) || !httpsOK(url)) return o.plain;
+      ensure(force);
       return cache[key] === 1 && api.running() ? o.cors : o.plain;
     },
-    unknown: (key, url) => enabled && httpsOK(url) && !(cache[key] >= 0),   // -1 = failed once: probe again (a busy or flaky server is not a verdict)
+    unknown: (key, url, force) => (enabled || force) && httpsOK(url) && !(cache[key] >= 0),   // -1 = failed once: probe again (a busy or flaky server is not a verdict)
     // CORS probe: GET with mode cors, abort right after the headers (costs a few kB of the stream)
     async probe(key, url) {
       const ac = new AbortController(), to = setTimeout(() => ac.abort(), 5000);
@@ -66,6 +66,20 @@ window.RadioSound = function (o) {
     stop() { if (!node) return; const n = node; node = null; cur = null; n.port.postMessage({ type: 'stop' });
       setTimeout(() => { try { src.disconnect(n); } catch {} try { n.disconnect(); } catch {} }, 300); },   // let the final snapshot through
     active: () => cur,
+    // RU gloss: the graph (CORS element source) and a playback delay so words can be shown as they are heard.
+    graph(force) { return ensure(force) ? { ctx, src, out: dly } : null; },
+    setDelay(sec) {
+      if (!ctx) return;
+      if (sec > 0) {   // a fresh delay line: starts silent (no replay of the last seconds), then the delayed programme
+        if (dly) { try { src.disconnect(dly); } catch {} try { dly.disconnect(); } catch {} }
+        dly = ctx.createDelay(4); dly.delayTime.value = sec;
+        try { src.disconnect(ctx.destination); } catch {} src.connect(dly); dly.connect(ctx.destination);
+      } else if (dly) {   // back to live
+        try { src.disconnect(dly); } catch {} try { dly.disconnect(); } catch {} dly = null; src.connect(ctx.destination);
+      }
+    },
+    delay: () => dly ? dly.delayTime.value : 0,
+    httpsOK,
   };
   return api;
 };

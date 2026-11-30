@@ -10,6 +10,16 @@ Similarity search runs in the browser with WebAssembly (SIMD where supported). L
 (`python3 -m http.server`, then open http://localhost:8000/). Opening `index.html` straight from
 disk will not work, because the page fetches its data files.
 
+**RU gloss (optional, off by default):** on Russian stations (on phones, or anywhere via the legend
+setting), the **RU** button shows what is being said word by word, with a short English gloss under each
+of the ~2000 most common Russian words, karaoke style. It recognises speech on your device (nothing is
+sent anywhere), only while the page is on screen, and delays the audio by about 2 s so the words appear
+as you hear them. It works only for stations whose stream allows audio analysis (CORS). The first time
+it downloads about 49 MB (speech model 46.2 MB, speech engine 2.4 MB, dictionary 0.14 MB), cached after that.
+
+**Clean voice:** the 🎙 chip ranks stations with clear, isolated speech (from the measured sound
+profile: speech share, signal-to-noise, low noise floor, no music bed, no hum, full bandwidth, pauses).
+
 Note: some stations only stream over plain `http://`; browsers block those on an `https://` page,
 and the player says so when it happens.
 
@@ -23,8 +33,27 @@ directory released as public domain (CC0). Stream availability changes over time
 - `index.html`, `app.js`: the page
 - `search_simd.wasm`, `search_scalar.wasm`: similarity search core (SIMD and fallback builds)
 - `stations.bin.gz`: precomputed station vectors, map positions and metadata
+- `sound.js`, `spw.js`, `soundprof_*.wasm`, `sound_seed.bin.gz`: sound profile (incl. clean voice score)
+- `rugloss.js`, `glw.js`: RU gloss (speech capture, timing, display)
+- `gloss.wasm`, `gloss_ru.bin.gz`: Russian word form -> lemma -> English gloss lookup
+- `vosk.js.gz`, `vosk-model-small-ru-0.22.tar.gz`: speech recogniser and its Russian model (third party, see below)
 - `sw.js`, `manifest.webmanifest`: offline support / add to home screen
 
 ## License
 
-BSD 2-Clause, see [LICENSE](LICENSE).
+BSD 2-Clause, see [LICENSE](LICENSE), except the third-party files below.
+
+## Third-party files and credits (RU gloss)
+
+- `vosk.js.gz`: [vosk-browser](https://github.com/ccoreilly/vosk-browser) 0.0.8 (Kaldi / Vosk compiled to
+  WebAssembly), Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
+- `vosk-model-small-ru-0.22.tar.gz`: [Vosk](https://alphacephei.com/vosk/models) small Russian model by
+  Alpha Cephei, Apache License 2.0
+- `gloss_ru.bin.gz` is a derived database, licensed **CC BY-SA 4.0**
+  (https://creativecommons.org/licenses/by-sa/4.0/). It is built from:
+  - English glosses from [OpenRussian.org](https://en.openrussian.org/) (via
+    [Badestrand/russian-dictionary](https://github.com/Badestrand/russian-dictionary)), CC BY-SA 4.0
+  - word forms and lemmas from the [OpenCorpora](https://opencorpora.org/) dictionary (via pymorphy),
+    CC BY-SA 3.0
+  - word frequencies from [FrequencyWords](https://github.com/hermitdave/FrequencyWords)
+    (OpenSubtitles 2018), CC BY-SA 4.0

@@ -12,7 +12,7 @@ class SoundProf extends AudioWorkletProcessor {
   snap(kind) {
     const ex = this.ex; if (this.n) { ex.push(this.n); this.n = 0; }
     ex.finish(); const b = ex.memory.buffer;
-    this.port.postMessage({ type: 'snap', kind, key: this.key, res: new Float32Array(b, ex.result(), 32).slice(), vec: new Int8Array(b, ex.vec(), 32).slice() });
+    this.port.postMessage({ type: 'snap', kind, key: this.key, res: new Float32Array(b, ex.result(), 33).slice(), vec: new Int8Array(b, ex.vec(), 32).slice() });
   }
   process(inputs) {
     if (this.dead) return false;

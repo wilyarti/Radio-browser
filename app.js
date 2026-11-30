@@ -413,8 +413,38 @@ function pickFacet(term) {
   if (TAGPRIO.has(term) && by('t')) return by('t');
   return by('d') || by('c') || by('l') || by('t');
 }
+// ---------- ISO codes as facets: country alpha-2 (in the data), language 639-1, and 639-2/3 (uppercase only) ----------
+// a code that is both (es, de, it, pt...) means country OR language: ES = Spain + Spanish-language stations anywhere.
+const CODE_COMMON = new Set(['in', 'is', 'it', 'no', 'am', 'be', 'to', 'my', 'me', 'or', 'an', 'so', 'as', 'at', 'by', 'do', 'go', 'he', 'hi', 'if', 'of', 'on', 'up', 'us', 'we',
+  'ok', 'oh', 'id', 'mi', 'ma', 'mo', 'na', 'ne', 'pa', 'pe', 're', 'si', 'te', 'ya', 'yo', 'la', 'le', 'lo', 'el', 'en', 'de', 'da', 'di', 'du', 'et', 'il', 'ja', 'se', 'tu', 'un', 'om', 'fm', 'tv', 'ai', 'dj']);
+const LANG3 = { eng: 'english', spa: 'spanish', deu: 'german', ger: 'german', fra: 'french', fre: 'french', rus: 'russian', por: 'portuguese', zho: 'chinese', chi: 'chinese', cmn: 'chinese',
+  yue: 'chinese', ita: 'italian', ell: 'greek', gre: 'greek', nld: 'dutch', dut: 'dutch', pol: 'polish', ron: 'romanian', rum: 'romanian', ara: 'arabic', hin: 'hindi', srp: 'serbian',
+  tur: 'turkish', hun: 'hungarian', ukr: 'ukrainian', hrv: 'croatian', tam: 'tamil', ces: 'czech', cze: 'czech', ind: 'indonesian', nep: 'nepali', bul: 'bulgarian', swe: 'swedish',
+  cat: 'catalan', jpn: 'japanese', slk: 'slovak', slo: 'slovak', fil: 'filipino', tgl: 'filipino', sqi: 'albanian', alb: 'albanian', lav: 'latvian', bos: 'bosnian', slv: 'slovenian',
+  dan: 'danish', fin: 'finnish', mal: 'malayalam', nor: 'norwegian', nob: 'norwegian', heb: 'hebrew', pan: 'punjabi', est: 'estonian', tha: 'thai', urd: 'urdu', lit: 'lithuanian',
+  kor: 'korean', fas: 'persian', per: 'persian', msa: 'malay', may: 'malay', vie: 'vietnamese', ben: 'bengali', mkd: 'macedonian', afr: 'afrikaans', sin: 'sinhala', aze: 'azerbaijani',
+  swa: 'swahili', kur: 'kurdish', kaz: 'kazakh', hye: 'armenian', arm: 'armenian', eus: 'basque', baq: 'basque', bel: 'belarusian', glg: 'galician', isl: 'icelandic', ice: 'icelandic',
+  gle: 'irish', kat: 'georgian', geo: 'georgian', mon: 'mongolian', tel: 'telugu', kan: 'kannada', amh: 'amharic', yor: 'yoruba', hau: 'hausa', khm: 'khmer', uzb: 'uzbek' };
+const CC_ALIAS = { uk: 'GB' };   // common usage; 'uk' is not ISO 3166 (Ukrainian is reached by 'ukr' / 'ukrainian')
+let CODES = null;
+function codeFacet(raw, tok, allUpper) {
+  if (!/^[a-z]{2,3}$/.test(tok)) return null;
+  const up = raw === raw.toUpperCase() && raw !== raw.toLowerCase();
+  if (tok.length === 3 && !up) return null;                                   // 3-letter codes only when typed as a code
+  if (!up && (CODE_COMMON.has(tok) || STOP.has(tok))) return null;           // ordinary words stay words
+  if (up && allUpper && CODE_COMMON.has(tok)) return null;                   // "NEWS IN THE UK": all caps, so not clearly a code
+  if (!CODES) { CODES = { cc: new Set(), lang: new Map() }; for (let i = 0; i < N; i++) if (/^[A-Z]{2}$/.test(cc[i] || '')) CODES.cc.add(cc[i]);
+    for (const [g, c] of Object.entries(LCODE)) if (/^[a-z]{2}$/.test(c) && LGROUP.has(g)) CODES.lang.set(c, g);
+    for (const [c, g] of Object.entries(LANG3)) if (LGROUP.has(g)) CODES.lang.set(c, g); }
+  const C = tok.length === 2 ? (CC_ALIAS[tok] || tok.toUpperCase()) : null, hasC = C && CODES.cc.has(C);
+  const g = tok === 'uk' ? null : CODES.lang.get(tok), ids = g ? LGROUP.get(g) : null;
+  if (!hasC && !ids) return null;
+  return { cc: hasC ? [C] : [], langs: ids || [], label: [hasC ? ccName(C) : '', g ? cap(g) : ''].filter(Boolean).join(' / ') };
+}
 function parseQuery(text) {
   const toks = fold(text).split(/[\s,]+/).filter(Boolean), out = { groups: [], tags: [], words: [], boost: null, labels: [] };
+  const raws = text.normalize('NFKC').split(/[\s,]+/).filter(Boolean), aligned = raws.length === toks.length;
+  const allUpper = text === text.toUpperCase() && /\p{L}{3}/u.test(text);
   const take = (f, label) => {
     if (f[0] === 't') { for (const t of f[1]) if (!out.tags.includes(t)) out.tags.push(t); out.labels.push(['format/genre', label + ' → ' + f[1].map(t => TAGS[t]).join(', ')]); }
     else if (f[0] === 'c') { out.groups.push({ cc: new Set(f[1]), langs: new Set() }); out.labels.push(['country', label + ' → ' + f[1].map(c => CNAME[c] || c).join(', ')]); }
@@ -423,6 +453,12 @@ function parseQuery(text) {
   };
   for (let i = 0; i < toks.length;) {
     let used = 0;
+    const cf = aligned && !(toks.length > i + 1 && pickFacet(toks[i] + ' ' + toks[i + 1])) ? codeFacet(raws[i], toks[i], allUpper) : null;
+    if (cf) { const t = pickFacet(toks[i]), up = raws[i] === raws[i].toUpperCase();
+      if (!(t && t[0] === 't' && !up)) {   // a lowercase token that is also a genre/format word stays the word
+        out.groups.push({ cc: new Set(cf.cc), langs: new Set(cf.langs) });
+        out.labels.push([cf.cc.length && cf.langs.length ? 'country or language' : cf.cc.length ? 'country' : 'language', toks[i] + ' → ' + cf.label]);
+        i++; continue; } }
     for (let n = Math.min(3, toks.length - i); n >= 1 && !used; n--) {
       const ph = toks.slice(i, i + n).join(' '); let f = pickFacet(ph);
       if (!f && n === 1 && ph.length > 3 && ph.endsWith('s')) f = pickFacet(ph.slice(0, -1));

@@ -1,10 +1,10 @@
 // Radio Map: RU / KO gloss (BSD-2). English glosses under the player for Russian or Korean speech on the radio.
-// RU is word-by-word. KO is sentence mode: nothing until an utterance ends (Vosk final, silence, or a 4 s chunk),
+// RU is word-by-word. KO is sentence mode: nothing until an utterance ends (final / silence / 4 s chunk),
 // then the Hangul line with per-word glosses is held until the next sentence. Audio is delayed per language so the
 // line appears as that sentence is heard (KO 5.0 s, cap 6 s; RU 1.8 s).
-// Korean: Vosk small-ko model, gloss_ko.bin.gz (kaikki.org Wiktionary, CC BY-SA; particles / endings stripped in gloss.wasm).
-// Speech recognition: Vosk (Kaldi) in WASM (vosk.js, Apache-2.0; runs in its own worker).
-// Lemma lookup: gloss.wasm (C, radiomap/gloss) over gloss_ru.bin.gz / gloss_ko.bin.gz.
+// Korean: sherpa-onnx 72M Zipformer, gloss_ko.bin.gz (kaikki.org Wiktionary, CC BY-SA; endings stripped in gloss.wasm).
+// Speech recognition: Vosk (Kaldi) WASM for Russian; sherpa-onnx WASM SIMD for Korean.
+// Lemma lookup: gloss.wasm over gloss_{ru,ko}.bin.gz. Top ~2k words render bright; rarer lemmas are dimmer.
 // Only runs while the page is visible, glosses are on, and the station is on the CORS player. Hidden / off ->
 // recogniser stopped, audio back to live. Mode is per-language config, not per station.
 window.RuGloss = function (o) {
@@ -12,14 +12,14 @@ window.RuGloss = function (o) {
   const KEY = 'radiomap.rugloss';
   const LANGS = {
     ru: { code: 'RU', name: 'Russian', engine: 'vosk', model: 'vosk-model-small-ru-0.22.tar.gz', dict: 'gloss_ru.bin.gz', mode: 'word', delay: 1.8, lag: 0.45, chars: 34, chunk: 0, dl: KEY + '.dl',
-      sizes: 'about 49 MB once (Russian speech model 46.2 MB, speech engine 2.4 MB, dictionary 0.14 MB)' },
-    ko: { code: 'KO', name: 'Korean', engine: 'sherpa', model: 'sherpa-ko-72m-c64.tar.gz', wasm: 'sherpa-onnx-wasm-combined.wasm.gz', dict: 'gloss_ko.bin.gz', mode: 'sent', delay: 5.0, lag: 0.8, chars: 40, chunk: 4.0, dl: KEY + '.dl.ko',
-      sizes: 'about 63 MB once (Korean speech model 58.5 MB, sherpa-onnx WASM 4.3 MB, dictionary 0.22 MB; about 190 MB of memory while on)' },
+      sizes: 'about 52 MB once (Russian speech model 46.2 MB, speech engine 2.4 MB, dictionary 3.3 MB)' },
+    ko: { code: 'KO', name: 'Korean', engine: 'sherpa', model: 'sherpa-ko-72m-c64.tar.gz', wasm: 'sherpa-onnx-wasm-combined.wasm.gz', dict: 'gloss_ko.bin.gz', mode: 'sent', delay: 5.0, lag: 0.8, chars: 40, chunk: 4.0, dl: KEY + '.dl.ko', modelType: 'zipformer2',
+      sizes: 'about 64 MB once (Korean speech model 58.5 MB, sherpa-onnx WASM 4.3 MB, dictionary 1.6 MB; about 190 MB of memory while on)' },
   };
   let on = localStorage.getItem(KEY) === 'on', state = 'off', msg = '', loading = null, model = null, modelLang = '', vosk = false, lang = 'ru', L = LANGS.ru;
   const gls = {}; let gl = null;
   let rec = null, node = null, chunks = [], fed = 0, words = [], utt = [], sents = [], raf = 0, lastKey = '', session = 0;
-  let sherpaMod = null, sherpaRec = null, sherpaStream = null, sherpaReady = false;
+  let sherpaMod = null, sherpaRec = null, sherpaStream = null, sherpaReady = false, sherpaLang = '', glWasm = null, dictLang = '';
   let utt0 = 0, forcing = false, lastAsr = 0, dropped = 0, recMs = 0, recAud = 0, skipAud = 0;
   const sync = [];   // display time - heard time (s): per word (RU) or per sentence (KO)
   const el = o.el;
@@ -34,16 +34,23 @@ window.RuGloss = function (o) {
       await new Promise((res, rej) => { const s = document.createElement('script'); s.src = URL.createObjectURL(new Blob([b], { type: 'text/javascript' })); s.onload = res; s.onerror = () => rej(new Error('vosk.js')); document.head.appendChild(s); });
       vosk = true; diag('worker', { what: 'vosk.js', ms: Math.round(performance.now() - t0), bytes: b.length, ...stInfo() });
     }
-    if (!gls[lg]) {
-      const [wasm, tab] = await Promise.all([o.bytes('gloss.wasm'), o.bytes(X.dict).then(o.gunzip)]);
-      const { instance } = await WebAssembly.instantiate(wasm, {}); const e = instance.exports;
+    if (dictLang !== lg || !gls[lg]) {
+      const tab = await o.gunzip(await o.fetchBig(X.dict, p => progress('dictionary', p)));
+      if (!glWasm) {
+        const wasm = await o.bytes('gloss.wasm');
+        const { instance } = await WebAssembly.instantiate(wasm, {});
+        glWasm = instance.exports;
+      }
+      const e = glWasm;
       if (tab.length > e.tab_cap()) throw new Error('gloss table too big');
       new Uint8Array(e.memory.buffer, e.tab(), tab.length).set(tab); if (e.init(tab.length) !== 0) throw new Error('gloss table');
       const te = new TextEncoder(), td = new TextDecoder(), cstr = p => { const m = new Uint8Array(e.memory.buffer); let q = p; while (m[q]) q++; return td.decode(m.subarray(p, q)); };
-      gls[lg] = { n: e.count(), find(w) { const b = te.encode(w); if (b.length > 250) return null; new Uint8Array(e.memory.buffer, e.word(), b.length).set(b); const id = e.lookup(b.length); return id < 0 ? null : { id, lemma: cstr(e.lemma(id)), gloss: cstr(e.gloss(id)) }; } };
+      for (const k of Object.keys(gls)) delete gls[k];
+      gls[lg] = { n: e.count(), maxw: 12, find(w) { const b = te.encode(w); if (b.length > 250) return null; new Uint8Array(e.memory.buffer, e.word(), b.length).set(b); const id = e.lookup(b.length); return id < 0 ? null : { id, lemma: cstr(e.lemma(id)), gloss: cstr(e.gloss(id)), pinyin: e.pinyin ? cstr(e.pinyin(id)) : '' }; } };
+      dictLang = lg;
     }
     if (X.engine === 'sherpa') {
-      await loadSherpa(progress); modelLang = lg;
+      await loadSherpa(progress, lg); modelLang = lg;
     } else if (!model || modelLang !== lg) {   // one Vosk model in memory at a time
       if (model) { try { model.terminate(); } catch {} model = null; modelLang = ''; }
       const b = await o.fetchBig(X.model, p => progress(X.name + ' model', p));
@@ -70,10 +77,17 @@ window.RuGloss = function (o) {
   function loadScript(src) {
     return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
   }
-  async function loadSherpa(progress) {
+  function sherpaPick(files, re, preferInt8) {
+    const hits = Object.keys(files).filter(n => re.test(n));
+    if (!hits.length) return null;
+    if (preferInt8) return hits.find(n => /\.int8\.onnx$/.test(n)) || hits[0];
+    return hits.find(n => !/\.int8\.onnx$/.test(n)) || hits[0];
+  }
+  async function loadSherpa(progress, lg) {
+    const X = LANGS[lg];
     if (!sherpaReady) {
       const t0 = performance.now();
-      const wasm = await o.gunzip(await o.fetchBig(LANGS.ko.wasm, p => progress('speech engine', p)));
+      const wasm = await o.gunzip(await o.fetchBig(X.wasm, p => progress('speech engine', p)));
       await new Promise((res, rej) => {
         const t = setTimeout(() => rej(new Error('sherpa wasm timeout')), 60000);
         window.Module = { wasmBinary: wasm, onRuntimeInitialized: () => { clearTimeout(t); res(); }, printErr: () => {} };
@@ -84,34 +98,42 @@ window.RuGloss = function (o) {
       sherpaReady = true;
       diag('worker', { what: 'sherpa-onnx-wasm', ms: Math.round(performance.now() - t0), bytes: wasm.length, ...stInfo() });
     }
-    if (!sherpaRec) {
-      const t0 = performance.now();
-      const tar = await o.gunzip(await o.fetchBig(LANGS.ko.model, p => progress('Korean model', p)));
-      const files = untar(tar);
-      const need = ['encoder.int8.onnx', 'decoder.int8.onnx', 'joiner.int8.onnx', 'tokens.txt'];
-      for (const n of need) { if (!files[n]) throw new Error('sherpa model missing ' + n); sherpaMod.FS.writeFile('/' + n, files[n]); }
-      sherpaRec = createOnlineRecognizer(sherpaMod, {
-        featConfig: { sampleRate: 16000, featureDim: 80 },
-        modelConfig: {
-          transducer: { encoder: '/encoder.int8.onnx', decoder: '/decoder.int8.onnx', joiner: '/joiner.int8.onnx' },
-          paraformer: { encoder: '', decoder: '' }, zipformer2Ctc: { model: '' }, nemoCtc: { model: '' }, toneCtc: { model: '' },
-          tokens: '/tokens.txt', numThreads: 1, provider: 'cpu', debug: 0, modelType: 'zipformer2', modelingUnit: 'cjkchar', bpeVocab: '',
-        },
-        decodingMethod: 'greedy_search', maxActivePaths: 4, enableEndpoint: 1,
-        rule1MinTrailingSilence: 2.4, rule2MinTrailingSilence: 1.2, rule3MinUtteranceLength: 20,
-        hotwordsFile: '', hotwordsScore: 1.5, ctcFstDecoderConfig: { graph: '', maxActive: 3000 }, ruleFsts: '', ruleFars: '',
-      });
-      if (!sherpaRec || !sherpaRec.handle) throw new Error('sherpa recogniser failed');
-      diag('unpack', { lang: 'ko', ms: Math.round(performance.now() - t0), bytes: tar.length, ...stInfo() });
-    }
+    if (sherpaRec && sherpaLang === lg) return;
+    if (sherpaRec) { try { sherpaRec.free(); } catch {} sherpaRec = null; sherpaLang = ''; }
+    const t0 = performance.now();
+    const tar = await o.gunzip(await o.fetchBig(X.model, p => progress(X.name + ' model', p)));
+    const files = untar(tar);
+    const enc = sherpaPick(files, /encoder.*\.onnx$/, true);
+    const dec = sherpaPick(files, /decoder.*\.onnx$/, false);   // fp32 decoder if both exist
+    const joi = sherpaPick(files, /joiner.*\.onnx$/, true);
+    const tok = Object.keys(files).find(n => /tokens\.txt$/.test(n));
+    if (!enc || !dec || !joi || !tok) throw new Error('sherpa model missing encoder/decoder/joiner/tokens');
+    sherpaMod.FS.writeFile('/encoder.onnx', files[enc]);
+    sherpaMod.FS.writeFile('/decoder.onnx', files[dec]);
+    sherpaMod.FS.writeFile('/joiner.onnx', files[joi]);
+    sherpaMod.FS.writeFile('/tokens.txt', files[tok]);
+    sherpaRec = createOnlineRecognizer(sherpaMod, {
+      featConfig: { sampleRate: 16000, featureDim: 80 },
+      modelConfig: {
+        transducer: { encoder: '/encoder.onnx', decoder: '/decoder.onnx', joiner: '/joiner.onnx' },
+        paraformer: { encoder: '', decoder: '' }, zipformer2Ctc: { model: '' }, nemoCtc: { model: '' }, toneCtc: { model: '' },
+        tokens: '/tokens.txt', numThreads: 1, provider: 'cpu', debug: 0, modelType: X.modelType || 'zipformer2', modelingUnit: 'cjkchar', bpeVocab: '',
+      },
+      decodingMethod: 'greedy_search', maxActivePaths: 4, enableEndpoint: 1,
+      rule1MinTrailingSilence: 2.4, rule2MinTrailingSilence: 1.2, rule3MinUtteranceLength: 20,
+      hotwordsFile: '', hotwordsScore: 1.5, ctcFstDecoderConfig: { graph: '', maxActive: 3000 }, ruleFsts: '', ruleFars: '',
+    });
+    if (!sherpaRec || !sherpaRec.handle) throw new Error('sherpa recogniser failed');
+    sherpaLang = lg;
+    diag('unpack', { lang: lg, ms: Math.round(performance.now() - t0), bytes: tar.length, ...stInfo() });
   }
   function sherpaFlush() {
     if (!sherpaRec || !sherpaStream || !gl) return;
     const r = sherpaRec.getResult(sherpaStream) || {};
     const text = String((r && r.text) || r || '').trim();
     const ts = Array.isArray(r.timestamps) ? r.timestamps : [];
-    // Space-separated eojjeol for gloss lookup; sherpa timestamps restart after
-    // reset(), so map them onto the fed timeline starting at utt0.
+    // Space-separated tokens (KO) or character-string max-match (ZH). Timestamps
+    // restart after reset(), so map them onto the fed timeline starting at utt0.
     const parts = text.split(/\s+/).filter(Boolean);
     const tBase = utt0 || Math.max(0, fed - (L.chunk || 4));
     const dur = ts.length >= 2 ? Math.max(0.2, ts[ts.length - 1] - ts[0] + 0.16) : Math.max(0.4, parts.length * 0.2);
@@ -131,7 +153,7 @@ window.RuGloss = function (o) {
 
   // ---------- recogniser session ----------
   const ctxTime = s => { let k = chunks.length - 1; while (k > 0 && chunks[k].fed > s) k--; return chunks.length ? chunks[k].t0 + (s - chunks[k].fed) : 0; };
-  function mkWord(w, s, e, exact) { const g = gl.find(w); return { w, s, e, exact, g: g ? g.gloss : '', shownAt: 0, id: Math.random() }; }
+  function mkWord(w, s, e, exact) { const g = gl.find(w); return { w, s, e, exact, g: g ? g.gloss : '', py: g && g.pinyin || '', rank: g ? g.id : -1, shownAt: 0, id: Math.random() }; }
   function onPartial(text) {
     lastAsr = fed;
     if (L.mode === 'sent') { if (text && !utt0) utt0 = Math.max(0, fed - 0.25); return; }
@@ -244,7 +266,7 @@ window.RuGloss = function (o) {
     const key = cur ? cur.id : '';
     if (key === lastKey) return; lastKey = key;
     if (!cur) { el.innerHTML = `<div class="glm">${L.code} gloss: listening…</div>`; return; }
-    el.innerHTML = `<div class="gll sent">${cur.words.map(w => `<span class="gw${w.g ? '' : ' unk'}"><b>${esc(w.w)}</b><i>${w.g ? esc(w.g) : '&nbsp;'}</i></span>`).join('')}</div>`;
+    el.innerHTML = `<div class="gll sent">${cur.words.map(w => `<span class="gw${w.g ? '' : ' unk'}${w.rank >= 2000 ? ' rare' : ''}"><b>${esc(w.w)}</b>${w.py ? `<i class="py">${esc(w.py)}</i>` : ''}<i>${w.g ? esc(w.g) : '&nbsp;'}</i></span>`).join('')}</div>`;
   }
   function render() {
     const g = o.snd.graph(true); if (!g) return;
@@ -261,7 +283,7 @@ window.RuGloss = function (o) {
     const last = lines.slice(-2), cur = shown.filter(w => !w.brk).pop(), curOn = cur && now < ctxTime(cur.e) + 0.25;
     const key = last.map(l => l.map(w => w.w + '|' + w.g).join(' ')).join('/') + (curOn ? cur.id : '');
     if (key === lastKey) return; lastKey = key;
-    el.innerHTML = last.length ? last.map(l => `<div class="gll">${l.map(w => `<span class="gw${w === cur && curOn ? ' cur' : ''}${w.g ? '' : ' unk'}"><b>${esc(w.w)}</b><i>${w.g ? esc(w.g) : '&nbsp;'}</i></span>`).join('')}</div>`).join('')
+    el.innerHTML = last.length ? last.map(l => `<div class="gll">${l.map(w => `<span class="gw${w === cur && curOn ? ' cur' : ''}${w.g ? '' : ' unk'}${w.rank >= 2000 ? ' rare' : ''}"><b>${esc(w.w)}</b>${w.py ? `<i class="py">${esc(w.py)}</i>` : ''}<i>${w.g ? esc(w.g) : '&nbsp;'}</i></span>`).join('')}</div>`).join('')
       : `<div class="glm">${L.code} gloss: listening…</div>`;
   }
   function draw() {

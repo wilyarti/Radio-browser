@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=33a9e392d5'.slice(3);
+const JS_BUILD = '?v=2af7c63a28'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), Vosk models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -60,7 +60,7 @@ function makeDiag() {
   return { push, all: () => buf, flush, dump: () => JSON.stringify({ v: 1, build: window.RM_V || '', t: new Date().toISOString(), entries: buf }, null, 1) };
 }
 const diag = makeDiag();
-const MODEL_FILES = { 'vosk-model-small-ru-0.22.tar.gz': 46236623, 'vosk.js.gz': 2361385, 'sherpa-ko-72m-c64.tar.gz': 58512826, 'sherpa-onnx-wasm-combined.wasm.gz': 4274186 };
+const MODEL_FILES = { 'vosk-model-small-ru-0.22.tar.gz': 46236623, 'vosk.js.gz': 2361385, 'sherpa-ko-72m-c64.tar.gz': 58512826, 'sherpa-onnx-wasm-combined.wasm.gz': 4274186, 'gloss_ru.bin.gz': 3252444, 'gloss_ko.bin.gz': 1609156 };
 let modelDB = null;
 const openModelDB = () => modelDB || (modelDB = new Promise((res, rej) => {
   const r = indexedDB.open('radiomap-models', 1); r.onupgradeneeded = () => r.result.createObjectStore('blobs');

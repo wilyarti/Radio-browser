@@ -16,8 +16,8 @@ of the ~2000 most common Russian or Korean words (Korean particles and endings a
 word by word (audio delayed 1.8 s). Korean shows each sentence or ~4 s chunk as a line of Hangul plus glosses,
 held until the next one (audio delayed 5 s). It recognises speech on your device (nothing is
 sent anywhere), only while the page is on screen. It works only for stations whose stream allows audio analysis (CORS). The first time
-it downloads, per language, about 49 MB for Russian (Vosk speech model 46.2 MB, speech engine 2.4 MB, dictionary 0.14 MB) or
-about 63 MB for Korean (sherpa-onnx Zipformer 58.5 MB, WASM engine 4.3 MB, dictionary 0.22 MB), then keeps the model on the device (IndexedDB,
+it downloads, per language, about 52 MB for Russian (Vosk speech model 46.2 MB, speech engine 2.4 MB, dictionary 3.3 MB) or
+about 64 MB for Korean (sherpa-onnx Zipformer 58.5 MB, WASM engine 4.3 MB, dictionary 1.6 MB), then keeps the model on the device (IndexedDB,
 verified by hash). History has an **Export log** button for a diagnostics trace if something is wrong.
 
 **Clean voice:** the 🎙 chip ranks stations with clear, isolated speech (from the measured sound
@@ -41,6 +41,7 @@ directory released as public domain (CC0). Stream availability changes over time
 - `gloss.wasm`, `gloss_ru.bin.gz`, `gloss_ko.bin.gz`: word form -> lemma -> English gloss lookup (Russian, Korean)
 - `vosk.js.gz`, `vosk-model-small-ru-0.22.tar.gz`: Vosk speech recogniser and the Russian model (third party, see below)
 - `sherpa-onnx-wasm-combined.wasm.gz`, `sherpa-onnx-wasm-combined.js`, `sherpa-asr.js`, `sherpa-ko-72m-c64.tar.gz`: sherpa-onnx WASM SIMD runtime and the Korean Zipformer model (third party, see below)
+- `gloss_ru.bin.gz`, `gloss_ko.bin.gz`: English gloss dictionaries (see credits below)
 - `sw.js`, `manifest.webmanifest`: offline support / add to home screen
 
 ## License

@@ -19,7 +19,7 @@ sent anywhere), only while the page is on screen. It works only for stations who
 it downloads, per language, about 52 MB for Russian (Vosk speech model 46.2 MB, speech engine 2.4 MB, dictionary 3.3 MB),
 about 64 MB for Korean (sherpa-onnx Zipformer 58.5 MB, WASM engine 4.3 MB, dictionary 1.6 MB), or
 about 65 MB for Mandarin Chinese (sherpa-onnx Zipformer 59.2 MB, WASM engine 4.3 MB, dictionary 1.7 MB), then keeps the model on the device (IndexedDB,
-verified by hash). History has an **Export log** button for a diagnostics trace if something is wrong.
+verified by hash). Turning gloss off downloads a UTF-8 transcript of the recognised text (one utterance per line, no glosses) for import into LingQ; History has **Download text** if the browser blocked the automatic file, and an **Export log** button for a diagnostics trace if something is wrong.
 
 **Clean voice:** the 🎙 chip ranks stations with clear, isolated speech (from the measured sound
 profile: speech share, signal-to-noise, low noise floor, no music bed, no hum, full bandwidth, pauses).

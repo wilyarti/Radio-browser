@@ -24,10 +24,108 @@ window.RuGloss = function (o) {
   let rec = null, node = null, chunks = [], fed = 0, words = [], utt = [], sents = [], raf = 0, lastKey = '', session = 0;
   let sherpaMod = null, sherpaRec = null, sherpaStream = null, sherpaReady = false, sherpaLang = '', glWasm = null, dictLang = '';
   let utt0 = 0, forcing = false, lastAsr = 0, dropped = 0, recMs = 0, recAud = 0, skipAud = 0;
+  let txLines = [], txMeta = { station: '', lang: '', t0: 0 }, txLast = null, txOffered = [];
   const sync = [];   // display time - heard time (s): per word (RU) or per sentence (KO)
   const el = o.el;
   const diag = (typ, rec) => { if (o.diag) o.diag.push(typ, rec); };
   const stInfo = () => { const s = o.station() || {}; return { uuid: s.uuid || '', codec: s.codec || '', lang, delay: L.delay }; };
+  // Transcript: final utterances only (no glosses), auto-downloaded when the user taps the gloss button off.
+  const txSlug = s => String(s || 'station').normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'station';
+  const txWhen = (d = new Date()) => {
+    const p = n => String(n).padStart(2, '0');
+    const stamp = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+    const clock = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    let tz = '';
+    try { tz = (new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' }).formatToParts(d).find(x => x.type === 'timeZoneName') || {}).value || ''; } catch {}
+    return { stamp, clock: tz ? clock + ' ' + tz : clock };
+  };
+  function txPush(text, info) {
+    const s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return;
+    if (!txLines.length) txMeta.t0 = Date.now();
+    const st = o.station() || {};
+    if (info && info.station) txMeta.station = info.station;
+    else if (st.name) txMeta.station = st.name;
+    if (info && info.lang) txMeta.lang = info.lang;
+    else if (state === 'run' && L.code) txMeta.lang = L.code;
+    else if (!txMeta.lang) txMeta.lang = L.code || 'RU';
+    txLines.push(s);
+  }
+  function txFormat(d) {
+    const lang = (txMeta.lang || L.code || 'RU').toUpperCase();
+    const station = txMeta.station || (o.station() || {}).name || 'station';
+    const w = txWhen(d);
+    const filename = `${txSlug(station)}-${lang.toLowerCase()}-${w.stamp}.txt`;
+    const header = `${station} · ${lang} · ${w.clock}`;
+    const text = header + '\n\n' + txLines.join('\n') + (txLines.length ? '\n' : '');
+    return { filename, text, header, lines: txLines.slice(), station, lang, t: (d || new Date()).toISOString() };
+  }
+  function txClear() { txLines = []; txMeta = { station: '', lang: '', t0: 0 }; }
+  const txOpen = () => new Promise((res, rej) => {
+    const r = indexedDB.open('radiomap-transcript', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  async function txSave(rec) {
+    try {
+      const db = await txOpen();
+      await new Promise((res, rej) => {
+        const tx = db.transaction('kv', 'readwrite');
+        tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error('aborted'));
+        tx.objectStore('kv').put(rec, 'last');
+      });
+    } catch (e) { console.warn('radiomap: transcript store failed', e); }
+  }
+  async function txLoad() {
+    try {
+      const db = await txOpen();
+      return await new Promise((res, rej) => {
+        const q = db.transaction('kv', 'readonly').objectStore('kv').get('last');
+        q.onsuccess = () => res(q.result || null); q.onerror = () => rej(q.error);
+      });
+    } catch { return null; }
+  }
+  txLoad().then(r => { if (r && !txLast) txLast = r; }).catch(() => {});
+  function txDownload(filename, text, mode) {
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const rec = { filename, text, url, mode: mode || 'download', at: Date.now() };
+    txOffered.push(rec);
+    const openUrl = () => { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); };
+    const shareOrOpen = () => {
+      try {
+        const file = new File([blob], filename, { type: 'text/plain' });
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+          return Promise.resolve(navigator.share({ files: [file], title: filename })).catch(openUrl).finally(() => setTimeout(() => URL.revokeObjectURL(url), 4000));
+        }
+      } catch {}
+      openUrl();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      return false;
+    };
+    const useFallback = mode === 'fallback' || !('download' in document.createElement('a'));
+    if (useFallback) return shareOrOpen();
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.style.display = 'none';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    return true;
+  }
+  function txFinish() {
+    if (!txLines.length) return null;
+    const rec = txFormat();
+    txLast = rec;
+    txDownload(rec.filename, rec.text);
+    txSave(rec);
+    txClear();
+    return rec;
+  }
+  async function txDownloadLast(mode) {
+    if (!txLast) txLast = await txLoad();
+    if (!txLast || !txLast.text) return false;
+    return txDownload(txLast.filename, txLast.text, mode);
+  }
+
   // ---------- assets (IDB + content-hash Cache Storage; fetched only when missing or hash/size mismatch) ----------
   async function loadAssets(progress, lg) {
     const X = LANGS[lg];
@@ -149,6 +247,7 @@ window.RuGloss = function (o) {
       return mkWord(w, s, e, ts.length > 0);
     });
     if (words.length) {
+      txPush(text);
       const s0 = words[0].s, e0 = words[words.length - 1].e;
       sents.push({ words, s: s0, e: e0, shownAt: 0, id: Math.random() });
       const cut = fed - C.KEEP_S; while (sents.length && sents[0].e < cut) sents.shift();
@@ -198,6 +297,7 @@ window.RuGloss = function (o) {
       if (old && old.shownAt) { w.shownAt = old.shownAt; sync.push(old.shownAt - (ctxTime(x.start) + L.delay)); }
       out.push(w);
     }
+    if (out.length) txPush(out.map(w => w.w).join(' '));
     if (L.mode === 'sent') {
       if (out.length) {
         const s0 = out[0].s, e0 = out[out.length - 1].e, dur = Math.max(0.01, e0 - s0);
@@ -271,6 +371,7 @@ window.RuGloss = function (o) {
     loop();
   }
   function stop(why) {
+    if (rec && !rec._sherpa) { try { rec.retrieveFinalResult(); } catch {} }
     session++; if (raf) cancelAnimationFrame(raf); raf = 0;
     if (node) { const n = node; node = null; try { n.port.postMessage('stop'); } catch {} try { n.disconnect(); } catch {} const g = o.snd.graph(true); if (g) try { g.src.disconnect(n); } catch {} }
     if (sherpaStream) { try { sherpaFlush(); sherpaStream.free(); } catch {} sherpaStream = null; }
@@ -334,7 +435,10 @@ window.RuGloss = function (o) {
     if (b.dataset.rg === 'yes') { localStorage.setItem(L.dl, '1'); if (o.persist) o.persist('gloss model'); state = 'off'; update(); } else api.toggle(false); });
   const api = {
     C, sync, LANGS, on: () => on, state: () => state, running: () => state === 'run' && !!rec, update,
-    toggle(v) { on = v === undefined ? !on : !!v; localStorage.setItem(KEY, on ? 'on' : 'off'); if (on) o.onEnable && o.onEnable(); update(); o.onState && o.onState(); },
+    toggle(v) { const was = on; on = v === undefined ? !on : !!v; localStorage.setItem(KEY, on ? 'on' : 'off'); if (on) { txClear(); o.onEnable && o.onEnable(); } update(); o.onState && o.onState(); if (was && !on) txFinish(); },
+    recordFinal: (text, info) => txPush(text, info),
+    transcript: () => txLines.slice(), lastTranscript: () => txLast, offered: () => txOffered.slice(),
+    downloadLast: mode => txDownloadLast(mode),
     lookup: (w, lg) => { const g = gls[lg || lang]; return g ? g.find(w) : null; }, ready: () => !!((model || sherpaRec) && gl), lang: () => lang, engine: () => L.engine,
     code: lg => (LANGS[lg] || LANGS[lang]).code, mode: () => L.mode, delay: () => (state === 'run' ? L.delay : 0),
     words: () => L.mode === 'sent' ? sents.flatMap(s => s.words) : words.concat(utt), sents: () => sents, fed: () => fed, dropped: () => dropped,

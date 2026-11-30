@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=ebeec8806c'.slice(3);
+const JS_BUILD = '?v=0f9105f64b'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), Vosk models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -821,10 +821,12 @@ function history() { lastView = history; if (CTX) { setCtx(null); drawQF(); }
   $$('#title').textContent = '🕘 History';
   $$('#meta').textContent = `${L.length} stations · ${fmtT(tot)} listened · ${L.filter(x => x[1].h).length} ♥ · stored only on this device`;
   $$('#chips').innerHTML = '';
-  $$('#btns').innerHTML = `<button id="blk">♥ Liked</button><button id="bfy">For you</button><button id="bexp">Export history</button><button id="blog">Export log</button><button id="bimp">Import history</button><button id="bsnd">🎧 Suggested</button><button id="brst">Reset</button>`;
+  $$('#btns').innerHTML = `<button id="blk">♥ Liked</button><button id="bfy">For you</button><button id="bexp">Export history</button><button id="blog">Export log</button><button id="btxt">Download text</button><button id="bimp">Import history</button><button id="bsnd">🎧 Suggested</button><button id="brst">Reset</button>`;
   $('#blk').onclick = liked; $('#bfy').onclick = forYou; $('#bsnd').onclick = soundView;
   $('#bexp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(stats, null, 1)], { type: 'application/json' })); a.download = 'radiomap-history-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); };
   $('#blog').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([diag.dump()], { type: 'application/json' })); a.download = 'radiomap-log-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); };
+  $('#btxt').onclick = () => { if (rg && rg.downloadLast) rg.downloadLast(); };
+  $('#btxt').title = 'Re-download the last gloss transcript (UTF-8 text for LingQ)';
   $('#bimp').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'application/json,.json'; f.onchange = async () => { try { const j = JSON.parse(await f.files[0].text()); if (!j.stations) throw new Error('not a radiomap stats file');
     for (const [u, r] of Object.entries(j.stations)) { const o = stats.stations[u]; const m = o ? { s: Math.max(o.s, r.s || 0), n: Math.max(o.n, r.n || 0), k: Math.max(o.k, r.k || 0), t: Math.max(o.t, r.t || 0), h: o.h || r.h || 0 } : { s: r.s || 0, n: r.n || 0, k: r.k || 0, t: r.t || 0, h: r.h || 0 };
       if (m.h) { const ht = Math.max((o && o.ht) || 0, r.ht || 0); if (ht) m.ht = ht; }

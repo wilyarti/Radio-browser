@@ -248,6 +248,7 @@ window.RuGloss = function (o) {
     });
     if (words.length) {
       txPush(text);
+      if (o.onUtt) o.onUtt({ n: words.length, easy: words.filter(w => w.rank >= 0 && w.rank < 2000).length });
       const s0 = words[0].s, e0 = words[words.length - 1].e;
       sents.push({ words, s: s0, e: e0, shownAt: 0, id: Math.random() });
       const cut = fed - C.KEEP_S; while (sents.length && sents[0].e < cut) sents.shift();
@@ -297,7 +298,10 @@ window.RuGloss = function (o) {
       if (old && old.shownAt) { w.shownAt = old.shownAt; sync.push(old.shownAt - (ctxTime(x.start) + L.delay)); }
       out.push(w);
     }
-    if (out.length) txPush(out.map(w => w.w).join(' '));
+    if (out.length) {
+      txPush(out.map(w => w.w).join(' '));
+      if (o.onUtt) o.onUtt({ n: out.length, easy: out.filter(w => w.rank >= 0 && w.rank < 2000).length });
+    }
     if (L.mode === 'sent') {
       if (out.length) {
         const s0 = out[0].s, e0 = out[out.length - 1].e, dur = Math.max(0.01, e0 - s0);

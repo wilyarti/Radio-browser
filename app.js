@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=1626028309'.slice(3);
+const JS_BUILD = '?v=976f8d7b12'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), Vosk models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -656,6 +656,7 @@ const isPure = i => { const c = cls(); return c.f[i] > 0 && c.m[i] === 0; };
 // quick filter chips (persisted): '' | talk | news | sport | music
 let QF = ''; try { QF = localStorage.getItem('radiomap.qf') || ''; } catch {}
 let CV = false;   // 'Clean voice' chip (restored after the sound profiles are loaded, see cleanInit)
+let EZ = false; try { EZ = localStorage.getItem('radiomap.ez') === '1'; } catch {}   // Easy speech chip
 // country / language filters (multi-select, persisted). Language picker merges aliases into one option.
 const LANG_ALIAS = { deutch: 'german', gernan: 'german', rus: 'russian', ar: 'arabic', tr: 'turkish', turkisch: 'turkish', franch: 'french', spain: 'spanish', castilian: 'spanish',
   nederland: 'dutch', flammish: 'dutch', galego: 'galician', euskera: 'basque', kurdi: 'kurdish', 'kurdish.': 'kurdish', kiswahili: 'swahili', cesky: 'czech', slovenski: 'slovenian',
@@ -676,11 +677,14 @@ function langLabel(g) { const c = LCODE[g]; let nat = ''; try { if (c) nat = new
   const en = cap(g); return nat && fold(nat) !== fold(en) ? `${nat} · ${en}` : en; }
 const flag = c => c && /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65)) : '🏳';
 let FIL = { cc: [], lang: [] }; try { const j = JSON.parse(localStorage.getItem('radiomap.fil') || 'null'); if (j && Array.isArray(j.cc) && Array.isArray(j.lang)) FIL = j; } catch {}
+const GL_L = new Set(LANGV.map((l, k) => /^(russian|ru|русский|korean|ko|한국어|chinese|zh|zho|cmn|chi|mandarin)$/i.test(l) ? k : -1).filter(k => k >= 0));
+const isGlossLang = i => i >= 0 && (LI[i] || []).some(l => GL_L.has(l));
+const isTalkSt = i => { const c = cls(); return c.f[i] > 0 && c.m[i] === 0; };
 let FM = null;   // Uint8Array mask of stations passing every active filter (null = no filter)
 function rebuildMask() {
-  if (!QF && !CV && !FIL.cc.length && !FIL.lang.length) { FM = null; if (typeof rebuildPM === 'function') rebuildPM(); return; }
+  if (!QF && !CV && !EZ && !FIL.cc.length && !FIL.lang.length) { FM = null; if (typeof rebuildPM === 'function') rebuildPM(); return; }
   const ccs = new Set(FIL.cc), ls = new Set(FIL.lang.flatMap(g => LGROUP.get(g) || []));
-  FM = new Uint8Array(N); for (let i = 0; i < N; i++) FM[i] = (!ccs.size || ccs.has(cc[i])) && (!ls.size || (LI[i] || []).some(l => ls.has(l))) && passFmt(i) && (!CV || cleanOK(i)) ? 1 : 0;
+  FM = new Uint8Array(N); for (let i = 0; i < N; i++) FM[i] = (!ccs.size || ccs.has(cc[i])) && (!ls.size || (LI[i] || []).some(l => ls.has(l))) && passFmt(i) && (!CV || cleanOK(i)) && (!EZ || (isTalkSt(i) && isGlossLang(i))) ? 1 : 0;
   if (typeof rebuildPM === 'function') rebuildPM();
 }
 // search context: country/language facets and format words typed in the search box ('talk ES') keep applying to
@@ -845,6 +849,7 @@ function history() { lastView = history; if (CTX) { setCtx(null); drawQF(); }
       if (m.h) { const ht = Math.max((o && o.ht) || 0, r.ht || 0); if (ht) m.ht = ht; }
       const op = o && o.p ? o : null, rp = typeof r.p === 'string' && r.p.length === 44 ? r : null, best = !op ? rp : !rp ? op : (r.ps || 0) > (o.ps || 0) ? rp : op;   // sound profile: keep the one with more audio behind it
       if (best) { m.p = best.p; m.ps = best.ps || 0; } const f = (r.f && r.f.length === 44 ? r.f : null) || (o && o.f); if (f) m.f = f;
+      const ez = [o && o.ez, r.ez].filter(x => Array.isArray(x) && x.length >= 4).sort((a, b) => (b[0] || 0) - (a[0] || 0))[0]; if (ez) m.ez = ez.slice(0, 4);
       stats.stations[u] = m; }
     saveStats(); history(); draw(); } catch (e) { alert('Import failed: ' + e.message); } }; f.click(); };
   $('#brst').onclick = () => { if (confirm('Delete all listening history and hearts on this device?')) { stats = { v: 1, stations: {} }; saveStats(); history(); draw(); } };
@@ -880,7 +885,7 @@ const QFS = [['talk', 'Talk only'], ['news', 'News'], ['sport', 'Sport'], ['musi
 const RGN = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; } })();
 const ccName = c => { try { if (RGN && /^[A-Z]{2}$/.test(c)) { const n = RGN.of(c); if (n && n !== c) return n; } } catch {} return CNAME[c] || c || '?'; };
 let QFOPEN = false;
-const filCount = () => FIL.cc.length + FIL.lang.length + (QF ? 1 : 0) + (CV ? 1 : 0) + (CTX ? 1 : 0);
+const filCount = () => FIL.cc.length + FIL.lang.length + (QF ? 1 : 0) + (CV ? 1 : 0) + (EZ ? 1 : 0) + (CTX ? 1 : 0);
 function drawQF() {
   const n = filCount();
   $$('#qf').classList.toggle('open', QFOPEN);
@@ -889,11 +894,13 @@ function drawQF() {
     + `<div class="qfrow"><button class="qfc${FIL.cc.length ? ' on' : ''}" data-pick="cc">🌍 Country${FIL.cc.length ? ' (' + FIL.cc.length + ')' : ''} ▾</button>`
     + `<button class="qfc${FIL.lang.length ? ' on' : ''}" data-pick="lang">🗣 Language${FIL.lang.length ? ' (' + FIL.lang.length + ')' : ''} ▾</button>`
     + QFS.map(([k, l]) => `<button class="qfc${QF === k ? ' on' : ''}" data-k="${k}">${l}</button>`).join('')
-    + `<button class="qfc${CV ? ' on' : ''}" data-cv="1" title="clear, isolated voice (measured sound profile)">🎙 Clean voice</button></div>`;
+    + `<button class="qfc${CV ? ' on' : ''}" data-cv="1" title="clear, isolated voice (measured sound profile)">🎙 Clean voice</button>`
+    + `<button class="qfc${EZ ? ' on' : ''}" data-ez="1" title="Easier speech from your own glossing. Only RU, Korean and Mandarin stations you have glossed get a score.">Easy</button></div>`;
   $$('#qfa').innerHTML = FIL.cc.map(c => `<button class="qfx" data-rc="${esc(c)}">${flag(c)} ${esc(ccName(c))} ✕</button>`).join('')
     + FIL.lang.map(g => `<button class="qfx" data-rl="${esc(g)}">${esc(langLabel(g))} ✕</button>`).join('')
     + (QF ? `<button class="qfx" data-rq="1">${QFS.find(x => x[0] === QF)[1]} ✕</button>` : '')
     + (CV ? `<button class="qfx" data-rcv="1">🎙 Clean voice ✕</button>` : '')
+    + (EZ ? `<button class="qfx" data-rez="1">Easy ✕</button>` : '')
     + (CTX ? `<button class="qfx" data-rx="1" title="filters from your search, also used for Start mix and similar stations">🔎 ${esc(CTX.text)} ✕</button>` : '');
 }
 function applyFilters() {
@@ -906,9 +913,10 @@ $$('#qf').addEventListener('click', e => { const b = e.target.closest('.qfc'); i
   if (b.dataset.tog) { QFOPEN = !QFOPEN; drawQF(); return; }
   if (b.dataset.pick) { QFOPEN = true; return openPicker(b.dataset.pick); }
   if (b.dataset.cv) return setCV(!CV);
+  if (b.dataset.ez) return setEZ(!EZ);
   QF = QF === b.dataset.k ? '' : b.dataset.k; applyFilters(); });
 $$('#qfa').addEventListener('click', e => { const b = e.target.closest('.qfx'); if (!b) return;
-  if (b.dataset.rc) FIL.cc = FIL.cc.filter(c => c !== b.dataset.rc); if (b.dataset.rl) FIL.lang = FIL.lang.filter(g => g !== b.dataset.rl); if (b.dataset.rq) QF = ''; if (b.dataset.rcv) return setCV(false); if (b.dataset.rx) { setCtx(null); lastView = null; }
+  if (b.dataset.rc) FIL.cc = FIL.cc.filter(c => c !== b.dataset.rc); if (b.dataset.rl) FIL.lang = FIL.lang.filter(g => g !== b.dataset.rl); if (b.dataset.rq) QF = ''; if (b.dataset.rcv) return setCV(false); if (b.dataset.rez) return setEZ(false); if (b.dataset.rx) { setCtx(null); lastView = null; }
   applyFilters(); });
 let pickCounts = null;
 function openPicker(kind) {
@@ -944,7 +952,8 @@ drawQF();
   }, { passive: true });
   for (const ev of ['pointerup', 'pointercancel', 'scroll']) addEventListener(ev, hide, { passive: true, capture: true });
 })();
-await loadStats();
+await loadStats(); if (EZ) { lastView = easyView; }
+
 
 // ---------- playback: platform-neutral RadioCore (radiocore.js) + this web HAL (mirrors hal.h) ----------
 const elP = $$('#audio'), elX = $$('#audiox'), ERR = RadioCore.ERR;
@@ -998,6 +1007,50 @@ function cleanFromFields(v) { const D = n => deq(v, SNDF.indexOf(n));
 const cleanOf = v => v[SND_CLEAN] ? c01(0.5 + v[SND_CLEAN] / 64 * 0.25) : cleanFromFields(v);
 function cleanOK(i) { const v = stationProfile(i); return !!v && cleanOf(v) >= CLEAN.MIN; }
 function profiledCount() { const s = new Set(seedP ? seedP.keys() : []); for (const [u, r] of Object.entries(stats.stations)) if (r.p) s.add(u); let n = 0; for (const u of s) if (uidx.has(u)) n++; return n; }
+const EASY = { MIN_W: 15, MIN_U: 3 };
+function noteGlossUtt(i, n, easy) {
+  if (!(i >= 0) || !(n > 0)) return;
+  const r = rec(i), ez = r.ez || (r.ez = [0, 0, 0, 0]);
+  ez[0] += n; ez[1] += easy; ez[2] += 1; ez[3] += n;
+  saveStats();
+}
+function easyScore(i) {   // 0..1, or null if this device has not glossed enough
+  const r = i >= 0 && stats.stations[UUID[i]], ez = r && r.ez;
+  if (!ez || ez[0] < EASY.MIN_W || ez[2] < EASY.MIN_U) return null;
+  const vocab = ez[1] / ez[0], len = c01((16 - ez[3] / ez[2]) / 12);
+  const v = r.p ? b64d(r.p) : null;
+  const pace = v ? c01((5 - deq(v, 1)) / 3) : null;   // syllables/s: slower is easier; only this device's profile
+  return pace == null ? c01(0.62 * vocab + 0.38 * len) : c01(0.40 * vocab + 0.35 * pace + 0.25 * len);
+}
+function setEZ(on) {
+  EZ = !!on; try { localStorage.setItem('radiomap.ez', EZ ? '1' : ''); } catch {}
+  if (EZ) lastView = easyView; else if (lastView === easyView) lastView = null;
+  applyFilters();
+}
+function easyView() {
+  lastView = easyView; sel = -1; tagSel = [];
+  $$('#title').textContent = 'Easy speech';
+  $$('#chips').innerHTML = '';
+  $$('#btns').innerHTML = ibs('bfy', 'bhist'); $('#bfy').onclick = forYou; $('#bhist').onclick = history;
+  const scored = [], uns = [];
+  const heard = new Set(listened().map(([i]) => i));
+  for (let i = 0; i < N; i++) {
+    if (!passFilters(i) || !isTalkSt(i) || !isGlossLang(i)) continue;
+    const s = easyScore(i);
+    if (s != null) scored.push({ i, s });
+    else if (heard.has(i)) uns.push({ i, s: null });
+  }
+  scored.sort((a, b) => b.s - a.s);
+  const rest = uns.slice(0, 30), rows = scored.concat(rest);
+  hits = rows.map(h => ({ i: h.i, s: h.s || 0 })); hitSet = new Set(hits.map(h => h.i));
+  setSource(hits.map(h => h.i), 'easy speech');
+  $$('#meta').textContent = scored.length
+    ? `${scored.length} station${scored.length === 1 ? '' : 's'} you've glossed, easiest first · score is from your own glossing (common words, slower speech, shorter sentences) · stations you haven't glossed are unscored · Russian, Korean and Mandarin talk only`
+    : `No Easy speech score yet. Turn on RU, KO or ZH gloss while you listen: the score is computed on this device from those sessions, and only exists for stations you have glossed.`;
+  $$('#list').innerHTML = rows.map(h => rowHTML(h.i, h.s != null ? `<span class="pill">easy ${Math.round(h.s * 100)}%</span>` : '<span class="pill">unscored</span>')).join('')
+    || '<div class="sub" style="padding:8px 14px">No Russian, Korean or Mandarin talk station matches these filters.</div>';
+  $$('#sheet').classList.remove('min'); const f = hits.find(h => onmap(h.i)); if (f) centerOn(f.i, Math.max(sc, 1500)); draw();
+}
 async function setCV(on) { if (on) await loadSeed(); CV = on; try { localStorage.setItem('radiomap.cv', on ? '1' : ''); } catch {}
   if (on) { lastView = cleanView; } else if (lastView === cleanView) lastView = null; applyFilters(); }
 // ranked list: stations whose measured sound scores as clean voice, with all other filters applied
@@ -1202,6 +1255,7 @@ rg = snd && snd.supported && window.RuGloss ? RuGloss({ snd, el: $$('#gl'), work
   bytes: n => bytesFrom(n), gunzip,
   fetchBig: (n, p) => bytesFrom(n, null, (a, t, src) => p((a / 1e6).toFixed(1) + (t ? ' / ' + (t / 1e6).toFixed(1) : '') + ' MB' + (src && src !== 'net' ? ' (cached)' : ''))),
   persist: why => askPersist(why), diag,
+  onUtt: ({ n, easy }) => { if (core.state.id >= 0) noteGlossUtt(core.state.id, n, easy); },
   station: () => ({ playing: core.state.state === 'playing', cors: rgCors(), name: core.state.id >= 0 ? names[core.state.id] : '', lang: glLang(core.state.id),
     uuid: core.state.id >= 0 ? UUID[core.state.id] : '', codec: core.state.id >= 0 ? (CODEC[codec[core.state.id]] || '') : '' }),
   onEnable: () => { const g = snd.graph(true); if (g && g.ctx.state === 'suspended') g.ctx.resume().catch(() => {}); rgCorsPlayer(); },
@@ -1260,7 +1314,7 @@ addEventListener('resize', fit); fit(); status();
 $$('#loading').remove();
 // service worker is registered from index.html (scope './')
 try { if (localStorage.getItem('radiomap.cv') === '1') setCV(true); } catch {}   // restore the Clean voice chip
-window.RM = { rg: () => rg, isRu, isKo, isZh, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const next = k || ''; if (QF === next) return; QF = next; applyFilters(); }, getQF: () => QF, filtersOpen: () => QFOPEN, setFiltersOpen: v => { QFOPEN = !!v; drawQF(); }, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
+window.RM = { rg: () => rg, isRu, isKo, isZh, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, setEZ, getEZ: () => EZ, easyScore, noteGlossUtt, EASY, isTalkSt, isGlossLang, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const next = k || ''; if (QF === next) return; QF = next; applyFilters(); }, getQF: () => QF, filtersOpen: () => QFOPEN, setFiltersOpen: v => { QFOPEN = !!v; drawQF(); }, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
 })().catch(err => { console.error(err);
   let el = document.getElementById('loading'); if (!el) { el = document.createElement('div'); el.id = 'loading'; document.body.appendChild(el); }
   el.style.cssText += ';position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0e14;color:#cdd6e4;font:15px system-ui,sans-serif;text-align:center;padding:20px';

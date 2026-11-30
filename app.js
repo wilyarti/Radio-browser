@@ -136,20 +136,22 @@ function fit() {
 }
 const sx = i => wx[i] * sc + ox, sy = i => wy[i] * sc + oy;
 let raf = 0; function draw() { if (document.hidden) return; if (!raf) raf = requestAnimationFrame(render); }   // no map rendering while hidden; redrawn on visibilitychange
-let coreRef = null, pendingSrc = null, curSrc = [[], '']; function setSource(list, label) { curSrc = [list, label]; if (coreRef) coreRef.setSource(list, label); else pendingSrc = [list, label]; }
+let coreRef = null, pendingSrc = null, curSrc = [[], ''], lastView = null; function setSource(list, label) { if (QF) list = list.filter(i => passQF(i) || i === sel); curSrc = [list, label]; if (coreRef) coreRef.setSource(list, label); else pendingSrc = [list, label]; }
 function render() {
   raf = 0; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#0d0f14'; ctx.fillRect(0, 0, W, H);
   const r0 = Math.max(1.6, Math.min(4, sc / 700)), focus = sel >= 0 || tagSel.length;
+  if (FM) { ctx.fillStyle = GREY; ctx.globalAlpha = 0.12; const r = r0 * 0.8;   // filters active: non-matching stations as faint grey dust
+    for (let i = 0; i < NV; i++) { if (FM[i]) continue; const x = wx[i] * sc + ox, y = wy[i] * sc + oy; if (x < -6 || y < -6 || x > W + 6 || y > H + 6) continue; ctx.fillRect(x - r / 2, y - r / 2, r, r); } }
   for (let L = 0; L < LEVELS; L++) {          // radius and brightness grow with popularity band
     const f = L / (LEVELS - 1), r = r0 * (0.7 + 1.5 * f), a = (focus ? 0.25 : 0.45) + (focus ? 0.35 : 0.55) * f;
     for (const [gc, idx] of buckets[L]) {
       if (hidden.has(gc)) continue; ctx.fillStyle = gc === 255 ? GREY : PAL[gc % PAL.length]; ctx.globalAlpha = a;
-      for (let k = 0; k < idx.length; k++) { const i = idx[k], x = wx[i] * sc + ox, y = wy[i] * sc + oy;
+      for (let k = 0; k < idx.length; k++) { const i = idx[k]; if (FM && !FM[i]) continue; const x = wx[i] * sc + ox, y = wy[i] * sc + oy;
         if (x < -6 || y < -6 || x > W + 6 || y > H + 6) continue; ctx.fillRect(x - r / 2, y - r / 2, r, r); }
     }
   }
   ctx.globalAlpha = focus ? 0.5 : 0.9;
-  { const gs = r0 * 6; for (let k = 0; k < glowers.length; k++) { const i = glowers[k]; if (hidden.has(grp[i])) continue; const x = sx(i), y = sy(i);
+  { const gs = r0 * 6; for (let k = 0; k < glowers.length; k++) { const i = glowers[k]; if (hidden.has(grp[i]) || (FM && !FM[i])) continue; const x = sx(i), y = sy(i);
       if (x < -gs || y < -gs || x > W + gs || y > H + gs) continue; ctx.drawImage(sprite(color(i)), x - gs / 2, y - gs / 2, gs, gs); } }
   ctx.globalAlpha = 1;
   // listened stations: ring sized by listen time
@@ -166,7 +168,7 @@ function render() {
   ctx.font = '12px system-ui,sans-serif'; ctx.textBaseline = 'middle';
   const occ = new Set(), CW = 75, CH = 18; let n = 0; const LMAX = Math.round(Math.min(90, W * H / 9000));
   const lab = (i, strong) => {
-    if (!onmap(i)) return; const x = sx(i), y = sy(i); if (x < 0 || y < 0 || x > W || y > H) return;
+    if (!onmap(i) || (FM && !FM[i] && !strong)) return; const x = sx(i), y = sy(i); if (x < 0 || y < 0 || x > W || y > H) return;
     const t = names[i].length > 22 ? names[i].slice(0, 21) + '…' : names[i];
     const c0 = Math.floor(x / CW), r0 = Math.floor(y / CH), c1 = Math.floor((x + 7 + ctx.measureText(t).width) / CW), cells = [];   // reserve every cell the text covers
     for (let c = c0; c <= c1; c++) cells.push(c + ',' + r0);
@@ -243,7 +245,7 @@ function runQuery(q, excl, qtags, qstation = -1) {
     }
   }
   cand.sort((a, b) => b.s - a.s || a.i - b.i);
-  lastMs = performance.now() - t0; status(); return cand.slice(0, K);
+  lastMs = performance.now() - t0; status(); return (QF ? cand.filter(h => passQF(h.i)) : cand).slice(0, K);
 }
 function status() { $('#status').textContent = `${N.toLocaleString()} stations · ${backendName}` + (lastMs ? ` · query ${lastMs.toFixed(2)} ms` : ''); }
 function showList(title) { $('#tabs').innerHTML = ''; tabState = null; setSource((sel >= 0 && !hitSet.has(sel) ? [sel] : []).concat(hits.map(h => h.i)), $('#title').textContent);
@@ -272,7 +274,7 @@ function selectStation(i, center) {
   showList(i < NV ? `Stations like ${esc(names[i])}` : `Popular in ${esc(CNAME[cc[i]] || cc[i] || 'the same language')}`);
   if (center) centerOn(i, Math.max(sc, 2000)); else draw();
 }
-function selectTags(ids) {
+function selectTags(ids) { lastView = () => selectTags(ids);
   sel = -1; tagSel = ids; hits = runQuery(tagQuery(ids), 0xffffffff, ids); hitSet = new Set(hits.map(h => h.i));
   $('#title').textContent = ids.map(t => TAGS[t]).join(' + ');
   $('#meta').textContent = `${ids.map(t => tagdf[t] + ' tagged ' + TAGS[t]).join(', ')} · tap a chip to add/remove`;
@@ -314,6 +316,7 @@ function nameMatches(text) {
   const tagHit = new Set(); for (let t = 0; t < T; t++) if (fold(TAGS[t]).includes(s)) tagHit.add(t);
   const out = [];
   for (let i = 0; i < N; i++) {
+    if (!passQF(i)) continue;
     const p = fnames[i].indexOf(s);
     if (p >= 0) out.push([p === 0 || /[^\p{L}\p{N}]/u.test(fnames[i][p - 1]) ? 0 : 1, i]);
     else if (tagHit.size && stationTags(i).some(t => tagHit.has(t))) out.push([2, i]);
@@ -338,7 +341,7 @@ function setTabs(tabs, active = 0) {   // tabs: [{label, show()}]
   if (tabs[active]) tabs[active].show();
 }
 $('#tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t || !tabState) return; setTabs(tabState, +t.dataset.k); });
-function showAllNames(text) {
+function showAllNames(text) { lastView = () => showAllNames(text);
   const all = nameMatches(text); sel = -1; tagSel = [];
   hits = all.slice(0, 200).map(i => ({ i, s: 1 })); hitSet = new Set(hits.map(h => h.i));
   $('#title').textContent = `“${text.trim()}”`;
@@ -387,7 +390,7 @@ sugg.addEventListener('click', e => {
 
 
 // ---------- facet search: country / language / format+genre / name words, cross-lingual ----------
-const STOP = new Set(['radio', 'radios', 'station', 'stations', 'music', 'musica', 'musique', 'musik', 'fm', 'am', 'from', 'in', 'the', 'of', 'and', 'de', 'en', 'la', 'el', 'le', 'du', 'des',
+const STOP = new Set(['radio', 'radios', 'rádio', 'rádios', 'radyo', 'радио', 'радіо', 'ραδιόφωνο', 'ραδιο', 'วิทยุ', '라디오', 'ラジオ', '电台', '電台', 'station', 'stations', 'music', 'musica', 'musique', 'musik', 'fm', 'am', 'from', 'in', 'the', 'of', 'and', 'de', 'en', 'la', 'el', 'le', 'du', 'des',
   'радио', 'радіо', 'музыка', 'วิทยุ', 'สถานี', '라디오', 'ラジオ', '电台', '广播', '電台', '廣播', 'راديو', 'رادیو', 'إذاعة', 'ραδιο', 'רדיו', 'रेडियो']);
 const TAGPRIO = new Set(['country', 'latin', 'world', 'indie', 'gospel', 'oldies', 'soul', 'folk']);
 const SCRIPT = [   // native script with no explicit country/language -> soft boost toward where that script is used
@@ -443,12 +446,84 @@ function nameHit(i, tags) {   // English or native-script keyword for the tag in
   }
   return null;
 }
+// ---------- talk purity: format tags (talk/news/sport/religious...) vs music-genre tags, plus name keywords ----------
+const FMT = { talk: ['talk', 'local talk', 'conservative talk', 'politics', 'education', 'educational', 'culture', 'literature', 'storytelling', 'old time radio', 'otr',
+                     'mystery', 'humor', 'economics', 'technology', 'lifestyle', 'weather', 'traffic', 'traffic radio broadcast', 'science', 'business', 'health', 'interview', 'debate'],
+              news: ['news', 'news talk', 'information'], sport: ['sports', 'sport', 'football'], rel: ['religious', 'islamic', 'baptist', 'catholic', 'bible', 'sermons', 'preaching', 'quran'] };
+// neither talk nor music (station type / tech / place words)
+const NEUTRAL = new Set(['community', 'public radio', 'college', 'university', 'full service', 'local', 'livestream', 'dab', '128kbit', 'multicultural', 'indigenous',
+  'grupo acir', 'acir online', 'christian', 'kids', 'children', 'student', 'regional', 'national', 'public', 'internet radio', 'webradio', 'non-commercial', 'ciudad mexico', 'geheimezender']);
+const NAME_TALK = /(^|[^\p{L}])(talk|news|noticias|nachrichten|notizie|nieuws|info|infos|parole|parlée?|radio nacional|radio national|abc rn|npr|bbc radio [45]|world service|эхо|вести|новости|радио россии|deportes|sport|sports|cbn|ici première|inforadio|deutschlandfunk|radio 4|radio 5 live)($|[^\p{L}])/u;
+const NAME_TALK_CJK = /谈话|談話|新闻|新聞|资讯|資訊|广播电台|廣播電台|广播|廣播|之声|之聲|财经|財經|交通台|ニュース|뉴스|시사|ข่าว|สนทนา/u;
+const NAME_MUSIC_CJK = /音乐|音樂|流行|金曲|摇滚|搖滾|爵士|ミュージック|음악|เพลง/u;
+const NAME_MUSIC = /(^|[^\p{L}])(music|musica|música|musique|musik|музыка|hits?|rock|pop|jazz|dance|oldies|gold|classics?|lounge|chill|mix|disco|country|metal|reggaeton|salsa|cumbia|schlager|techno|house|love songs)($|[^\p{L}])/u;
+let CLS = null;
+function cls() {   // per station: f = format evidence, m = music evidence, bits 1 talk, 2 news, 4 sport, 8 religious
+  if (CLS) return CLS;
+  const kind = new Int8Array(T).fill(-1), bit = new Uint8Array(T);   // -1 music, 0 neutral, 1 format
+  const ti = new Map(TAGS.map((t, k) => [t, k]));
+  for (let t = 0; t < T; t++) if (NEUTRAL.has(TAGS[t])) kind[t] = 0;
+  [['talk', 1], ['news', 2], ['sport', 4], ['rel', 8]].forEach(([k, b]) => FMT[k].forEach(n => { const t = ti.get(n); if (t !== undefined) { kind[t] = 1; bit[t] |= b; } }));
+  const f = new Uint8Array(N), m = new Uint8Array(N), bits = new Uint8Array(N);
+  const tid = n => ti.get(n), kw = { 1: [tid('talk')], 2: [tid('news')], 4: [tid('sports')], 8: [tid('religious'), tid('islamic')] };
+  for (let i = 0; i < N; i++) {
+    for (const t of stationTags(i)) { if (kind[t] > 0) { f[i]++; bits[i] |= bit[t]; } else if (kind[t] < 0) m[i]++; }
+    const n = fnames[i];
+    for (const b of [1, 2, 4, 8]) if (kw[b][0] !== undefined && nameHit(i, kw[b].filter(x => x !== undefined))) { bits[i] |= b; f[i]++; }
+    if (NAME_TALK.test(n)) { f[i]++; if (!bits[i]) bits[i] |= /news|noticias|nachrichten|notizie|nieuws|info|новости|вести/u.test(n) ? 2 : /sport|deportes/u.test(n) ? 4 : 1; }
+    if (NAME_MUSIC.test(n)) m[i]++;
+    if (!isLatin(n) || /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0e00-\u0e7f]/u.test(n)) {
+      const mt = n.match(NAME_TALK_CJK); if (mt) { f[i]++; if (!bits[i]) bits[i] |= /新闻|新聞|资讯|資訊|ニュース|뉴스|ข่าว/u.test(mt[0]) ? 2 : 1; }
+      if (NAME_MUSIC_CJK.test(n)) m[i]++;
+    }
+  }
+  return CLS = { f, m, bits, kind, bit };
+}
+const purity = i => { const c = cls(); return c.f[i] ? c.f[i] / (c.f[i] + c.m[i]) : 0; };
+const isPure = i => { const c = cls(); return c.f[i] > 0 && c.m[i] === 0; };
+// quick filter chips (persisted): '' | talk | news | sport | music
+let QF = ''; try { QF = localStorage.getItem('radiomap.qf') || ''; } catch {}
+// country / language filters (multi-select, persisted). Language picker merges aliases into one option.
+const LANG_ALIAS = { deutch: 'german', gernan: 'german', rus: 'russian', ar: 'arabic', tr: 'turkish', turkisch: 'turkish', franch: 'french', spain: 'spanish', castilian: 'spanish',
+  nederland: 'dutch', flammish: 'dutch', galego: 'galician', euskera: 'basque', kurdi: 'kurdish', 'kurdish.': 'kurdish', kiswahili: 'swahili', cesky: 'czech', slovenski: 'slovenian',
+  shqip: 'albanian', bangla: 'bengali', montenegro: 'montenegrin', estonia: 'estonian', croatia: 'croatian', mandarin: 'chinese', cantonese: 'chinese', zh: 'chinese', moldovian: 'romanian' };
+const NOT_LANG = new Set(['willemstad', 'sint maarten', 'asuncion', 'global', 'multiculti', 'indian']);
+const LCODE = { english: 'en', spanish: 'es', german: 'de', french: 'fr', russian: 'ru', portuguese: 'pt', chinese: 'zh', italian: 'it', greek: 'el', dutch: 'nl', polish: 'pl', romanian: 'ro',
+  arabic: 'ar', hindi: 'hi', serbian: 'sr', turkish: 'tr', hungarian: 'hu', ukrainian: 'uk', croatian: 'hr', tamil: 'ta', czech: 'cs', indonesian: 'id', nepali: 'ne', bulgarian: 'bg',
+  swedish: 'sv', catalan: 'ca', japanese: 'ja', slovak: 'sk', filipino: 'fil', albanian: 'sq', latvian: 'lv', bosnian: 'bs', slovenian: 'sl', danish: 'da', finnish: 'fi', malayalam: 'ml',
+  norwegian: 'no', akan: 'ak', hebrew: 'he', punjabi: 'pa', estonian: 'et', thai: 'th', urdu: 'ur', lithuanian: 'lt', korean: 'ko', luganda: 'lg', chichewa: 'ny', macedonian: 'mk',
+  afrikaans: 'af', sinhala: 'si', persian: 'fa', azerbaijani: 'az', swahili: 'sw', malay: 'ms', kurdish: 'ku', kazakh: 'kk', 'haitian creole': 'ht', kannada: 'kn', armenian: 'hy',
+  basque: 'eu', belarusian: 'be', amharic: 'am', galician: 'gl', mongolian: 'mn', montenegrin: 'cnr', bengali: 'bn', icelandic: 'is', dari: 'fa-AF', latin: 'la', telugu: 'te', irish: 'ga',
+  pashto: 'ps', yoruba: 'yo', georgian: 'ka', faroese: 'fo', khmer: 'km', bambara: 'bm', javanese: 'jv', quechua: 'qu', uzbek: 'uz', maori: 'mi', luxembourgish: 'lb', hausa: 'ha',
+  tatar: 'tt', uyghur: 'ug', yiddish: 'yi', vietnamese: 'vi', malagasy: 'mg', bashkir: 'ba', gaelic: 'gd', occitan: 'oc', samoan: 'sm', fijian: 'fj', sepedi: 'nso' };
+const LGROUP = new Map();   // canonical english name -> [language ids]
+LANGV.forEach((l, k) => { if (NOT_LANG.has(l)) return; const g = LANG_ALIAS[l] || l; if (!LGROUP.has(g)) LGROUP.set(g, []); LGROUP.get(g).push(k); });
+const cap = w => w.replace(/(^|[\s-])\p{L}/gu, x => x.toUpperCase());
+function langLabel(g) { const c = LCODE[g]; let nat = ''; try { if (c) nat = new Intl.DisplayNames([c], { type: 'language' }).of(c); } catch {}
+  const en = cap(g); return nat && fold(nat) !== fold(en) ? `${nat} · ${en}` : en; }
+const flag = c => c && /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65)) : '🏳';
+let FIL = { cc: [], lang: [] }; try { const j = JSON.parse(localStorage.getItem('radiomap.fil') || 'null'); if (j && Array.isArray(j.cc) && Array.isArray(j.lang)) FIL = j; } catch {}
+let FM = null;   // Uint8Array mask of stations passing every active filter (null = no filter)
+function rebuildMask() {
+  if (!QF && !FIL.cc.length && !FIL.lang.length) { FM = null; return; }
+  const ccs = new Set(FIL.cc), ls = new Set(FIL.lang.flatMap(g => LGROUP.get(g) || []));
+  FM = new Uint8Array(N); for (let i = 0; i < N; i++) FM[i] = (!ccs.size || ccs.has(cc[i])) && (!ls.size || (LI[i] || []).some(l => ls.has(l))) && passFmt(i) ? 1 : 0;
+}
+function passQF(i) { return !FM || FM[i] === 1; }
+function passFmt(i) {
+  if (!QF) return true; const c = cls();
+  if (QF === 'music') return c.m[i] > 0;
+  if (c.m[i] > 0 || !c.f[i]) return false;   // talk filters: no music evidence at all
+  return QF === 'talk' ? true : QF === 'news' ? !!(c.bits[i] & 2) : QF === 'sport' ? !!(c.bits[i] & 4) : true;
+}
+const FORMAT_Q = new Set(); rebuildMask();   // tag ids that make a query a "format" (talk-family) query
 function facetSearch(pq, limit = 50) {
   const t0 = performance.now();
   let S = [];
   for (let i = 0; i < N; i++) {
     if (!pq.groups.every(g => inGroup(g, i))) continue;
     if (!pq.words.every(w => fnames[i].includes(w))) continue;
+    if (!passQF(i)) continue;
     S.push(i);
   }
   const total = S.length; let res;
@@ -462,11 +537,15 @@ function facetSearch(pq, limit = 50) {
       let svd = 0; if (i < NV) { let d = 0; for (let j = 0, b = i * DIM; j < DIM; j++) d += db[b + j] * q[j]; svd = d * inv.getFloat32(i * 4, true) / qn; }
       const nh = nameHit(i, pq.tags);
       let sc_ = 0.6 * ex + 0.4 * Math.max(0, svd) + (nh ? 0.4 : 0);
+      const C = cls(), fq = pq.tags.some(t => C.kind[t] > 0), pur = fq ? purity(i) : 0, pure = fq && isPure(i) ? 1 : 0;
+      if (fq) { let qb = 0; for (const t of pq.tags) qb |= C.bit[t] & 1 ? 3 : C.bit[t];   // a talk query accepts news-talk too
+        if (!nh && (C.bits[i] & qb)) sc_ += 0.35;   // format evidence from the name (e.g. 新闻, Эхо, Radio Nacional) or related format tags
+        sc_ *= 0.4 + 0.6 * pur; }   // talk-family query: combination stations sink by their share of music tags
       if (pq.groups.some(g => g.cc.has(cc[i]))) sc_ += 0.05;    // country match ranks a little above language-only match
       const bo = pq.boost && inGroup(pq.boost, i) ? 1 : 0;        // native-script query: that script's countries/languages first
-      if (sc_ >= 0.3) res.push({ i, s: sc_, bo, why: nh && ex < 0.2 ? 'name: ' + nh : (ex >= 0.2 ? 'tag' : 'similar') });
+      if (sc_ >= (fq ? 0.15 : 0.3)) res.push({ i, s: sc_, bo, pure, why: (fq ? (pure ? 'pure ' : Math.round(pur * 100) + '% talk · ') : '') + (nh && ex < 0.2 ? 'name: ' + nh : (ex >= 0.2 ? 'tag' : 'similar')) });
     }
-    res.sort((a, b) => b.bo - a.bo || b.s - a.s || POP[b.i] - POP[a.i] || a.i - b.i);
+    res.sort((a, b) => b.bo - a.bo || (b.pure || 0) - (a.pure || 0) || b.s - a.s || POP[b.i] - POP[a.i] || a.i - b.i);
     const strong = res.length;
     if (strong < 10 && pq.groups.length) {   // thin evidence: fill with the most popular stations in the country/language filter, labelled
       const have = new Set(res.map(h => h.i));
@@ -482,7 +561,8 @@ function facetSearch(pq, limit = 50) {
 }
 function runFacet(text) {
   const pq = parseQuery(text);
-  if (!pq.groups.length && !pq.words.length && pq.tags.length && !pq.boost) { selectTags(pq.tags); return; }
+  if (!pq.groups.length && !pq.words.length && pq.tags.length && !pq.boost && !pq.tags.some(t => cls().kind[t] > 0)) { selectTags(pq.tags); return; }
+  lastView = () => runFacet(text);
   const r = facetSearch(pq, 1e9);
   sel = -1; tagSel = []; hits = r.hits; hitSet = new Set(hits.map(h => h.i));
   $('#title').textContent = '🔎 ' + text;
@@ -530,12 +610,12 @@ function tasteVector() {
   let m = 1e-9; for (let j = 0; j < DIM; j++) m = Math.max(m, Math.abs(f[j]));
   return Int8Array.from(f, x => Math.round(x / m * 127));
 }
-function forYou() {
+function forYou() { lastView = forYou;
   const q = tasteVector(); sel = -1; tagSel = [];
   $('#title').textContent = '♥ For you';
   if (!q) { hits = []; $('#meta').textContent = 'Listen to a few stations (10 s or more) and this fills in.'; $('#chips').innerHTML = ''; $('#btns').innerHTML = ''; $('#list').innerHTML = ''; $('#sheet').classList.remove('min'); draw(); return; }
   const t0 = performance.now(), qn = Math.hypot(...q) || 1;
-  const cand = eng(q, CAND, 0xffffffff);   // same SIMD core as every other query
+  const cand = eng(q, CAND, 0xffffffff).filter(h => passQF(h.i));   // same SIMD core as every other query
   lastMs = performance.now() - t0; status();
   for (const h of cand) { const r = stats.stations[UUID[h.i]]; h.s = h.s / qn; if (r && (r.s || r.k)) { h.s *= r.k > 1 && r.s < 30 ? 0.3 : 0.7; h.why = r.k > 1 && r.s < 30 ? 'skipped' : 'heard'; } else h.why = 'new'; }
   cand.sort((a, b) => b.s - a.s || a.i - b.i); hits = cand.slice(0, K); hitSet = new Set(hits.map(h => h.i)); setSource(hits.map(h => h.i), 'For you');
@@ -545,7 +625,7 @@ function forYou() {
   $('#sheet').classList.remove('min'); const f = hits.find(h => onmap(h.i)); if (f) centerOn(f.i, Math.max(sc, 1500)); draw();
 }
 const fmtT = s => s >= 3600 ? (s / 3600).toFixed(1) + ' h' : s >= 60 ? Math.round(s / 60) + ' min' : Math.round(s) + ' s';
-function history() {
+function history() { lastView = history;
   sel = -1; tagSel = []; const L = Object.entries(stats.stations).map(([u, r]) => [uidx.get(u), r, u]).filter(x => x[0] !== undefined).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
   hits = L.map(([i]) => ({ i, s: 1 })); hitSet = new Set(hits.map(h => h.i)); setSource(hits.map(h => h.i), 'history');
   const tot = L.reduce((a, x) => a + (x[1].s || 0), 0);
@@ -565,6 +645,47 @@ function history() {
 function toggleHeart(i) { const r = rec(i); r.h = r.h ? 0 : 1; if (!r.t) r.t = Math.floor(Date.now() / 1000); saveStats(); const b = $('#bheart'); if (b) b.textContent = r.h ? '♥' : '♡'; draw(); }
 $('#nav').innerHTML = `<button id="nfy">♥ For you</button><button id="nhist">🕘 History</button>`;
 $('#nfy').onclick = forYou; $('#nhist').onclick = history;
+const QFS = [['talk', 'Talk only'], ['news', 'News'], ['sport', 'Sport'], ['music', 'Music']];
+const RGN = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; } })();
+const ccName = c => { try { if (RGN && /^[A-Z]{2}$/.test(c)) { const n = RGN.of(c); if (n && n !== c) return n; } } catch {} return CNAME[c] || c || '?'; };
+function drawQF() {
+  $('#qf').innerHTML = `<button class="qfc${FIL.cc.length ? ' on' : ''}" data-pick="cc">🌍 Country${FIL.cc.length ? ' (' + FIL.cc.length + ')' : ''} ▾</button>`
+    + `<button class="qfc${FIL.lang.length ? ' on' : ''}" data-pick="lang">🗣 Language${FIL.lang.length ? ' (' + FIL.lang.length + ')' : ''} ▾</button>`
+    + QFS.map(([k, l]) => `<button class="qfc${QF === k ? ' on' : ''}" data-k="${k}">${l}</button>`).join('');
+  $('#qfa').innerHTML = FIL.cc.map(c => `<button class="qfx" data-rc="${esc(c)}">${flag(c)} ${esc(ccName(c))} ✕</button>`).join('')
+    + FIL.lang.map(g => `<button class="qfx" data-rl="${esc(g)}">${esc(langLabel(g))} ✕</button>`).join('')
+    + (QF ? `<button class="qfx" data-rq="1">${QFS.find(x => x[0] === QF)[1]} ✕</button>` : '');
+}
+function applyFilters() {
+  try { localStorage.setItem('radiomap.qf', QF); localStorage.setItem('radiomap.fil', JSON.stringify(FIL)); } catch {}
+  rebuildMask(); drawQF();
+  if (lastView) lastView(); else if (sel >= 0) selectStation(sel, false);
+  if (coreRef && curSrc) coreRef.setSource(curSrc[0].filter(i => passQF(i) || i === coreRef.state.id), curSrc[1]); draw();
+}
+$('#qf').addEventListener('click', e => { const b = e.target.closest('.qfc'); if (!b) return;
+  if (b.dataset.pick) return openPicker(b.dataset.pick);
+  QF = QF === b.dataset.k ? '' : b.dataset.k; applyFilters(); });
+$('#qfa').addEventListener('click', e => { const b = e.target.closest('.qfx'); if (!b) return;
+  if (b.dataset.rc) FIL.cc = FIL.cc.filter(c => c !== b.dataset.rc); if (b.dataset.rl) FIL.lang = FIL.lang.filter(g => g !== b.dataset.rl); if (b.dataset.rq) QF = '';
+  applyFilters(); });
+let pickCounts = null;
+function openPicker(kind) {
+  if (!pickCounts) { const cc_ = new Map(), lg = new Map(), l2g = new Map(); for (const [g, ids] of LGROUP) for (const k of ids) l2g.set(k, g);
+    for (let i = 0; i < N; i++) { if (cc[i]) cc_.set(cc[i], (cc_.get(cc[i]) || 0) + 1); const seen = new Set(); for (const l of LI[i] || []) { const g = l2g.get(l); if (g && !seen.has(g)) { seen.add(g); lg.set(g, (lg.get(g) || 0) + 1); } } }
+    pickCounts = { cc: [...cc_].sort((a, b) => b[1] - a[1]).map(([c, n]) => ({ k: c, n, label: flag(c) + ' ' + ccName(c), q: fold(ccName(c) + ' ' + c) })),
+      lang: [...lg].filter(x => x[1] >= 3).sort((a, b) => b[1] - a[1]).map(([g, n]) => { const label = langLabel(g); return { k: g, n, label, q: fold(label + ' ' + g) }; }) }; }
+  const opts = pickCounts[kind], chosen = new Set(FIL[kind]), P = $('#picker');
+  P.innerHTML = `<div class="pk"><div class="pkh"><b>${kind === 'cc' ? 'Country' : 'Language'}</b><input id="pkq" placeholder="Search ${opts.length} ${kind === 'cc' ? 'countries' : 'languages'}…" autocomplete="off"><button id="pkclr">Clear</button><button id="pkok" class="play">Done</button></div><div id="pkl"></div></div>`;
+  const list = () => { const q = fold($('#pkq').value.trim());
+    $('#pkl').innerHTML = opts.filter(o => !q || o.q.includes(q)).sort((a, b) => chosen.has(b.k) - chosen.has(a.k) || b.n - a.n).map(o => `<label class="pko"><input type="checkbox" data-k="${esc(o.k)}"${chosen.has(o.k) ? ' checked' : ''}><span>${esc(o.label)}</span><span class="pill">${o.n}</span></label>`).join('') || '<div class="sub" style="padding:12px">No match</div>'; };
+  list(); P.style.display = 'flex';
+  $('#pkq').oninput = list;
+  $('#pkl').onchange = e => { const k = e.target.dataset.k; e.target.checked ? chosen.add(k) : chosen.delete(k); };
+  $('#pkclr').onclick = () => { chosen.clear(); list(); };
+  $('#pkok').onclick = () => { FIL[kind] = [...chosen]; P.style.display = 'none'; applyFilters(); };
+  P.onclick = e => { if (e.target === P) $('#pkok').click(); };
+}
+drawQF();
 await loadStats();
 
 // ---------- playback: platform-neutral RadioCore (radiocore.js) + this web HAL (mirrors hal.h) ----------
@@ -629,7 +750,7 @@ const core = RadioCore(hal); coreRef = core; if (pendingSrc) core.setSource(...p
 // fallback queue when there is no list: hearted stations (most listened first), then the rest of history by listen time
 core.setFallback(() => { const L = Object.entries(stats.stations).map(([u, r]) => [uidx.get(u), r]).filter(x => x[0] !== undefined);
   const hearts = L.filter(x => x[1].h).sort((a, b) => b[1].s - a[1].s), rest = L.filter(x => !x[1].h && x[1].s > 0).sort((a, b) => b[1].s - a[1].s);
-  return hearts.concat(rest).map(x => x[0]); });
+  return hearts.concat(rest).map(x => x[0]).filter(i => passQF(i)); });
 function play(i) { core.playId(i); }
 function stop() { core.stop(); }
 audio.addEventListener('playing', () => core.onPlaying());
@@ -662,5 +783,5 @@ $('#legend').addEventListener('click', e => {
 addEventListener('resize', fit); fit(); status();
 $('#loading').remove();
 // service worker is registered from index.html (scope './')
-window.RM = { core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
+window.RM = { FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const b = document.querySelector(`.qfc[data-k="${k}"]`); if (b && QF !== k) b.click(); if (!k && QF) document.querySelector(`.qfc[data-k="${QF}"]`).click(); }, getQF: () => QF, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
 })().catch(err => { document.getElementById('loading').innerHTML = '<div style="color:#f66">Failed to load: ' + err.message + '</div>'; console.error(err); });

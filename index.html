@@ -7,9 +7,9 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d0f14">
-<link rel="manifest" href="manifest.webmanifest?v=bc0a79bc25">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=bc0a79bc25">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=bc0a79bc25">
+<link rel="manifest" href="manifest.webmanifest?v=beab74090c">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=beab74090c">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=beab74090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Radio Map">
@@ -51,6 +51,18 @@ button.play{background:var(--acc);color:#1b1404;border-color:var(--acc);font-wei
 .more{margin:10px 14px;width:calc(100% - 28px)}
 #status{position:fixed;right:10px;z-index:3;top:calc(env(safe-area-inset-top) + 62px);font-size:11.5px;color:var(--dim);background:#0d0f14b0;padding:3px 7px;border-radius:8px;pointer-events:none}
 #nav{position:fixed;z-index:3;right:10px;top:calc(env(safe-area-inset-top) + 84px);display:flex;gap:6px}
+#qf::-webkit-scrollbar,#qfa::-webkit-scrollbar{display:none}
+#qf{scrollbar-width:none;position:fixed;z-index:3;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 118px);display:flex;gap:6px;overflow-x:auto;pointer-events:none}
+#qf .qfc{pointer-events:auto;font-size:12.5px;padding:5px 11px;border-radius:14px;background:#161a22e0;flex:none}
+#qf .qfc.on{background:#e8ebf1;color:#11141b;border-color:#e8ebf1}
+#qfa{scrollbar-width:none;position:fixed;z-index:3;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 150px);display:flex;gap:6px;overflow-x:auto;pointer-events:none}
+#qfa .qfx{pointer-events:auto;font-size:12px;padding:4px 9px;border-radius:12px;background:#2a3446;flex:none;white-space:nowrap}
+#picker{display:none;position:fixed;inset:0;z-index:20;background:#0008;align-items:flex-end;justify-content:center}
+#picker .pk{background:#161a22;width:100%;max-width:560px;max-height:80vh;border-radius:14px 14px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+#picker .pkh{display:flex;gap:6px;align-items:center;padding:10px 12px;border-bottom:1px solid #2a303c}
+#picker #pkq{flex:1;min-width:0;background:#0d0f14;border:1px solid #303747;color:var(--fg);border-radius:10px;padding:8px 10px;font-size:15px}
+#pkl{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+.pko{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #20252f;cursor:pointer}.pko span:nth-child(2){flex:1}
 #nav button{font-size:12.5px;padding:5px 9px;background:#161a22e0}
 #legend{position:fixed;left:10px;z-index:3;top:calc(env(safe-area-inset-top) + 62px);font-size:11.5px;background:#0d0f14c0;border-radius:10px;padding:6px 8px;max-width:46vw}
 #legend.hide .lg{display:none}
@@ -68,6 +80,9 @@ button.play{background:var(--acc);color:#1b1404;border-color:var(--acc);font-wei
 <div id="legend"><div id="lgt">Legend ▾</div></div>
 <div id="status"></div>
 <div id="nav"></div>
+<div id="qf"></div>
+<div id="qfa"></div>
+<div id="picker"></div>
 <div id="sheet" class="min">
   <div id="grab"></div>
   <div id="head">
@@ -83,11 +98,11 @@ button.play{background:var(--acc);color:#1b1404;border-color:var(--acc);font-wei
 <audio id="audio" preload="none"></audio>
 <div id="loading"><div>Loading stations…</div><div id="lprog" style="font-size:12px"></div></div>
 <script>
-window.RM_V = "bc0a79bc25";   // asset version, stamped on every deploy
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=bc0a79bc25', { scope: './', updateViaCache: 'none' })
+window.RM_V = "beab74090c";   // asset version, stamped on every deploy
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=beab74090c', { scope: './', updateViaCache: 'none' })
   .then(r => r.update()).catch(e => console.warn('sw', e));
 </script>
-<script src="radiocore.js?v=bc0a79bc25" defer></script>
-<script src="app.js?v=bc0a79bc25" defer></script>
+<script src="radiocore.js?v=beab74090c" defer></script>
+<script src="app.js?v=beab74090c" defer></script>
 </body>
 </html>

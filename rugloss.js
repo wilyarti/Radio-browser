@@ -1,10 +1,11 @@
-// Radio Map: RU / KO gloss (BSD-2). English glosses under the player for Russian or Korean speech on the radio.
-// RU is word-by-word. KO is sentence mode: nothing until an utterance ends (final / silence / 4 s chunk),
-// then the Hangul line with per-word glosses is held until the next sentence. Audio is delayed per language so the
-// line appears as that sentence is heard (KO 5.0 s, cap 6 s; RU 1.8 s).
+// Radio Map: RU / KO / ZH gloss (BSD-2). English glosses under the player for Russian, Korean or Mandarin speech.
+// RU is word-by-word. KO and ZH are sentence mode: nothing until an utterance ends (final / silence / 4 s chunk),
+// then the line with per-word glosses is held until the next sentence. Audio is delayed per language so the
+// line appears as that sentence is heard (KO/ZH 5.0 s, cap 6 s; RU 1.8 s).
 // Korean: sherpa-onnx 72M Zipformer, gloss_ko.bin.gz (kaikki.org Wiktionary, CC BY-SA; endings stripped in gloss.wasm).
-// Speech recognition: Vosk (Kaldi) WASM for Russian; sherpa-onnx WASM SIMD for Korean.
-// Lemma lookup: gloss.wasm over gloss_{ru,ko}.bin.gz. Top ~2k words render bright; rarer lemmas are dimmer.
+// Chinese: sherpa-onnx multi-zh-hans int8 Zipformer, gloss_zh.bin.gz (CC-CEDICT, CC BY-SA; max-match + pinyin).
+// Speech recognition: Vosk (Kaldi) WASM for Russian; sherpa-onnx WASM SIMD for Korean and Chinese.
+// Lemma lookup: gloss.wasm over gloss_{ru,ko,zh}.bin.gz. Top ~2k words render bright; rarer lemmas are dimmer.
 // Only runs while the page is visible, glosses are on, and the station is on the CORS player. Hidden / off ->
 // recogniser stopped, audio back to live. Mode is per-language config, not per station.
 window.RuGloss = function (o) {
@@ -15,6 +16,8 @@ window.RuGloss = function (o) {
       sizes: 'about 52 MB once (Russian speech model 46.2 MB, speech engine 2.4 MB, dictionary 3.3 MB)' },
     ko: { code: 'KO', name: 'Korean', engine: 'sherpa', model: 'sherpa-ko-72m-c64.tar.gz', wasm: 'sherpa-onnx-wasm-combined.wasm.gz', dict: 'gloss_ko.bin.gz', mode: 'sent', delay: 5.0, lag: 0.8, chars: 40, chunk: 4.0, dl: KEY + '.dl.ko', modelType: 'zipformer2',
       sizes: 'about 64 MB once (Korean speech model 58.5 MB, sherpa-onnx WASM 4.3 MB, dictionary 1.6 MB; about 190 MB of memory while on)' },
+    zh: { code: 'ZH', name: 'Chinese', engine: 'sherpa', model: 'sherpa-zh-multi-int8.tar.gz', wasm: 'sherpa-onnx-wasm-combined.wasm.gz', dict: 'gloss_zh.bin.gz', mode: 'sent', delay: 5.0, lag: 0.8, chars: 40, chunk: 4.0, dl: KEY + '.dl.zh', modelType: 'zipformer2', seg: 'maxmatch',
+      sizes: 'about 65 MB once (Chinese speech model 59.2 MB, sherpa-onnx WASM 4.3 MB, dictionary 1.7 MB; about 190 MB of memory while on)' },
   };
   let on = localStorage.getItem(KEY) === 'on', state = 'off', msg = '', loading = null, model = null, modelLang = '', vosk = false, lang = 'ru', L = LANGS.ru;
   const gls = {}; let gl = null;
@@ -64,12 +67,16 @@ window.RuGloss = function (o) {
   const assetUrl = n => n + '?v=' + ((window.RM_H && RM_H[n]) || window.RM_V || 'dev');
   function untar(u8) {
     const dec = new TextDecoder(), files = {};
-    let o = 0;
+    let o = 0, longName = '';
     while (o + 512 <= u8.length) {
       if (u8[o] === 0) break;
-      const name = dec.decode(u8.subarray(o, o + 100)).replace(/\0.*$/, '');
+      const type = String.fromCharCode(u8[o + 156] || 0);
       const size = parseInt(dec.decode(u8.subarray(o + 124, o + 136)).replace(/\0.*$/, '').trim() || '0', 8) || 0;
-      if (name && !name.endsWith('/')) files[name.replace(/^.*\//, '')] = u8.subarray(o + 512, o + 512 + size).slice();
+      const data = u8.subarray(o + 512, o + 512 + size);
+      if (type === 'L') { longName = dec.decode(data).replace(/\0.*$/, ''); o += 512 + ((size + 511) & ~511); continue; }
+      if (type === 'K' || type === 'x' || type === 'g') { o += 512 + ((size + 511) & ~511); continue; }
+      const name = longName || dec.decode(u8.subarray(o, o + 100)).replace(/\0.*$/, ''); longName = '';
+      if (name && !name.endsWith('/') && type !== '5') files[name.replace(/^.*\//, '')] = data.slice();
       o += 512 + ((size + 511) & ~511);
     }
     return files;
@@ -134,7 +141,7 @@ window.RuGloss = function (o) {
     const ts = Array.isArray(r.timestamps) ? r.timestamps : [];
     // Space-separated tokens (KO) or character-string max-match (ZH). Timestamps
     // restart after reset(), so map them onto the fed timeline starting at utt0.
-    const parts = text.split(/\s+/).filter(Boolean);
+    const parts = L.seg === 'maxmatch' ? segmentZh(text) : text.split(/\s+/).filter(Boolean);
     const tBase = utt0 || Math.max(0, fed - (L.chunk || 4));
     const dur = ts.length >= 2 ? Math.max(0.2, ts[ts.length - 1] - ts[0] + 0.16) : Math.max(0.4, parts.length * 0.2);
     const words = parts.map((w, i) => {
@@ -153,6 +160,23 @@ window.RuGloss = function (o) {
 
   // ---------- recogniser session ----------
   const ctxTime = s => { let k = chunks.length - 1; while (k > 0 && chunks[k].fed > s) k--; return chunks.length ? chunks[k].t0 + (s - chunks[k].fed) : 0; };
+  function segmentZh(text) {
+    const maxw = (gl && gl.maxw) || 12, chars = [...text], out = [];
+    for (let i = 0; i < chars.length; ) {
+      if (/\s/.test(chars[i])) { i++; continue; }
+      if (/[A-Za-z0-9]/.test(chars[i])) {
+        let j = i; while (j < chars.length && /[A-Za-z0-9]/.test(chars[j])) j++;
+        out.push(chars.slice(i, j).join('')); i = j; continue;
+      }
+      let hit = null;
+      for (let L = Math.min(maxw, chars.length - i); L >= 1; L--) {
+        const w = chars.slice(i, i + L).join('');
+        if (gl.find(w)) { hit = w; break; }
+      }
+      out.push(hit || chars[i]); i += hit ? [...hit].length : 1;
+    }
+    return out;
+  }
   function mkWord(w, s, e, exact) { const g = gl.find(w); return { w, s, e, exact, g: g ? g.gloss : '', py: g && g.pinyin || '', rank: g ? g.id : -1, shownAt: 0, id: Math.random() }; }
   function onPartial(text) {
     lastAsr = fed;

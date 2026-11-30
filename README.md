@@ -16,8 +16,9 @@ of the ~2000 most common Russian or Korean words (Korean particles and endings a
 word by word (audio delayed 1.8 s). Korean shows each sentence or ~4 s chunk as a line of Hangul plus glosses,
 held until the next one (audio delayed 5 s). It recognises speech on your device (nothing is
 sent anywhere), only while the page is on screen. It works only for stations whose stream allows audio analysis (CORS). The first time
-it downloads, per language, about 52 MB for Russian (Vosk speech model 46.2 MB, speech engine 2.4 MB, dictionary 3.3 MB) or
-about 64 MB for Korean (sherpa-onnx Zipformer 58.5 MB, WASM engine 4.3 MB, dictionary 1.6 MB), then keeps the model on the device (IndexedDB,
+it downloads, per language, about 52 MB for Russian (Vosk speech model 46.2 MB, speech engine 2.4 MB, dictionary 3.3 MB),
+about 64 MB for Korean (sherpa-onnx Zipformer 58.5 MB, WASM engine 4.3 MB, dictionary 1.6 MB), or
+about 65 MB for Mandarin Chinese (sherpa-onnx Zipformer 59.2 MB, WASM engine 4.3 MB, dictionary 1.7 MB), then keeps the model on the device (IndexedDB,
 verified by hash). History has an **Export log** button for a diagnostics trace if something is wrong.
 
 **Clean voice:** the 🎙 chip ranks stations with clear, isolated speech (from the measured sound
@@ -40,8 +41,8 @@ directory released as public domain (CC0). Stream availability changes over time
 - `rugloss.js`, `glw.js`: RU gloss (speech capture, timing, display)
 - `gloss.wasm`, `gloss_ru.bin.gz`, `gloss_ko.bin.gz`: word form -> lemma -> English gloss lookup (Russian, Korean)
 - `vosk.js.gz`, `vosk-model-small-ru-0.22.tar.gz`: Vosk speech recogniser and the Russian model (third party, see below)
-- `sherpa-onnx-wasm-combined.wasm.gz`, `sherpa-onnx-wasm-combined.js`, `sherpa-asr.js`, `sherpa-ko-72m-c64.tar.gz`: sherpa-onnx WASM SIMD runtime and the Korean Zipformer model (third party, see below)
-- `gloss_ru.bin.gz`, `gloss_ko.bin.gz`: English gloss dictionaries (see credits below)
+- `sherpa-onnx-wasm-combined.wasm.gz`, `sherpa-onnx-wasm-combined.js`, `sherpa-asr.js`, `sherpa-ko-72m-c64.tar.gz`, `sherpa-zh-multi-int8.tar.gz`: sherpa-onnx WASM SIMD runtime and the Korean / Mandarin Zipformer models (third party, see below)
+- `gloss_ru.bin.gz`, `gloss_ko.bin.gz`, `gloss_zh.bin.gz`: English gloss dictionaries (see credits below)
 - `sw.js`, `manifest.webmanifest`: offline support / add to home screen
 
 ## License
@@ -58,6 +59,8 @@ BSD 2-Clause, see [LICENSE](LICENSE), except the third-party files below.
   WASM SIMD runtime (k2-fsa), Apache License 2.0
 - `sherpa-ko-72m-c64.tar.gz`: [icefall Korean streaming Zipformer 72M](https://huggingface.co/kangkyu/icefall-asr-ko-streaming-zipformer-72m)
   (kangkyu, KsponSpeech), Apache License 2.0
+- `sherpa-zh-multi-int8.tar.gz`: [sherpa-onnx streaming Zipformer multi-zh-hans int8 (2023-12-13)](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/online-transducer/zipformer-transducer-models.html)
+  (k2-fsa / icefall), Apache License 2.0
 - `gloss_ru.bin.gz` is a derived database, licensed **CC BY-SA 4.0**
   (https://creativecommons.org/licenses/by-sa/4.0/). It is built from:
   - English glosses from [OpenRussian.org](https://en.openrussian.org/) (via
@@ -70,4 +73,8 @@ BSD 2-Clause, see [LICENSE](LICENSE), except the third-party files below.
   - Korean entries, glosses and conjugations from [Wiktionary](https://en.wiktionary.org/) via
     [kaikki.org](https://kaikki.org/) (Wiktextract), CC BY-SA 4.0
   - word frequencies from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) ko_50k
+    (OpenSubtitles 2018), CC BY-SA 4.0
+- `gloss_zh.bin.gz` is a derived database, licensed **CC BY-SA 4.0**, built from:
+  - [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) (MDBG), CC BY-SA 4.0
+  - word frequencies from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) zh_cn_50k
     (OpenSubtitles 2018), CC BY-SA 4.0

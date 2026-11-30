@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=2af7c63a28'.slice(3);
+const JS_BUILD = '?v=ebeec8806c'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), Vosk models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -60,7 +60,7 @@ function makeDiag() {
   return { push, all: () => buf, flush, dump: () => JSON.stringify({ v: 1, build: window.RM_V || '', t: new Date().toISOString(), entries: buf }, null, 1) };
 }
 const diag = makeDiag();
-const MODEL_FILES = { 'vosk-model-small-ru-0.22.tar.gz': 46236623, 'vosk.js.gz': 2361385, 'sherpa-ko-72m-c64.tar.gz': 58512826, 'sherpa-onnx-wasm-combined.wasm.gz': 4274186, 'gloss_ru.bin.gz': 3252444, 'gloss_ko.bin.gz': 1609156 };
+const MODEL_FILES = { 'vosk-model-small-ru-0.22.tar.gz': 46236623, 'vosk.js.gz': 2361385, 'sherpa-ko-72m-c64.tar.gz': 58512826, 'sherpa-onnx-wasm-combined.wasm.gz': 4274186, 'sherpa-zh-multi-int8.tar.gz': 59178724, 'gloss_ru.bin.gz': 3252444, 'gloss_ko.bin.gz': 1609156, 'gloss_zh.bin.gz': 1701582 };
 let modelDB = null;
 const openModelDB = () => modelDB || (modelDB = new Promise((res, rej) => {
   const r = indexedDB.open('radiomap-models', 1); r.onupgradeneeded = () => r.result.createObjectStore('blobs');
@@ -1133,7 +1133,7 @@ async function askPersist(why) {
   drawLegendExtra();
 }
 function drawLegendExtra() { const a = $('#lgsto'), b = $('#lgsnd'), g = $('#lgrg');
-  if (g) g.textContent = rg ? `RU/KO gloss button: ${rgAny() ? 'every station' : 'Russian / Korean stations on mobile'} · tap to change` : 'RU/KO gloss: not supported in this browser'; if (a) a.textContent = 'Storage: ' + stoState + (stoState === 'best-effort' ? ' (browser may clear it; export history to back up)' : '');
+  if (g) g.textContent = rg ? `RU/KO/ZH gloss button: ${rgAny() ? 'every station' : 'Russian / Korean / Chinese stations on mobile'} · tap to change` : 'RU/KO/ZH gloss: not supported in this browser'; if (a) a.textContent = 'Storage: ' + stoState + (stoState === 'best-effort' ? ' (browser may clear it; export history to back up)' : '');
   if (b) { const n = Object.values(stats.stations).filter(r => r.p).length, c = snd ? Object.values(snd.cache) : [];
     b.textContent = snd && snd.supported ? `Sound analysis: ${snd.enabled() ? 'on' : 'off'} · ${n} profiled · ${c.filter(x => x === 1).length}/${c.length} streams allow it · tap to turn ${snd.enabled() ? 'off' : 'on'}` : 'Sound analysis: not supported in this browser'; } }
 snd = window.RadioSound ? RadioSound({ plain: elP, cors: elX, worklet: 'spw.js?v=' + (window.RM_V || 'dev'),
@@ -1146,7 +1146,9 @@ const RU_L = new Set(LANGV.map((l, k) => /^(russian|ru|русский)$/i.test(l
 const isRu = i => i >= 0 && (LI[i] || []).some(l => RU_L.has(l));
 const KO_L = new Set(LANGV.map((l, k) => /^(korean|ko|한국어)$/i.test(l) ? k : -1).filter(k => k >= 0));
 const isKo = i => i >= 0 && (LI[i] || []).some(l => KO_L.has(l));
-const glLang = i => isKo(i) && !isRu(i) ? 'ko' : 'ru';
+const ZH_L = new Set(LANGV.map((l, k) => /^(chinese|zh|zho|cmn|chi|mandarin)$/i.test(l) ? k : -1).filter(k => k >= 0));
+const isZh = i => i >= 0 && (LI[i] || []).some(l => ZH_L.has(l));
+const glLang = i => isZh(i) && !isRu(i) && !isKo(i) ? 'zh' : (isKo(i) && !isRu(i) ? 'ko' : 'ru');
 const mobile = () => matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
 const rgAny = () => localStorage.getItem('radiomap.rugloss.any') === '1';
 const rgNo = new Set();   // probe failed while glosses were wanted (this session): say 'not available' instead of 'checking'
@@ -1167,7 +1169,7 @@ rg = snd && snd.supported && window.RuGloss ? RuGloss({ snd, el: $$('#gl'), work
   onEnable: () => { const g = snd.graph(true); if (g && g.ctx.state === 'suspended') g.ctx.resume().catch(() => {}); rgCorsPlayer(); },
   onState: () => drawRgBtn(), log: (...a) => console.debug('radiomap:', ...a) }) : null;
 function drawRgBtn() { const b = $('#nprg'); if (!b) return; const i = core.state.id;
-  b.style.display = rg && (rg.on() || rgAny() || (mobile() && (isRu(i) || isKo(i)))) ? '' : 'none'; if (rg) b.textContent = rg.code(glLang(i));
+  b.style.display = rg && (rg.on() || rgAny() || (mobile() && (isRu(i) || isKo(i) || isZh(i)))) ? '' : 'none'; if (rg) b.textContent = rg.code(glLang(i));
   b.classList.toggle('on', !!(rg && rg.on())); b.setAttribute('aria-pressed', rg && rg.on() ? 'true' : 'false'); }
 $$('#nprg').addEventListener('click', () => { if (rg) { rg.toggle(); if (!rg.on()) $$('#gl').innerHTML = ''; } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) sndEnd(); else if (audio === elX && core.state.state === 'playing') sndBegin(); });
@@ -1207,7 +1209,7 @@ setTimeout(() => checkVersion('launch'), 1500);
 $$('#npprev').onclick = () => core.prev(); $$('#npnext').onclick = () => core.next(); $$('#nptog').onclick = () => core.toggle(); $$('#npheart').onclick = () => toggleHeart(core.state.id);
 
 // legend
-$$('#legend').innerHTML = '<div id="lgt">Legend ▾</div>' + GROUPS.map((g, k) => `<div class="lg" data-g="${k}"><span class="dot" style="background:${PAL[k % PAL.length]}"></span>${esc(g)}</div>`).join('') + `<div class="lg" data-g="255"><span class="dot" style="background:${GREY}"></span>other</div><div class="lg lgx" id="lgsto">Storage: …</div><div class="lg lgx" id="lgsnd">Sound analysis</div><div class="lg lgx" id="lgrg">RU gloss</div><div class="lg lgx lgc">RU/KO gloss credits: speech recognition <a href="https://alphacephei.com/vosk/" target="_blank" rel="noopener">Vosk</a> small-ru + vosk-browser (Apache-2.0) for Russian; Korean: <a href="https://k2-fsa.github.io/sherpa/onnx/" target="_blank" rel="noopener">sherpa-onnx</a> WASM SIMD + <a href="https://huggingface.co/kangkyu/icefall-asr-ko-streaming-zipformer-72m" target="_blank" rel="noopener">icefall Korean Zipformer 72M</a> (Apache-2.0); English glosses <a href="https://en.openrussian.org/" target="_blank" rel="noopener">OpenRussian.org</a> (CC BY-SA 4.0); word forms <a href="https://opencorpora.org/" target="_blank" rel="noopener">OpenCorpora</a> via pymorphy (CC BY-SA); word frequency <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (CC BY-SA 4.0); Korean glosses <a href="https://kaikki.org/" target="_blank" rel="noopener">kaikki.org</a> / Wiktionary (CC BY-SA 4.0).</div>`; drawLegendExtra();
+$$('#legend').innerHTML = '<div id="lgt">Legend ▾</div>' + GROUPS.map((g, k) => `<div class="lg" data-g="${k}"><span class="dot" style="background:${PAL[k % PAL.length]}"></span>${esc(g)}</div>`).join('') + `<div class="lg" data-g="255"><span class="dot" style="background:${GREY}"></span>other</div><div class="lg lgx" id="lgsto">Storage: …</div><div class="lg lgx" id="lgsnd">Sound analysis</div><div class="lg lgx" id="lgrg">RU gloss</div><div class="lg lgx lgc">RU/KO gloss credits: speech recognition <a href="https://alphacephei.com/vosk/" target="_blank" rel="noopener">Vosk</a> small-ru + vosk-browser (Apache-2.0) for Russian; Korean: <a href="https://k2-fsa.github.io/sherpa/onnx/" target="_blank" rel="noopener">sherpa-onnx</a> WASM SIMD + <a href="https://huggingface.co/kangkyu/icefall-asr-ko-streaming-zipformer-72m" target="_blank" rel="noopener">icefall Korean Zipformer 72M</a> (Apache-2.0); Chinese: sherpa-onnx streaming Zipformer multi-zh-hans int8 (Apache-2.0); English glosses <a href="https://en.openrussian.org/" target="_blank" rel="noopener">OpenRussian.org</a> (CC BY-SA 4.0); word forms <a href="https://opencorpora.org/" target="_blank" rel="noopener">OpenCorpora</a> via pymorphy (CC BY-SA); word frequency <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (CC BY-SA 4.0); Korean glosses <a href="https://kaikki.org/" target="_blank" rel="noopener">kaikki.org</a> / Wiktionary (CC BY-SA 4.0); Chinese glosses and pinyin <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener">CC-CEDICT</a> (CC BY-SA 4.0).</div>`; drawLegendExtra();
 $$('#legend').classList.add('hide');
 $$('#legend').addEventListener('click', e => {
   if (e.target.id === 'lgt') { $$('#legend').classList.toggle('hide'); return; }
@@ -1220,7 +1222,7 @@ addEventListener('resize', fit); fit(); status();
 $$('#loading').remove();
 // service worker is registered from index.html (scope './')
 try { if (localStorage.getItem('radiomap.cv') === '1') setCV(true); } catch {}   // restore the Clean voice chip
-window.RM = { rg: () => rg, isRu, isKo, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const b = document.querySelector(`.qfc[data-k="${k}"]`); if (b && QF !== k) b.click(); if (!k && QF) document.querySelector(`.qfc[data-k="${QF}"]`).click(); }, getQF: () => QF, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
+window.RM = { rg: () => rg, isRu, isKo, isZh, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const b = document.querySelector(`.qfc[data-k="${k}"]`); if (b && QF !== k) b.click(); if (!k && QF) document.querySelector(`.qfc[data-k="${QF}"]`).click(); }, getQF: () => QF, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
 })().catch(err => { console.error(err);
   let el = document.getElementById('loading'); if (!el) { el = document.createElement('div'); el.id = 'loading'; document.body.appendChild(el); }
   el.style.cssText += ';position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0e14;color:#cdd6e4;font:15px system-ui,sans-serif;text-align:center;padding:20px';

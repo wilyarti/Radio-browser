@@ -885,7 +885,7 @@ onAudio('pause', () => { if (!halStopping && core.state.state === 'playing') cor
 onAudio('ended', () => { if (!halStopping && core.state.state === 'playing') core.onError(ERR.NETWORK); });   // a live stream ending = dropped connection
 onAudio('error', async () => { if (halStopping || !audio.getAttribute('src')) return; const seq = playSeq, id = core.state.id;
   if (audio === elX) {   // CORS element failed (e.g. CORS on the probe but not on the media request): never an error for the core,
-    console.debug('radiomap: CORS playback failed, plain element', names[id]); snd.mark(UUID[id], 0); sndEnd(); useEl(elP, hal.url(id), seq); return; }   // just play it plainly
+    console.debug('radiomap: CORS playback failed, plain element', names[id]); snd.fail(UUID[id]); sndEnd(); useEl(elP, hal.url(id), seq); return; }   // just play it plainly
   const code = await classify(hal.url(id), audio.error ? audio.error.code : 0);
   console.debug('radiomap: stream error', names[id], 'media', audio.error && audio.error.code, '->', Object.keys(ERR).find(k => ERR[k] === code), seq === playSeq ? '' : '(stale)');
   if (seq === playSeq && core.state.id === id) core.onError(code); });

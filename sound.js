@@ -6,6 +6,7 @@ window.RadioSound = function (o) {
   const KEY = 'radiomap.cors.v1';
   let cache = {}; try { cache = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch {} };
+  const strike = key => (cache[key] === -1 || cache[key] === 0 ? 0 : -1);   // first failure -1 (retry next play), second 0
   const supported = !!(window.AudioContext && window.AudioWorkletNode && window.WebAssembly && window.fetch);
   let enabled = supported && localStorage.getItem('radiomap.sound') !== 'off';
   let ctx = null, src = null, ready = null, mod = null, node = null, cur = null;
@@ -35,18 +36,19 @@ window.RadioSound = function (o) {
       ensure();
       return cache[key] === 1 && api.running() ? o.cors : o.plain;
     },
-    unknown: (key, url) => enabled && httpsOK(url) && !(key in cache),
+    unknown: (key, url) => enabled && httpsOK(url) && !(cache[key] >= 0),   // -1 = failed once: probe again (a busy or flaky server is not a verdict)
     // CORS probe: GET with mode cors, abort right after the headers (costs a few kB of the stream)
     async probe(key, url) {
       const ac = new AbortController(), to = setTimeout(() => ac.abort(), 5000);
       try {
         const r = await fetch(xurl(url), { mode: 'cors', cache: 'no-store', signal: ac.signal, credentials: 'omit' }); ac.abort();
         const ct = (r.headers.get('content-type') || '').toLowerCase(), ok = r.ok && !/mpegurl|html/.test(ct);
-        cache[key] = ok ? 1 : 0; save(); return ok;
-      } catch (e) { if (!ac.signal.aborted) { cache[key] = 0; save(); } return false; }   // a timeout is not a verdict
+        cache[key] = ok ? 1 : strike(key); save(); return ok;
+      } catch (e) { if (!ac.signal.aborted) { cache[key] = strike(key); save(); } return false; }   // a timeout is not a verdict
       finally { clearTimeout(to); }
     },
     mark(key, v) { cache[key] = v; save(); },
+    fail(key) { cache[key] = strike(key); save(); },   // two strikes before a station is treated as no-CORS
     // start analysing the CORS element (call on 'playing'); one fresh worklet node per session
     async start(key) {
       if (!enabled || !ensure()) return false;

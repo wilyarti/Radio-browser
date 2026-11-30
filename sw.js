@@ -35,9 +35,9 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(ASSETS).then(async c => {
       const hit = await c.match(req, { ignoreVary: true }) || await c.match(u.href, { ignoreVary: true }); if (hit) return hit;
       const r = await fetch(req, { cache: 'no-store' });
-      // vosk-model archives are ~50–87 MB: the page stores them in IndexedDB. Do not tee them into
+      // Large model archives are stored in IndexedDB by the page. Do not tee them into
       // Cache Storage here (cloning a huge body can fail the page fetch). Smaller static files still cache.
-      if (r.ok && !/vosk-model/.test(u.pathname)) {
+      if (r.ok && !/vosk-model|sherpa-ko/.test(u.pathname)) {
         const copy = r.clone();
         const old = (await c.keys()).filter(k => new URL(k.url).pathname === u.pathname);
         Promise.all(old.map(k => c.delete(k))).then(() => c.put(req, copy)).catch(() => {});

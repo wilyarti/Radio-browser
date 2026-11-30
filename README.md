@@ -16,8 +16,8 @@ of the ~2000 most common Russian or Korean words (Korean particles and endings a
 word by word (audio delayed 1.8 s). Korean shows each sentence or ~4 s chunk as a line of Hangul plus glosses,
 held until the next one (audio delayed 5 s). It recognises speech on your device (nothing is
 sent anywhere), only while the page is on screen. It works only for stations whose stream allows audio analysis (CORS). The first time
-it downloads, per language, about 49 MB for Russian (speech model 46.2 MB, speech engine 2.4 MB, dictionary 0.14 MB) or
-about 89 MB for Korean (speech model 86.9 MB, dictionary 0.22 MB), then keeps the model on the device (IndexedDB,
+it downloads, per language, about 49 MB for Russian (Vosk speech model 46.2 MB, speech engine 2.4 MB, dictionary 0.14 MB) or
+about 63 MB for Korean (sherpa-onnx Zipformer 58.5 MB, WASM engine 4.3 MB, dictionary 0.22 MB), then keeps the model on the device (IndexedDB,
 verified by hash). History has an **Export log** button for a diagnostics trace if something is wrong.
 
 **Clean voice:** the 🎙 chip ranks stations with clear, isolated speech (from the measured sound
@@ -39,7 +39,8 @@ directory released as public domain (CC0). Stream availability changes over time
 - `sound.js`, `spw.js`, `soundprof_*.wasm`, `sound_seed.bin.gz`: sound profile (incl. clean voice score)
 - `rugloss.js`, `glw.js`: RU gloss (speech capture, timing, display)
 - `gloss.wasm`, `gloss_ru.bin.gz`, `gloss_ko.bin.gz`: word form -> lemma -> English gloss lookup (Russian, Korean)
-- `vosk.js.gz`, `vosk-model-small-ru-0.22.tar.gz`, `vosk-model-small-ko-0.22.tar.gz`: speech recogniser and its Russian / Korean models (third party, see below)
+- `vosk.js.gz`, `vosk-model-small-ru-0.22.tar.gz`: Vosk speech recogniser and the Russian model (third party, see below)
+- `sherpa-onnx-wasm-combined.wasm.gz`, `sherpa-onnx-wasm-combined.js`, `sherpa-asr.js`, `sherpa-ko-72m-c64.tar.gz`: sherpa-onnx WASM SIMD runtime and the Korean Zipformer model (third party, see below)
 - `sw.js`, `manifest.webmanifest`: offline support / add to home screen
 
 ## License
@@ -50,8 +51,12 @@ BSD 2-Clause, see [LICENSE](LICENSE), except the third-party files below.
 
 - `vosk.js.gz`: [vosk-browser](https://github.com/ccoreilly/vosk-browser) 0.0.8 (Kaldi / Vosk compiled to
   WebAssembly), Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
-- `vosk-model-small-ru-0.22.tar.gz`, `vosk-model-small-ko-0.22.tar.gz`: [Vosk](https://alphacephei.com/vosk/models)
-  small Russian / Korean models by Alpha Cephei, Apache License 2.0
+- `vosk-model-small-ru-0.22.tar.gz`: [Vosk](https://alphacephei.com/vosk/models)
+  small Russian model by Alpha Cephei, Apache License 2.0
+- `sherpa-onnx-wasm-combined.wasm.gz`, `sherpa-onnx-wasm-combined.js`, `sherpa-asr.js`: [sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/)
+  WASM SIMD runtime (k2-fsa), Apache License 2.0
+- `sherpa-ko-72m-c64.tar.gz`: [icefall Korean streaming Zipformer 72M](https://huggingface.co/kangkyu/icefall-asr-ko-streaming-zipformer-72m)
+  (kangkyu, KsponSpeech), Apache License 2.0
 - `gloss_ru.bin.gz` is a derived database, licensed **CC BY-SA 4.0**
   (https://creativecommons.org/licenses/by-sa/4.0/). It is built from:
   - English glosses from [OpenRussian.org](https://en.openrussian.org/) (via

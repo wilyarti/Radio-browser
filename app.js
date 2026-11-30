@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=bdeff6c648'.slice(3);
+const JS_BUILD = '?v=33a9e392d5'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), Vosk models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -60,7 +60,7 @@ function makeDiag() {
   return { push, all: () => buf, flush, dump: () => JSON.stringify({ v: 1, build: window.RM_V || '', t: new Date().toISOString(), entries: buf }, null, 1) };
 }
 const diag = makeDiag();
-const MODEL_FILES = { 'vosk-model-small-ru-0.22.tar.gz': 46236623, 'vosk-model-small-ko-0.22.tar.gz': 86909697, 'vosk.js.gz': 2361385 };
+const MODEL_FILES = { 'vosk-model-small-ru-0.22.tar.gz': 46236623, 'vosk.js.gz': 2361385, 'sherpa-ko-72m-c64.tar.gz': 58512826, 'sherpa-onnx-wasm-combined.wasm.gz': 4274186 };
 let modelDB = null;
 const openModelDB = () => modelDB || (modelDB = new Promise((res, rej) => {
   const r = indexedDB.open('radiomap-models', 1); r.onupgradeneeded = () => r.result.createObjectStore('blobs');
@@ -1207,7 +1207,7 @@ setTimeout(() => checkVersion('launch'), 1500);
 $$('#npprev').onclick = () => core.prev(); $$('#npnext').onclick = () => core.next(); $$('#nptog').onclick = () => core.toggle(); $$('#npheart').onclick = () => toggleHeart(core.state.id);
 
 // legend
-$$('#legend').innerHTML = '<div id="lgt">Legend ▾</div>' + GROUPS.map((g, k) => `<div class="lg" data-g="${k}"><span class="dot" style="background:${PAL[k % PAL.length]}"></span>${esc(g)}</div>`).join('') + `<div class="lg" data-g="255"><span class="dot" style="background:${GREY}"></span>other</div><div class="lg lgx" id="lgsto">Storage: …</div><div class="lg lgx" id="lgsnd">Sound analysis</div><div class="lg lgx" id="lgrg">RU gloss</div><div class="lg lgx lgc">RU/KO gloss credits: speech recognition <a href="https://alphacephei.com/vosk/" target="_blank" rel="noopener">Vosk</a> small-ru / small-ko models + vosk-browser (Apache-2.0); English glosses <a href="https://en.openrussian.org/" target="_blank" rel="noopener">OpenRussian.org</a> (CC BY-SA 4.0); word forms <a href="https://opencorpora.org/" target="_blank" rel="noopener">OpenCorpora</a> via pymorphy (CC BY-SA); word frequency <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (CC BY-SA 4.0); Korean glosses <a href="https://kaikki.org/" target="_blank" rel="noopener">kaikki.org</a> / Wiktionary (CC BY-SA 4.0).</div>`; drawLegendExtra();
+$$('#legend').innerHTML = '<div id="lgt">Legend ▾</div>' + GROUPS.map((g, k) => `<div class="lg" data-g="${k}"><span class="dot" style="background:${PAL[k % PAL.length]}"></span>${esc(g)}</div>`).join('') + `<div class="lg" data-g="255"><span class="dot" style="background:${GREY}"></span>other</div><div class="lg lgx" id="lgsto">Storage: …</div><div class="lg lgx" id="lgsnd">Sound analysis</div><div class="lg lgx" id="lgrg">RU gloss</div><div class="lg lgx lgc">RU/KO gloss credits: speech recognition <a href="https://alphacephei.com/vosk/" target="_blank" rel="noopener">Vosk</a> small-ru + vosk-browser (Apache-2.0) for Russian; Korean: <a href="https://k2-fsa.github.io/sherpa/onnx/" target="_blank" rel="noopener">sherpa-onnx</a> WASM SIMD + <a href="https://huggingface.co/kangkyu/icefall-asr-ko-streaming-zipformer-72m" target="_blank" rel="noopener">icefall Korean Zipformer 72M</a> (Apache-2.0); English glosses <a href="https://en.openrussian.org/" target="_blank" rel="noopener">OpenRussian.org</a> (CC BY-SA 4.0); word forms <a href="https://opencorpora.org/" target="_blank" rel="noopener">OpenCorpora</a> via pymorphy (CC BY-SA); word frequency <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (CC BY-SA 4.0); Korean glosses <a href="https://kaikki.org/" target="_blank" rel="noopener">kaikki.org</a> / Wiktionary (CC BY-SA 4.0).</div>`; drawLegendExtra();
 $$('#legend').classList.add('hide');
 $$('#legend').addEventListener('click', e => {
   if (e.target.id === 'lgt') { $$('#legend').classList.toggle('hide'); return; }

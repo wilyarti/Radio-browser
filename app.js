@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=0f9105f64b'.slice(3);
+const JS_BUILD = '?v=1626028309'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), Vosk models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -799,6 +799,19 @@ function tasteVector() {
   let m = 1e-9; for (let j = 0; j < DIM; j++) m = Math.max(m, Math.abs(f[j]));
   return Int8Array.from(f, x => Math.round(x / m * 127));
 }
+const ib = (id, label, d) => `<button type="button" class="ib" id="${id}" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></button>`;
+const IB = {
+  blk: ib('blk', 'Liked', '<path fill="currentColor" d="M12 21S2 14.2 2 8.5A5.5 5.5 0 0 1 12 5.1 5.5 5.5 0 0 1 22 8.5C22 14.2 12 21 12 21z"/>'),
+  bfy: ib('bfy', 'For you', '<path fill="currentColor" d="M12 2l1.7 5.5H20l-4.6 3.3 1.8 5.5L12 13.8 6.8 16.3 8.6 10.8 4 7.5h6.3z"/>'),
+  bhist: ib('bhist', 'History', '<circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 9v4l3 2M5 5l-2 3h4"/>'),
+  bexp: ib('bexp', 'Export history', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/>'),
+  blog: ib('blog', 'Export log', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M8 7h8M8 12h8M8 17h5"/><rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>'),
+  btxt: ib('btxt', 'Download text', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M7 3h7l5 5v13H7z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M14 3v6h6M9 17h6M9 13h6"/>'),
+  bimp: ib('bimp', 'Import history', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V3m0 0L8 7m4-4l4 4M5 21h14"/>'),
+  bsnd: ib('bsnd', 'Suggested', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 12v-1a8 8 0 0 1 16 0v1M4 12a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2v-6H4zm16 0h-2v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2z"/>'),
+  brst: ib('brst', 'Reset', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.2-5.5M4 4v5h5"/>'),
+};
+const ibs = (...ids) => ids.map(id => IB[id]).join('');
 function forYou() { lastView = forYou; if (CTX) { setCtx(null); drawQF(); }
   const q = tasteVector(); sel = -1; tagSel = [];
   $$('#title').textContent = '✨ For you · recommended';
@@ -809,7 +822,7 @@ function forYou() { lastView = forYou; if (CTX) { setCtx(null); drawQF(); }
   for (const h of cand) { const r = stats.stations[UUID[h.i]]; h.s = h.s / qn; if (r && (r.s || r.k)) { h.s *= r.k > 1 && r.s < 30 ? 0.3 : 0.7; h.why = r.k > 1 && r.s < 30 ? 'skipped' : 'heard'; } else h.why = 'new'; }
   cand.sort((a, b) => b.s - a.s || a.i - b.i); hits = cand.slice(0, K); hitSet = new Set(hits.map(h => h.i)); setSource(hits.map(h => h.i), 'For you');
   $$('#meta').textContent = `taste from ${listened().length} station(s) · played stations demoted`;
-  $$('#chips').innerHTML = ''; $$('#btns').innerHTML = `<button id="blk">♥ Liked</button><button id="bhist">History</button><button id="bsnd">🎧 Suggested</button>`; $('#blk').onclick = liked; $('#bhist').onclick = history; $('#bsnd').onclick = soundView;
+  $$('#chips').innerHTML = ''; $$('#btns').innerHTML = ibs('blk','bhist','bsnd'); $('#blk').onclick = liked; $('#bhist').onclick = history; $('#bsnd').onclick = soundView;
   $$('#list').innerHTML = `<div class="sub" style="padding:8px 14px 2px">Recommended</div>` + hits.map(h => rowHTML(h.i, `<span class="pill">${h.why} ${Math.round(h.s * 100)}%</span>`)).join('');
   $$('#sheet').classList.remove('min'); const f = hits.find(h => onmap(h.i)); if (f) centerOn(f.i, Math.max(sc, 1500)); draw();
 }
@@ -821,7 +834,7 @@ function history() { lastView = history; if (CTX) { setCtx(null); drawQF(); }
   $$('#title').textContent = '🕘 History';
   $$('#meta').textContent = `${L.length} stations · ${fmtT(tot)} listened · ${L.filter(x => x[1].h).length} ♥ · stored only on this device`;
   $$('#chips').innerHTML = '';
-  $$('#btns').innerHTML = `<button id="blk">♥ Liked</button><button id="bfy">For you</button><button id="bexp">Export history</button><button id="blog">Export log</button><button id="btxt">Download text</button><button id="bimp">Import history</button><button id="bsnd">🎧 Suggested</button><button id="brst">Reset</button>`;
+  $$('#btns').innerHTML = ibs('blk','bfy','bexp','blog','btxt','bimp','bsnd','brst');
   $('#blk').onclick = liked; $('#bfy').onclick = forYou; $('#bsnd').onclick = soundView;
   $('#bexp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(stats, null, 1)], { type: 'application/json' })); a.download = 'radiomap-history-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); };
   $('#blog').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([diag.dump()], { type: 'application/json' })); a.download = 'radiomap-log-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); };
@@ -859,18 +872,24 @@ function liked(keep) { lastView = liked; if (CTX && !keep) { setCtx(null); drawQ
   hits = L.map(([i]) => ({ i, s: 1 })); hitSet = new Set(hits.map(h => h.i)); setSource(hits.map(h => h.i), LIKED, true);
   $$('#title').textContent = LIKED;
   $$('#meta').textContent = `${L.length} liked station${L.length === 1 ? '' : 's'} · most recently liked first` + (filtersActive() ? ' · showing all likes, your filters are not applied here' : '');
-  $$('#chips').innerHTML = ''; $$('#btns').innerHTML = `<button id="bfy">✨ For you</button><button id="bhist">History</button>`; $('#bfy').onclick = forYou; $('#bhist').onclick = history;
+  $$('#chips').innerHTML = ''; $$('#btns').innerHTML = ibs('bfy','bhist'); $('#bfy').onclick = forYou; $('#bhist').onclick = history;
   $$('#list').innerHTML = L.length ? L.map(([i, r]) => rowHTML(i, `<span class="pill">♥ ${r.ht ? 'liked ' + new Date(r.ht * 1000).toLocaleDateString() : fmtT(r.s || 0)}</span>`)).join('')
     : '<div class="sub" style="padding:14px">No liked stations yet. Tap ♡ in the player or on a station to like it.</div>';
   if (!keep) $$('#sheet').classList.remove('min'); draw(); }
 const QFS = [['talk', 'Talk only'], ['news', 'News'], ['sport', 'Sport'], ['music', 'Music']];
 const RGN = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; } })();
 const ccName = c => { try { if (RGN && /^[A-Z]{2}$/.test(c)) { const n = RGN.of(c); if (n && n !== c) return n; } } catch {} return CNAME[c] || c || '?'; };
+let QFOPEN = false;
+const filCount = () => FIL.cc.length + FIL.lang.length + (QF ? 1 : 0) + (CV ? 1 : 0) + (CTX ? 1 : 0);
 function drawQF() {
-  $$('#qf').innerHTML = `<button class="qfc${FIL.cc.length ? ' on' : ''}" data-pick="cc">🌍 Country${FIL.cc.length ? ' (' + FIL.cc.length + ')' : ''} ▾</button>`
+  const n = filCount();
+  $$('#qf').classList.toggle('open', QFOPEN);
+  $$('#qfa').classList.toggle('open', QFOPEN);
+  $$('#qf').innerHTML = `<button class="qfc qftog${n ? ' on' : ''}" data-tog="1" aria-expanded="${QFOPEN ? 'true' : 'false'}" aria-label="Filters${n ? ' (' + n + ' active)' : ''}" title="Filters">Filters${n ? ' (' + n + ')' : ''}</button>`
+    + `<div class="qfrow"><button class="qfc${FIL.cc.length ? ' on' : ''}" data-pick="cc">🌍 Country${FIL.cc.length ? ' (' + FIL.cc.length + ')' : ''} ▾</button>`
     + `<button class="qfc${FIL.lang.length ? ' on' : ''}" data-pick="lang">🗣 Language${FIL.lang.length ? ' (' + FIL.lang.length + ')' : ''} ▾</button>`
     + QFS.map(([k, l]) => `<button class="qfc${QF === k ? ' on' : ''}" data-k="${k}">${l}</button>`).join('')
-    + `<button class="qfc${CV ? ' on' : ''}" data-cv="1" title="clear, isolated voice (measured sound profile)">🎙 Clean voice</button>`;
+    + `<button class="qfc${CV ? ' on' : ''}" data-cv="1" title="clear, isolated voice (measured sound profile)">🎙 Clean voice</button></div>`;
   $$('#qfa').innerHTML = FIL.cc.map(c => `<button class="qfx" data-rc="${esc(c)}">${flag(c)} ${esc(ccName(c))} ✕</button>`).join('')
     + FIL.lang.map(g => `<button class="qfx" data-rl="${esc(g)}">${esc(langLabel(g))} ✕</button>`).join('')
     + (QF ? `<button class="qfx" data-rq="1">${QFS.find(x => x[0] === QF)[1]} ✕</button>` : '')
@@ -884,7 +903,8 @@ function applyFilters() {
   if (coreRef) { const st = coreRef.state; if (st.label !== LIKED) coreRef.setSource(coreRef.list().filter(i => passQF(i) || i === st.id), st.label); } draw();
 }
 $$('#qf').addEventListener('click', e => { const b = e.target.closest('.qfc'); if (!b) return;
-  if (b.dataset.pick) return openPicker(b.dataset.pick);
+  if (b.dataset.tog) { QFOPEN = !QFOPEN; drawQF(); return; }
+  if (b.dataset.pick) { QFOPEN = true; return openPicker(b.dataset.pick); }
   if (b.dataset.cv) return setCV(!CV);
   QF = QF === b.dataset.k ? '' : b.dataset.k; applyFilters(); });
 $$('#qfa').addEventListener('click', e => { const b = e.target.closest('.qfx'); if (!b) return;
@@ -897,7 +917,7 @@ function openPicker(kind) {
     pickCounts = { cc: [...cc_].sort((a, b) => b[1] - a[1]).map(([c, n]) => ({ k: c, n, label: flag(c) + ' ' + ccName(c), q: fold(ccName(c) + ' ' + c) })),
       lang: [...lg].filter(x => x[1] >= 3).sort((a, b) => b[1] - a[1]).map(([g, n]) => { const label = langLabel(g); return { k: g, n, label, q: fold(label + ' ' + g) }; }) }; }
   const opts = pickCounts[kind], chosen = new Set(FIL[kind]), P = $$('#picker');
-  P.innerHTML = `<div class="pk"><div class="pkh"><b>${kind === 'cc' ? 'Country' : 'Language'}</b><input id="pkq" placeholder="Search ${opts.length} ${kind === 'cc' ? 'countries' : 'languages'}…" autocomplete="off"><button id="pkclr">Clear</button><button id="pkok" class="play">Done</button></div><div id="pkl"></div></div>`;
+  P.innerHTML = `<div class="pk"><div class="pkh"><b>${kind === 'cc' ? 'Country' : 'Language'}</b><input id="pkq" type="search" placeholder="Search ${opts.length} ${kind === 'cc' ? 'countries' : 'languages'}…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button id="pkclr">Clear</button><button id="pkok" class="play">Done</button></div><div id="pkl"></div></div>`;
   const list = () => { const q = fold($('#pkq').value.trim());
     $('#pkl').innerHTML = opts.filter(o => !q || o.q.includes(q)).sort((a, b) => chosen.has(b.k) - chosen.has(a.k) || b.n - a.n).map(o => `<label class="pko"><input type="checkbox" data-k="${esc(o.k)}"${chosen.has(o.k) ? ' checked' : ''}><span>${esc(o.label)}</span><span class="pill">${o.n}</span></label>`).join('') || '<div class="sub" style="padding:12px">No match</div>'; };
   list(); P.style.display = 'flex';
@@ -908,6 +928,22 @@ function openPicker(kind) {
   P.onclick = e => { if (e.target === P) $('#pkok').click(); };
 }
 drawQF();
+(function () {
+  const tip = document.createElement('div'); tip.id = 'bhint'; document.body.appendChild(tip);
+  let t = 0, hide = () => { clearTimeout(t); tip.style.display = 'none'; };
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest && e.target.closest('#btns button[title]'); if (!b) return;
+    hide();
+    t = setTimeout(() => {
+      const r = b.getBoundingClientRect();
+      tip.textContent = b.getAttribute('title') || '';
+      tip.style.display = 'block';
+      tip.style.left = Math.min(innerWidth - 8, Math.max(8, r.left + r.width / 2)) + 'px';
+      tip.style.top = Math.max(8, r.top - 6) + 'px';
+    }, 480);
+  }, { passive: true });
+  for (const ev of ['pointerup', 'pointercancel', 'scroll']) addEventListener(ev, hide, { passive: true, capture: true });
+})();
 await loadStats();
 
 // ---------- playback: platform-neutral RadioCore (radiocore.js) + this web HAL (mirrors hal.h) ----------
@@ -967,7 +1003,7 @@ async function setCV(on) { if (on) await loadSeed(); CV = on; try { localStorage
 // ranked list: stations whose measured sound scores as clean voice, with all other filters applied
 async function cleanView() { lastView = cleanView; await loadSeed();
   sel = -1; tagSel = []; $$('#title').textContent = '🎙 Clean voice'; $$('#chips').innerHTML = '';
-  $$('#btns').innerHTML = `<button id="bfy">For you</button><button id="bhist">History</button>`; $('#bfy').onclick = forYou; $('#bhist').onclick = history;
+  $$('#btns').innerHTML = ibs('bfy','bhist'); $('#bfy').onclick = forYou; $('#bhist').onclick = history;
   const out = []; for (let i = 0; i < N; i++) { if (!passFilters(i)) continue; const v = stationProfile(i); if (v) out.push({ i, c: cleanOf(v) }); }
   out.sort((a, b) => b.c - a.c); hits = out.slice(0, 60); hitSet = new Set(hits.map(h => h.i)); setSource(hits.map(h => h.i), 'clean voice');
   $$('#meta').textContent = `${out.length} stations score ≥ ${Math.round(CLEAN.MIN * 100)}% clean voice · ${profiledCount()} stations have a measured sound profile (only those can be scored) · combine with the other filters`;
@@ -1101,7 +1137,7 @@ function soundTaste() {
 function soundScore(pref, v) { let d = 0, a = 0, b = 0; for (let j = 0; j < SND_D; j++) { const z = v[j] / 64; d += z * pref[j]; a += z * z; b += pref[j] * pref[j]; } return a && b ? d / Math.sqrt(a * b) : 0; }
 async function soundView() { lastView = soundView; if (CTX) { setCtx(null); drawQF(); }
   sel = -1; tagSel = []; $$('#title').textContent = '🎧 Suggested'; $$('#chips').innerHTML = '';
-  $$('#btns').innerHTML = `<button id="bfy">For you</button><button id="bhist">History</button>`; $('#bfy').onclick = forYou; $('#bhist').onclick = history;
+  $$('#btns').innerHTML = ibs('bfy','bhist'); $('#bfy').onclick = forYou; $('#bhist').onclick = history;
   await loadSeed();
   const pref = soundTaste();
   const pool = new Map(seedP); for (const [u, r] of Object.entries(stats.stations)) if (r.p) { const v = b64d(r.p); if (v) pool.set(u, v); }
@@ -1224,7 +1260,7 @@ addEventListener('resize', fit); fit(); status();
 $$('#loading').remove();
 // service worker is registered from index.html (scope './')
 try { if (localStorage.getItem('radiomap.cv') === '1') setCV(true); } catch {}   // restore the Clean voice chip
-window.RM = { rg: () => rg, isRu, isKo, isZh, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const b = document.querySelector(`.qfc[data-k="${k}"]`); if (b && QF !== k) b.click(); if (!k && QF) document.querySelector(`.qfc[data-k="${QF}"]`).click(); }, getQF: () => QF, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
+window.RM = { rg: () => rg, isRu, isKo, isZh, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const next = k || ''; if (QF === next) return; QF = next; applyFilters(); }, getQF: () => QF, filtersOpen: () => QFOPEN, setFiltersOpen: v => { QFOPEN = !!v; drawQF(); }, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
 })().catch(err => { console.error(err);
   let el = document.getElementById('loading'); if (!el) { el = document.createElement('div'); el.id = 'loading'; document.body.appendChild(el); }
   el.style.cssText += ';position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0e14;color:#cdd6e4;font:15px system-ui,sans-serif;text-align:center;padding:20px';

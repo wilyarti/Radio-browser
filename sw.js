@@ -2,7 +2,7 @@
 // shows up at once; the cache is only used when offline. Radio streams (cross-origin, audio, Range)
 // are never touched. The version comes from the ?v= this script was registered with.
 const VERSION = 'radiomap-' + (new URL(self.location.href).searchParams.get('v') || 'dev');
-const FILES = ['./', 'index.html', 'app.js', 'search_simd.wasm', 'search_scalar.wasm', 'stations.bin.gz', 'manifest.webmanifest',
+const FILES = ['./', 'index.html', 'radiocore.js', 'app.js', 'search_simd.wasm', 'search_scalar.wasm', 'stations.bin.gz', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();

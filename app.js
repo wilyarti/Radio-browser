@@ -135,7 +135,8 @@ function fit() {
   draw();
 }
 const sx = i => wx[i] * sc + ox, sy = i => wy[i] * sc + oy;
-let raf = 0; function draw() { if (!raf) raf = requestAnimationFrame(render); }
+let raf = 0; function draw() { if (document.hidden) return; if (!raf) raf = requestAnimationFrame(render); }   // no map rendering while hidden; redrawn on visibilitychange
+let coreRef = null, pendingSrc = null, curSrc = [[], '']; function setSource(list, label) { curSrc = [list, label]; if (coreRef) coreRef.setSource(list, label); else pendingSrc = [list, label]; }
 function render() {
   raf = 0; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#0d0f14'; ctx.fillRect(0, 0, W, H);
   const r0 = Math.max(1.6, Math.min(4, sc / 700)), focus = sel >= 0 || tagSel.length;
@@ -245,7 +246,7 @@ function runQuery(q, excl, qtags, qstation = -1) {
   lastMs = performance.now() - t0; status(); return cand.slice(0, K);
 }
 function status() { $('#status').textContent = `${N.toLocaleString()} stations · ${backendName}` + (lastMs ? ` · query ${lastMs.toFixed(2)} ms` : ''); }
-function showList(title) { $('#tabs').innerHTML = ''; tabState = null;
+function showList(title) { $('#tabs').innerHTML = ''; tabState = null; setSource((sel >= 0 && !hitSet.has(sel) ? [sel] : []).concat(hits.map(h => h.i)), $('#title').textContent);
   $('#list').innerHTML = `<div class="sub" style="padding:8px 14px 2px">${title}</div>` + hits.map(h => rowHTML(h.i, `<span class="pill${h.art ? ' artp' : ''}">${h.art ? 'artist ' : ''}${Math.min(100, Math.max(0, Math.round(h.s * 100)))}%</span>`, h.shared)).join('');
   $('#sheet').classList.remove('min');
 }
@@ -302,7 +303,8 @@ $('#chips').addEventListener('click', e => {
   if (tagSel.includes(t)) { const r = tagSel.filter(x => x !== t); r.length ? selectTags(r) : selectTags([t]); }
   else selectTags(sel >= 0 ? [t] : [...tagSel, t]);
 });
-$('#list').addEventListener('click', e => { const r = e.target.closest('.row'); if (!r) return; const i = +r.dataset.i; selectStation(i, true); play(i); });
+$('#list').addEventListener('click', e => { const r = e.target.closest('.row'); if (!r) return; const i = +r.dataset.i;
+  const src = curSrc; selectStation(i, true); if (src[0].includes(i)) setSource(src[0], src[1]); play(i); });   // next/prev keep stepping through the list it was tapped in
 $('#grab').onclick = $('#head').onclick = e => { if (e.target.closest('button,.chip')) return; $('#sheet').classList.toggle('min'); };
 
 // ---------- exhaustive name search, paged lists, tabs ----------
@@ -320,7 +322,7 @@ function nameMatches(text) {
   return out.map(x => x[1]);
 }
 function pagedList(title, items, rowFn, page = 100) {   // render `page` rows at a time with a "show more" button
-  let shown = 0; const el = $('#list');
+  let shown = 0; const el = $('#list'); setSource(items.map(x => typeof x === 'number' ? x : x.i), $('#title').textContent);
   el.innerHTML = `<div class="sub" style="padding:8px 14px 2px">${title}</div><div id="rows"></div>`;
   const more = () => {
     const rows = el.querySelector('#rows'); const old = el.querySelector('.more'); if (old) old.remove();
@@ -513,19 +515,6 @@ function saveStats() { clearTimeout(saveT); saveT = setTimeout(async () => {
 const uidx = new Map(UUID.map((u, i) => [u, i]));
 function listened() { const out = []; for (const [u, r] of Object.entries(stats.stations)) { const i = uidx.get(u); if (i !== undefined && (r.s > 0 || r.h)) out.push([i, r]); } return out; }
 const rec = i => stats.stations[UUID[i]] || (stats.stations[UUID[i]] = { s: 0, n: 0, k: 0, t: 0, h: 0 });
-let sess = null;   // { i, started (ms, when audio is actually playing), secs }
-function sessTick() { if (sess && sess.started) { const now = Date.now(); sess.secs += (now - sess.started) / 1000; sess.started = now; const r = rec(sess.i); r.s = Math.round((r.s + 0) * 10) / 10; } }
-function flush(final) {
-  if (!sess) return; const now = Date.now();
-  if (sess.started) { sess.secs += (now - sess.started) / 1000; sess.started = sess.playingNow ? now : 0; }
-  const r = rec(sess.i), add = sess.secs - (sess.flushed || 0);
-  if (add > 0) { r.s = Math.round((r.s + add) * 10) / 10; sess.flushed = sess.secs; }
-  r.t = Math.floor(now / 1000);
-  if (final) { if (sess.secs < 10) r.k++; sess = null; }
-  saveStats();
-}
-setInterval(() => { if (sess) flush(false); }, 15000);
-addEventListener('pagehide', () => flush(false));
 // taste vector: sum of unit station vectors weighted by ln(1+seconds)*recency (30-day half-life) + heart bonus - skip penalty
 function tasteVector() {
   const f = new Float64Array(DIM), now = Date.now() / 1000; let any = false;
@@ -549,7 +538,7 @@ function forYou() {
   const cand = eng(q, CAND, 0xffffffff);   // same SIMD core as every other query
   lastMs = performance.now() - t0; status();
   for (const h of cand) { const r = stats.stations[UUID[h.i]]; h.s = h.s / qn; if (r && (r.s || r.k)) { h.s *= r.k > 1 && r.s < 30 ? 0.3 : 0.7; h.why = r.k > 1 && r.s < 30 ? 'skipped' : 'heard'; } else h.why = 'new'; }
-  cand.sort((a, b) => b.s - a.s || a.i - b.i); hits = cand.slice(0, K); hitSet = new Set(hits.map(h => h.i));
+  cand.sort((a, b) => b.s - a.s || a.i - b.i); hits = cand.slice(0, K); hitSet = new Set(hits.map(h => h.i)); setSource(hits.map(h => h.i), 'For you');
   $('#meta').textContent = `taste from ${listened().length} station(s) · played stations demoted`;
   $('#chips').innerHTML = ''; $('#btns').innerHTML = `<button id="bhist">History</button>`; $('#bhist').onclick = history;
   $('#list').innerHTML = `<div class="sub" style="padding:8px 14px 2px">Recommended</div>` + hits.map(h => rowHTML(h.i, `<span class="pill">${h.why} ${Math.round(h.s * 100)}%</span>`)).join('');
@@ -558,7 +547,7 @@ function forYou() {
 const fmtT = s => s >= 3600 ? (s / 3600).toFixed(1) + ' h' : s >= 60 ? Math.round(s / 60) + ' min' : Math.round(s) + ' s';
 function history() {
   sel = -1; tagSel = []; const L = Object.entries(stats.stations).map(([u, r]) => [uidx.get(u), r, u]).filter(x => x[0] !== undefined).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
-  hits = L.map(([i]) => ({ i, s: 1 })); hitSet = new Set(hits.map(h => h.i));
+  hits = L.map(([i]) => ({ i, s: 1 })); hitSet = new Set(hits.map(h => h.i)); setSource(hits.map(h => h.i), 'history');
   const tot = L.reduce((a, x) => a + (x[1].s || 0), 0);
   $('#title').textContent = '🕘 History & favourites';
   $('#meta').textContent = `${L.length} stations · ${fmtT(tot)} listened · ${L.filter(x => x[1].h).length} ♥ · stored only on this device`;
@@ -578,19 +567,89 @@ $('#nav').innerHTML = `<button id="nfy">♥ For you</button><button id="nhist">�
 $('#nfy').onclick = forYou; $('#nhist').onclick = history;
 await loadStats();
 
-// audio
-const audio = $('#audio');
-function play(i) {
-  if (sess) flush(true);
-  sess = { i, started: 0, secs: 0, playingNow: false }; const r = rec(i); r.n++; r.t = Math.floor(Date.now() / 1000); saveStats();
-  playing = i; audio.src = urls[i]; audio.play().catch(err => { $('#np').textContent = '⚠ ' + (location.protocol === 'https:' && urls[i].startsWith('http:') ? 'http stream blocked on an https page' : 'cannot play: ' + err.message); });
-  $('#np').textContent = '♪ ' + names[i]; const b = $('#bplay'); if (b && sel === i) b.textContent = '■ Stop'; draw();
-  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: names[i], artist: stationTags(i).slice(0, 3).map(t => TAGS[t]).join(', ') });
+// ---------- playback: platform-neutral RadioCore (radiocore.js) + this web HAL (mirrors hal.h) ----------
+const audio = $('#audio'), ERR = RadioCore.ERR;
+const ICON = new URL('icons/icon-512.png', location.href).href, ICON192 = new URL('icons/icon-192.png', location.href).href;
+let halStopping = false, playSeq = 0;
+function saveNow() { clearTimeout(saveT); dbp.then(db => { if (db) db.transaction('kv', 'readwrite').objectStore('kv').put(stats, STORE_KEY); else try { localStorage.setItem(STORE_KEY, JSON.stringify(stats)); } catch {} }); }
+// classify a media error: the <audio> element hides the HTTP status, so probe the URL ourselves.
+async function classify(url, mediaCode) {
+  if (!navigator.onLine) return ERR.OFFLINE;
+  if (location.protocol === 'https:' && url.startsWith('http:')) return ERR.INSECURE;   // mixed content: browser will never play it here
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 6000);
+  try {
+    const r = await fetch(url, { mode: 'cors', cache: 'no-store', signal: ac.signal });   // readable status only if the station sends CORS headers
+    ac.abort();
+    if (r.status === 404 || r.status === 410) return ERR.NOT_FOUND;
+    if (r.status === 451) return ERR.GEO;
+    if (r.status === 401 || r.status === 403) return ERR.DENIED;
+    if (r.ok) return mediaCode === 3 || mediaCode === 4 ? ERR.UNSUPPORTED : ERR.UNKNOWN;   // reachable but undecodable while online
+    return ERR.UNKNOWN;   // 5xx etc: maybe temporary
+  } catch (e) {
+    if (ac.signal.aborted) return ERR.TIMEOUT;
+    try { await fetch(url, { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(6000) }); return ERR.UNKNOWN; }   // opaque = reachable: don't skip
+    catch { return navigator.onLine ? ERR.NETWORK : ERR.OFFLINE; }
+  } finally { clearTimeout(to); }
 }
-function stop() { if (sess) flush(true); audio.pause(); audio.removeAttribute('src'); audio.load(); playing = -1; $('#np').textContent = ''; const b = $('#bplay'); if (b && sel >= 0) b.textContent = '▶ Play'; draw(); }
-audio.addEventListener('playing', () => { if (sess && !sess.started) { sess.started = Date.now(); sess.playingNow = true; } });
-for (const ev of ['pause', 'waiting', 'stalled', 'ended']) audio.addEventListener(ev, () => { if (sess && sess.started) { sess.secs += (Date.now() - sess.started) / 1000; sess.started = 0; sess.playingNow = false; } });
-audio.addEventListener('error', () => { if (playing >= 0) $('#np').textContent = '⚠ stream failed: ' + names[playing]; });
+const ERRTXT = { [ERR.NOT_FOUND]: 'not found', [ERR.DENIED]: 'access denied', [ERR.GEO]: 'not available in your region', [ERR.UNSUPPORTED]: 'unplayable format',
+  [ERR.NETWORK]: 'connection problem', [ERR.TIMEOUT]: 'no response', [ERR.OFFLINE]: 'offline', [ERR.INSECURE]: 'http stream blocked on an https page', [ERR.UNKNOWN]: 'cannot connect' };
+const hal = {
+  url: i => urls[i],
+  nowMs: () => Date.now(),   // wall-clock timestamps: background time is counted even when timers are throttled
+  setTimer: (ms, fn) => setTimeout(fn, ms), clearTimer: h => clearTimeout(h),
+  play(i, url) { const seq = ++playSeq; halStopping = false; audio.src = url;
+    audio.play().catch(err => { if (seq !== playSeq) return;
+      if (err.name === 'NotAllowedError') { core.pause(); $('#np').textContent = '▶ tap play to start (browser blocked autoplay)'; }
+      /* other rejections are followed by an 'error' event, classified there */ }); },
+  stop() { playSeq++; halStopping = true; audio.pause(); audio.removeAttribute('src'); audio.load(); },
+  persist(i, d) { const r = rec(i); r.s = Math.round((r.s + d.secs) * 10) / 10; r.n += d.plays; r.k += d.skips; r.t = d.t; if (document.hidden) saveNow(); else saveStats(); },
+  nowPlaying(st) {
+    playing = st.state === 'stopped' ? -1 : st.id;
+    const i = st.id, q = st.len > 1 && st.pos >= 0 ? ` · ${st.pos + 1}/${st.len}${st.label ? ' ' + st.label : ''}` : '';
+    $('#np').textContent = st.state === 'stopped' ? '' : st.state === 'playing' ? '♪ ' + names[i] + q
+      : st.state === 'loading' ? '… ' + names[i] + q : st.state === 'paused' ? '❚❚ ' + names[i] + q
+      : st.state === 'retrying' ? `⟳ ${names[i]}: ${ERRTXT[st.err] || 'reconnecting'}, retrying in ${Math.round(st.retryIn / 1000)} s`
+      : `⚠ ${names[i]}: ${ERRTXT[st.err] || 'failed'}${RadioCore.SKIPPABLE.has(st.err) ? ', skipping' : ''}`;
+    $('#npc').style.display = st.state === 'stopped' ? 'none' : '';
+    $('#nptog').textContent = st.state === 'playing' || st.state === 'loading' || st.state === 'retrying' ? '❚❚' : '▶';
+    const b = $('#bplay'); if (b && sel >= 0 && $('#title').textContent === names[sel]) b.textContent = playing === sel && st.state !== 'paused' ? '■ Stop' : '▶ Play';
+    if ('mediaSession' in navigator) {
+      const ms = navigator.mediaSession;
+      if (st.state !== 'stopped' && (!ms.metadata || ms.metadata.title !== names[i])) ms.metadata = new MediaMetadata({
+        title: names[i], artist: [CNAME[cc[i]] || cc[i], ...stationTags(i).slice(0, 2).map(t => TAGS[t])].filter(Boolean).join(' · '),
+        album: 'Radio Map' + (st.label ? ' · ' + st.label : ''),
+        artwork: [{ src: ICON192, sizes: '192x192', type: 'image/png' }, { src: ICON, sizes: '512x512', type: 'image/png' }] });
+      if (st.state === 'stopped') ms.metadata = null;
+      ms.playbackState = st.state === 'playing' || st.state === 'loading' ? 'playing' : st.state === 'stopped' ? 'none' : 'paused';
+    }
+    draw();
+  },
+};
+const core = RadioCore(hal); coreRef = core; if (pendingSrc) core.setSource(...pendingSrc);
+// fallback queue when there is no list: hearted stations (most listened first), then the rest of history by listen time
+core.setFallback(() => { const L = Object.entries(stats.stations).map(([u, r]) => [uidx.get(u), r]).filter(x => x[0] !== undefined);
+  const hearts = L.filter(x => x[1].h).sort((a, b) => b[1].s - a[1].s), rest = L.filter(x => !x[1].h && x[1].s > 0).sort((a, b) => b[1].s - a[1].s);
+  return hearts.concat(rest).map(x => x[0]); });
+function play(i) { core.playId(i); }
+function stop() { core.stop(); }
+audio.addEventListener('playing', () => core.onPlaying());
+for (const ev of ['waiting', 'stalled']) audio.addEventListener(ev, () => core.onStalled());
+audio.addEventListener('pause', () => { if (!halStopping && core.state.state === 'playing') core.pause(); });   // paused by the OS / another app
+audio.addEventListener('ended', () => { if (!halStopping && core.state.state === 'playing') core.onError(ERR.NETWORK); });   // a live stream ending = dropped connection
+audio.addEventListener('error', async () => { if (halStopping || !audio.getAttribute('src')) return; const seq = playSeq, id = core.state.id;
+  const code = await classify(hal.url(id), audio.error ? audio.error.code : 0);
+  console.debug('radiomap: stream error', names[id], 'media', audio.error && audio.error.code, '->', Object.keys(ERR).find(k => ERR[k] === code), seq === playSeq ? '' : '(stale)');
+  if (seq === playSeq && core.state.id === id) core.onError(code); });
+addEventListener('online', () => core.onOnline());
+document.addEventListener('visibilitychange', () => { if (document.hidden) { core.onHidden(); saveNow(); } else { core.onVisible(); draw(); } });
+addEventListener('pagehide', () => { core.onHidden(); saveNow(); });
+setInterval(() => core.tick(), 15000);
+if ('mediaSession' in navigator) {
+  const H = { play: () => core.resume(), pause: () => core.pause(), stop: () => core.stop(), nexttrack: () => core.next(), previoustrack: () => core.prev() };
+  for (const [a, f] of Object.entries(H)) try { navigator.mediaSession.setActionHandler(a, f); } catch {}
+  for (const a of ['seekbackward', 'seekforward', 'seekto']) try { navigator.mediaSession.setActionHandler(a, null); } catch {}
+}
+$('#npprev').onclick = () => core.prev(); $('#npnext').onclick = () => core.next(); $('#nptog').onclick = () => core.toggle();
 
 // legend
 $('#legend').innerHTML = '<div id="lgt">Legend ▾</div>' + GROUPS.map((g, k) => `<div class="lg" data-g="${k}"><span class="dot" style="background:${PAL[k % PAL.length]}"></span>${esc(g)}</div>`).join('') + `<div class="lg" data-g="255"><span class="dot" style="background:${GREY}"></span>other</div>`;
@@ -603,5 +662,5 @@ $('#legend').addEventListener('click', e => {
 addEventListener('resize', fit); fit(); status();
 $('#loading').remove();
 // service worker is registered from index.html (scope './')
-window.RM = { nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
+window.RM = { core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
 })().catch(err => { document.getElementById('loading').innerHTML = '<div style="color:#f66">Failed to load: ' + err.message + '</div>'; console.error(err); });

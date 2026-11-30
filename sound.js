@@ -1,0 +1,66 @@
+// Radio Map sound analysis engine: routes CORS-enabled streams through Web Audio -> AudioWorklet -> soundprof WASM.
+// Safety rules: playback never waits on analysis; a stream is only routed through Web Audio after a CORS probe
+// succeeded (or once known good); any failure on the CORS element falls straight back to the plain element; streams
+// without CORS are never touched (a no-CORS MediaElementSource would be silent). BSD 2-Clause, (c) 2026 wilyarti.
+window.RadioSound = function (o) {
+  const KEY = 'radiomap.cors.v1';
+  let cache = {}; try { cache = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch {} };
+  const supported = !!(window.AudioContext && window.AudioWorkletNode && window.WebAssembly && window.fetch);
+  let enabled = supported && localStorage.getItem('radiomap.sound') !== 'off';
+  let ctx = null, src = null, ready = null, mod = null, node = null, cur = null;
+  function ensure() {
+    if (!enabled) return null;
+    if (!ctx) {
+      try { ctx = new AudioContext({ latencyHint: 'playback' }); } catch (e) { o.log('AudioContext failed', e); enabled = false; return null; }
+      src = ctx.createMediaElementSource(o.cors); src.connect(ctx.destination);   // the CORS element always plays through here
+      ready = Promise.all([ctx.audioWorklet.addModule(o.worklet), o.wasm().then(b => WebAssembly.compile(b)).then(m => { mod = m; })])
+        .catch(e => { o.log('sound analysis unavailable', e); mod = null; });
+      ctx.onstatechange = () => o.onCtxState && o.onCtxState(ctx.state);
+    }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  }
+  // http streams: Chrome auto-upgrades them to https on an https page; the CORS element is given the https URL explicitly
+  const xurl = url => location.protocol === 'https:' && /^http:/i.test(url) ? 'https:' + url.slice(5) : url;
+  const httpsOK = url => /^https:/i.test(xurl(url)) || location.protocol !== 'https:';
+  const api = {
+    supported, cache, xurl,
+    enabled: () => enabled,
+    setEnabled(v) { enabled = !!v && supported; localStorage.setItem('radiomap.sound', enabled ? 'on' : 'off'); if (!enabled) api.stop(); },
+    running: () => !!ctx && ctx.state === 'running',
+    // element for this station. The CORS element only when the stream is known to allow CORS and audio can flow.
+    choose(key, url) {
+      if (!enabled || !httpsOK(url)) return o.plain;
+      ensure();
+      return cache[key] === 1 && api.running() ? o.cors : o.plain;
+    },
+    unknown: (key, url) => enabled && httpsOK(url) && !(key in cache),
+    // CORS probe: GET with mode cors, abort right after the headers (costs a few kB of the stream)
+    async probe(key, url) {
+      const ac = new AbortController(), to = setTimeout(() => ac.abort(), 5000);
+      try {
+        const r = await fetch(xurl(url), { mode: 'cors', cache: 'no-store', signal: ac.signal, credentials: 'omit' }); ac.abort();
+        const ct = (r.headers.get('content-type') || '').toLowerCase(), ok = r.ok && !/mpegurl|html/.test(ct);
+        cache[key] = ok ? 1 : 0; save(); return ok;
+      } catch (e) { if (!ac.signal.aborted) { cache[key] = 0; save(); } return false; }   // a timeout is not a verdict
+      finally { clearTimeout(to); }
+    },
+    mark(key, v) { cache[key] = v; save(); },
+    // start analysing the CORS element (call on 'playing'); one fresh worklet node per session
+    async start(key) {
+      if (!enabled || !ensure()) return false;
+      await ready; if (!mod || !api.running()) return false;
+      api.stop();
+      node = new AudioWorkletNode(ctx, 'soundprof', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 2, channelCountMode: 'explicit' });
+      node.port.onmessage = e => { const m = e.data; if (m.type === 'snap') o.onSnap(m.key, m.res, m.vec, m.kind); else if (m.type === 'zeros') o.onZeros(m.key); };
+      node.port.postMessage({ type: 'module', module: mod }); node.port.postMessage({ type: 'start', key });
+      src.connect(node); node.connect(ctx.destination);   // outputs silence; keeps the node in the render graph
+      cur = key; return true;
+    },
+    stop() { if (!node) return; const n = node; node = null; cur = null; n.port.postMessage({ type: 'stop' });
+      setTimeout(() => { try { src.disconnect(n); } catch {} try { n.disconnect(); } catch {} }, 300); },   // let the final snapshot through
+    active: () => cur,
+  };
+  return api;
+};

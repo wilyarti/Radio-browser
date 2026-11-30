@@ -704,7 +704,7 @@ function forYou() { lastView = forYou; if (CTX) { setCtx(null); drawQF(); }
   for (const h of cand) { const r = stats.stations[UUID[h.i]]; h.s = h.s / qn; if (r && (r.s || r.k)) { h.s *= r.k > 1 && r.s < 30 ? 0.3 : 0.7; h.why = r.k > 1 && r.s < 30 ? 'skipped' : 'heard'; } else h.why = 'new'; }
   cand.sort((a, b) => b.s - a.s || a.i - b.i); hits = cand.slice(0, K); hitSet = new Set(hits.map(h => h.i)); setSource(hits.map(h => h.i), 'For you');
   $('#meta').textContent = `taste from ${listened().length} station(s) · played stations demoted`;
-  $('#chips').innerHTML = ''; $('#btns').innerHTML = `<button id="bhist">History</button>`; $('#bhist').onclick = history;
+  $('#chips').innerHTML = ''; $('#btns').innerHTML = `<button id="bhist">History</button><button id="bsnd">🎧 Sounds like your favourites</button>`; $('#bhist').onclick = history; $('#bsnd').onclick = soundView;
   $('#list').innerHTML = `<div class="sub" style="padding:8px 14px 2px">Recommended</div>` + hits.map(h => rowHTML(h.i, `<span class="pill">${h.why} ${Math.round(h.s * 100)}%</span>`)).join('');
   $('#sheet').classList.remove('min'); const f = hits.find(h => onmap(h.i)); if (f) centerOn(f.i, Math.max(sc, 1500)); draw();
 }
@@ -716,17 +716,28 @@ function history() { lastView = history; if (CTX) { setCtx(null); drawQF(); }
   $('#title').textContent = '🕘 History & favourites';
   $('#meta').textContent = `${L.length} stations · ${fmtT(tot)} listened · ${L.filter(x => x[1].h).length} ♥ · stored only on this device`;
   $('#chips').innerHTML = '';
-  $('#btns').innerHTML = `<button id="bfy">For you</button><button id="bexp">Export</button><button id="bimp">Import</button><button id="brst">Reset</button>`;
-  $('#bfy').onclick = forYou;
-  $('#bexp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(stats, null, 1)], { type: 'application/json' })); a.download = 'radiomap-stats.json'; a.click(); };
+  $('#btns').innerHTML = `<button id="bfy">For you</button><button id="bexp">Export history</button><button id="bimp">Import history</button><button id="bsnd">🎧 Sounds like your favourites</button><button id="brst">Reset</button>`;
+  $('#bfy').onclick = forYou; $('#bsnd').onclick = soundView;
+  $('#bexp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(stats, null, 1)], { type: 'application/json' })); a.download = 'radiomap-history-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); };
   $('#bimp').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'application/json,.json'; f.onchange = async () => { try { const j = JSON.parse(await f.files[0].text()); if (!j.stations) throw new Error('not a radiomap stats file');
-    for (const [u, r] of Object.entries(j.stations)) { const o = stats.stations[u]; stats.stations[u] = o ? { s: Math.max(o.s, r.s || 0), n: Math.max(o.n, r.n || 0), k: Math.max(o.k, r.k || 0), t: Math.max(o.t, r.t || 0), h: o.h || r.h || 0 } : { s: r.s || 0, n: r.n || 0, k: r.k || 0, t: r.t || 0, h: r.h || 0 }; }
+    for (const [u, r] of Object.entries(j.stations)) { const o = stats.stations[u]; const m = o ? { s: Math.max(o.s, r.s || 0), n: Math.max(o.n, r.n || 0), k: Math.max(o.k, r.k || 0), t: Math.max(o.t, r.t || 0), h: o.h || r.h || 0 } : { s: r.s || 0, n: r.n || 0, k: r.k || 0, t: r.t || 0, h: r.h || 0 };
+      const op = o && o.p ? o : null, rp = typeof r.p === 'string' && r.p.length === 44 ? r : null, best = !op ? rp : !rp ? op : (r.ps || 0) > (o.ps || 0) ? rp : op;   // sound profile: keep the one with more audio behind it
+      if (best) { m.p = best.p; m.ps = best.ps || 0; } const f = (r.f && r.f.length === 44 ? r.f : null) || (o && o.f); if (f) m.f = f;
+      stats.stations[u] = m; }
     saveStats(); history(); draw(); } catch (e) { alert('Import failed: ' + e.message); } }; f.click(); };
   $('#brst').onclick = () => { if (confirm('Delete all listening history and hearts on this device?')) { stats = { v: 1, stations: {} }; saveStats(); history(); draw(); } };
   $('#list').innerHTML = L.length ? L.map(([i, r]) => rowHTML(i, `<span class="pill">${r.h ? '♥ ' : ''}${fmtT(r.s || 0)} · ${r.n}×${r.k ? ' · ' + r.k + ' skip' : ''}</span>`)).join('') : '<div class="sub" style="padding:14px">Nothing yet. Tap a station to play it.</div>';
   $('#sheet').classList.remove('min'); draw();
 }
-function toggleHeart(i) { const r = rec(i); r.h = r.h ? 0 : 1; if (!r.t) r.t = Math.floor(Date.now() / 1000); saveStats(); const b = $('#bheart'); if (b) b.textContent = r.h ? '♥' : '♡'; draw(); }
+function toggleHeart(i) { if (i < 0) return; const r = rec(i); r.h = r.h ? 0 : 1; if (!r.t) r.t = Math.floor(Date.now() / 1000); saveStats();
+  if (r.h) askPersist('favourite');
+  const b = $('#bheart'); if (b && sel === i) b.textContent = r.h ? '♥' : '♡';
+  for (const nm of document.querySelectorAll(`#list .row[data-i="${i}"] .nm`)) { const t = nm.firstChild; if (t && t.nodeType === 3) t.nodeValue = (r.h ? '♥ ' : '') + names[i]; }
+  if (lastView === history) for (const p of document.querySelectorAll(`#list .row[data-i="${i}"] .pill`)) p.textContent = (r.h ? '♥ ' : '') + p.textContent.replace(/^♥ /, '');
+  if (lastView === history) $('#meta').textContent = $('#meta').textContent.replace(/\d+ ♥/, Object.values(stats.stations).filter(x => x.h).length + ' ♥');
+  drawNpHeart(); draw(); }
+function drawNpHeart() { const b = $('#npheart'); if (!b) return; const i = coreRef ? coreRef.state.id : -1, r = i >= 0 ? stats.stations[UUID[i]] : null, on = !!(r && r.h);
+  b.textContent = on ? '♥' : '♡'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Remove from favourites' : 'Add to favourites'); }
 $('#nav').innerHTML = `<button id="nfy">♥ For you</button><button id="nhist">🕘 History</button>`;
 $('#nfy').onclick = forYou; $('#nhist').onclick = history;
 const QFS = [['talk', 'Talk only'], ['news', 'News'], ['sport', 'Sport'], ['music', 'Music']];
@@ -774,7 +785,9 @@ drawQF();
 await loadStats();
 
 // ---------- playback: platform-neutral RadioCore (radiocore.js) + this web HAL (mirrors hal.h) ----------
-const audio = $('#audio'), ERR = RadioCore.ERR;
+const elP = $('#audio'), elX = $('#audiox'), ERR = RadioCore.ERR;
+let audio = elP;   // the element currently playing: elP (plain, never touched by Web Audio) or elX (crossorigin, analysed)
+const onAudio = (ev, fn) => { for (const el of [elP, elX]) el.addEventListener(ev, e => { if (e.target === audio) fn(e); }); };   // events of the idle element are ignored
 const ICON = new URL('icons/icon-512.png', location.href).href, ICON192 = new URL('icons/icon-192.png', location.href).href;
 let halStopping = false, playSeq = 0;
 function saveNow() { clearTimeout(saveT); dbp.then(db => { if (db) db.transaction('kv', 'readwrite').objectStore('kv').put(stats, STORE_KEY); else try { localStorage.setItem(STORE_KEY, JSON.stringify(stats)); } catch {} }); }
@@ -799,16 +812,41 @@ async function classify(url, mediaCode) {
 }
 const ERRTXT = { [ERR.NOT_FOUND]: 'not found', [ERR.DENIED]: 'access denied', [ERR.GEO]: 'not available in your region', [ERR.UNSUPPORTED]: 'unplayable format',
   [ERR.NETWORK]: 'connection problem', [ERR.TIMEOUT]: 'no response', [ERR.OFFLINE]: 'offline', [ERR.INSECURE]: 'http stream blocked on an https page', [ERR.UNKNOWN]: 'cannot connect' };
+// ---------- sound profiles (C core in soundprof_*.wasm, run in an AudioWorklet; docs/SOUNDPROF.md in the radiomap repo) ----------
+// Stored per station in the same stats record: p = merged profile (base64 int8[32]), ps = seconds behind it, f = first-impression
+// profile of the latest listen (first <= 6 s). Taste weights (evaluated offline against the listening history, harness/sp_eval.py):
+const SND = { LONG_S: 300, SKIP_S: 5, MED_MIN_S: 10, W_LONG: 1.0, W_MED: 0.25, W_SKIP: 0.25, W_HEART: 1.0, FI_ONLY: true,
+  MAX_LISTEN_S: 120, MAX_STATION_S: 900, SAVE_EVERY_S: 15 };
+const SNDF = ['speech', 'pace', 'centroid', 'tilt', 'low', 'mid', 'high', 'f0', 'f0range', 'floor', 'snr', 'hum', 'hiss', 'crest', 'lra', 'bw', 'sib', 'width',
+  'silence', 'p_short', 'p_med', 'p_long', 'busy', 'flat', 'flux', 'loud'], SND_D = SNDF.length;
+// quantiser centre/scale: must match QC/QS in core/audio/soundprof.c
+const SQC = [0.5, 3.24, 9.06, -4.87, -2.5, -6.92, -12.58, 12., 18., -35., 20., 1.5, -38.55, 12.3, 2.85, 16.25, -20.93, 0.08, 0.1, 6., 3., 2., 0.7, 0.044, 3.45, -17.9], SQS = [0.45, 0.904, 0.452, 0.778, 1.16, 2.17, 2.88, 5.93, 8., 14., 11., 2.5, 9.27, 1.93, 1.93, 1.48, 3.92, 0.08, 0.12, 6., 4., 3., 0.3, 0.023, 0.443, 4.45];
+const FIDIM = new Set(['centroid', 'tilt', 'low', 'mid', 'high', 'f0', 'f0range', 'floor', 'snr', 'hum', 'hiss', 'crest', 'lra', 'bw', 'sib', 'busy', 'flat', 'loud']);   // first-impression dims
+const FIM = Float32Array.from(SNDF, n => FIDIM.has(n) ? 1 : 0);
+const b64e = v => btoa(String.fromCharCode(...new Uint8Array(v.buffer, v.byteOffset, 32)));
+const b64d = s => { try { const b = atob(s); if (b.length !== 32) return null; const a = new Int8Array(32); for (let j = 0; j < 32; j++) a[j] = (b.charCodeAt(j) << 24) >> 24; return a; } catch { return null; } };
+const deq = (v, j) => SQC[j] + v[j] / 64 * SQS[j];
+let snd = null, sess = null, seedP = null, seedLoading = null;
+function useEl(el, url, seq) {
+  if (el !== audio) { const o = audio; audio = el; o.pause(); o.removeAttribute('src'); o.load(); }
+  audio.src = url;
+  audio.play().catch(err => { if (seq !== playSeq) return;
+    if (err.name === 'NotAllowedError') { core.pause(); $('#np').textContent = '▶ tap play to start (browser blocked autoplay)'; }
+    /* other rejections are followed by an 'error' event, classified there */ });
+}
 const hal = {
   url: i => urls[i],
   nowMs: () => Date.now(),   // wall-clock timestamps: background time is counted even when timers are throttled
   setTimer: (ms, fn) => setTimeout(fn, ms), clearTimer: h => clearTimeout(h),
-  play(i, url) { const seq = ++playSeq; halStopping = false; audio.src = url;
-    audio.play().catch(err => { if (seq !== playSeq) return;
-      if (err.name === 'NotAllowedError') { core.pause(); $('#np').textContent = '▶ tap play to start (browser blocked autoplay)'; }
-      /* other rejections are followed by an 'error' event, classified there */ }); },
-  stop() { playSeq++; halStopping = true; audio.pause(); audio.removeAttribute('src'); audio.load(); },
-  persist(i, d) { const r = rec(i); r.s = Math.round((r.s + d.secs) * 10) / 10; r.n += d.plays; r.k += d.skips; r.t = d.t; if (document.hidden) saveNow(); else saveStats(); },
+  play(i, url) { const seq = ++playSeq; halStopping = false; sndEnd();
+    const key = UUID[i], el = snd ? snd.choose(key, url) : elP;
+    useEl(el, el === elX ? snd.xurl(url) : url, seq);
+    // unknown CORS: probe in the background; if it allows CORS and audio has not started yet, switch before the first sound
+    if (snd && el === elP && snd.unknown(key, url)) snd.probe(key, url).then(ok => {
+      if (ok && seq === playSeq && audio === elP && core.state.state === 'loading' && snd.running()) { console.debug('radiomap: CORS ok, analysing', names[i]); useEl(elX, snd.xurl(url), seq); } });
+  },
+  stop() { playSeq++; halStopping = true; sndEnd(); for (const el of [elP, elX]) { el.pause(); el.removeAttribute('src'); el.load(); } },
+  persist(i, d) { const r = rec(i); if (r.s < SND.LONG_S && r.s + d.secs >= SND.LONG_S) askPersist('long listen'); r.s = Math.round((r.s + d.secs) * 10) / 10; r.n += d.plays; r.k += d.skips; r.t = d.t; if (document.hidden) saveNow(); else saveStats(); },
   nowPlaying(st) {
     playing = st.state === 'stopped' ? -1 : st.id;
     const i = st.id, q = st.len > 1 && st.pos >= 0 ? ` · ${st.pos + 1}/${st.len}${st.label ? ' ' + st.label : ''}` : '';
@@ -818,6 +856,7 @@ const hal = {
       : `⚠ ${names[i]}: ${ERRTXT[st.err] || 'failed'}${RadioCore.SKIPPABLE.has(st.err) ? ', skipping' : ''}`;
     $('#npc').style.display = st.state === 'stopped' ? 'none' : '';
     $('#nptog').textContent = st.state === 'playing' || st.state === 'loading' || st.state === 'retrying' ? '❚❚' : '▶';
+    drawNpHeart(); drawSnd();
     const b = $('#bplay'); if (b && sel >= 0 && $('#title').textContent === names[sel]) b.textContent = playing === sel && st.state !== 'paused' ? '■ Stop' : '▶ Play';
     if ('mediaSession' in navigator) {
       const ms = navigator.mediaSession;
@@ -840,11 +879,13 @@ core.setFallback(() => { const L = Object.entries(stats.stations).map(([u, r]) =
   return hearts.concat(rest).map(x => x[0]).filter(i => passQF(i)); });
 function play(i) { core.playId(i); }
 function stop() { core.stop(); }
-audio.addEventListener('playing', () => core.onPlaying());
-for (const ev of ['waiting', 'stalled']) audio.addEventListener(ev, () => core.onStalled());
-audio.addEventListener('pause', () => { if (!halStopping && core.state.state === 'playing') core.pause(); });   // paused by the OS / another app
-audio.addEventListener('ended', () => { if (!halStopping && core.state.state === 'playing') core.onError(ERR.NETWORK); });   // a live stream ending = dropped connection
-audio.addEventListener('error', async () => { if (halStopping || !audio.getAttribute('src')) return; const seq = playSeq, id = core.state.id;
+onAudio('playing', () => { core.onPlaying(); sndBegin(); });
+for (const ev of ['waiting', 'stalled']) onAudio(ev, () => core.onStalled());
+onAudio('pause', () => { if (!halStopping && core.state.state === 'playing') core.pause(); });   // paused by the OS / another app
+onAudio('ended', () => { if (!halStopping && core.state.state === 'playing') core.onError(ERR.NETWORK); });   // a live stream ending = dropped connection
+onAudio('error', async () => { if (halStopping || !audio.getAttribute('src')) return; const seq = playSeq, id = core.state.id;
+  if (audio === elX) {   // CORS element failed (e.g. CORS on the probe but not on the media request): never an error for the core,
+    console.debug('radiomap: CORS playback failed, plain element', names[id]); snd.mark(UUID[id], 0); sndEnd(); useEl(elP, hal.url(id), seq); return; }   // just play it plainly
   const code = await classify(hal.url(id), audio.error ? audio.error.code : 0);
   console.debug('radiomap: stream error', names[id], 'media', audio.error && audio.error.code, '->', Object.keys(ERR).find(k => ERR[k] === code), seq === playSeq ? '' : '(stale)');
   if (seq === playSeq && core.state.id === id) core.onError(code); });
@@ -857,6 +898,103 @@ if ('mediaSession' in navigator) {
   for (const [a, f] of Object.entries(H)) try { navigator.mediaSession.setActionHandler(a, f); } catch {}
   for (const a of ['seekbackward', 'seekforward', 'seekto']) try { navigator.mediaSession.setActionHandler(a, null); } catch {}
 }
+
+
+function sndBegin() {
+  if (!snd || audio !== elX || document.hidden) return;
+  const id = core.state.id; if (id < 0) return; const key = UUID[id];
+  if (sess && sess.key === key && snd.active() === key) return;
+  const r = rec(id); if ((r.ps || 0) >= SND.MAX_STATION_S) { sess = { i: id, key, done: true }; drawSnd(); return; }
+  sess = { i: id, key, p0: r.p ? b64d(r.p) : null, ps0: Math.min(r.ps || 0, SND.MAX_STATION_S), vec: null, secs: 0, saved: 0 };
+  snd.start(key).then(ok => { if (!ok && sess && sess.key === key) sess.done = true; drawSnd(); });
+}
+function sndEnd() { if (snd) snd.stop(); if (sess && !sess.done) saveStats(); sess = null; }
+function sndSnap(key, res, vec, kind) {
+  if (!sess || sess.key !== key) return;
+  const secs = res[0]; if (secs < 2) return;
+  const r = rec(sess.i), w0 = sess.p0 ? sess.ps0 : 0, m = new Int8Array(32);
+  for (let j = 0; j < SND_D; j++) m[j] = Math.round(((sess.p0 ? sess.p0[j] : 0) * w0 + vec[j] * secs) / (w0 + secs));
+  m[31] = Math.min(127, Math.round((w0 + secs) / 2));
+  r.p = b64e(m); r.ps = Math.round(w0 + secs); if (secs <= 6.5) r.f = b64e(vec);
+  sess.vec = vec; sess.res = res; sess.secs = secs;
+  if (kind === 'final' || secs - sess.saved >= SND.SAVE_EVERY_S) { sess.saved = secs; saveStats(); }
+  if (secs >= SND.MAX_LISTEN_S || w0 + secs >= SND.MAX_STATION_S) { snd.stop(); sess.done = true; }   // battery budget: enough audio for this station
+  drawSnd();
+}
+function stationProfile(i) {
+  if (sess && sess.i === i && sess.vec) return sess.vec;
+  const r = stats.stations[UUID[i]]; if (r && r.p) { const v = b64d(r.p); if (v) return v; }
+  return seedP ? seedP.get(UUID[i]) || null : null;
+}
+function loadSeed() {
+  if (seedP || seedLoading) return seedLoading || Promise.resolve();
+  return seedLoading = bytesFrom('sound_seed.bin.gz', 'sseed').then(gunzip).then(b => { const dv = new DataView(b.buffer, b.byteOffset, b.byteLength), m = new Map();
+    if (String.fromCharCode(...b.subarray(0, 4)) !== 'RMSP') throw new Error('bad sound seed'); const n = dv.getUint32(8, true);
+    for (let k = 0; k < n; k++) { const o = 12 + k * 48, h = [...b.subarray(o, o + 16)].map(x => x.toString(16).padStart(2, '0')).join('');
+      m.set(`${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`, new Int8Array(b.buffer, b.byteOffset + o + 16, 32)); }
+    seedP = m; }).catch(e => { console.warn('radiomap: no sound seed', e); seedP = new Map(); });
+}
+// sound preference from listen time (z = q / 64 per dim); null until something long enough has been profiled
+function soundTaste() {
+  const f = new Float32Array(SND_D), now = Date.now() / 1000; let any = false;
+  for (const [u, r] of Object.entries(stats.stations)) {
+    const p = (r.p ? b64d(r.p) : null) || (seedP && seedP.get(u)) || null, fi = r.f ? b64d(r.f) : null; if (!p && !fi) continue;   // offline seed profile until the device has measured its own
+    const decay = Math.pow(0.5, Math.max(0, now - (r.t || now)) / 86400 / 30), s = r.s || 0, n = Math.max(1, r.n || 0);
+    let w = 0, v = p, mask = null;
+    if (s >= SND.LONG_S) w = SND.W_LONG * Math.log1p(s / 60);
+    else if ((r.k || 0) >= 1 && s / n < SND.SKIP_S) { w = -SND.W_SKIP; v = fi || p; if (SND.FI_ONLY) mask = FIM; }
+    else if (s >= SND.MED_MIN_S) w = SND.W_MED * Math.log1p(s / 60);
+    if (r.h && p) { for (let j = 0; j < SND_D; j++) f[j] += SND.W_HEART * decay * p[j] / 64; any = true; }
+    if (!w || !v) continue; any = true;
+    for (let j = 0; j < SND_D; j++) f[j] += w * decay * v[j] / 64 * (mask ? mask[j] : 1);
+  }
+  return any ? f : null;
+}
+function soundScore(pref, v) { let d = 0, a = 0, b = 0; for (let j = 0; j < SND_D; j++) { const z = v[j] / 64; d += z * pref[j]; a += z * z; b += pref[j] * pref[j]; } return a && b ? d / Math.sqrt(a * b) : 0; }
+async function soundView() { lastView = soundView; if (CTX) { setCtx(null); drawQF(); }
+  sel = -1; tagSel = []; $('#title').textContent = '🎧 Sounds like your favourites'; $('#chips').innerHTML = '';
+  $('#btns').innerHTML = `<button id="bfy">For you</button><button id="bhist">History</button>`; $('#bfy').onclick = forYou; $('#bhist').onclick = history;
+  await loadSeed();
+  const pref = soundTaste();
+  const pool = new Map(seedP); for (const [u, r] of Object.entries(stats.stations)) if (r.p) { const v = b64d(r.p); if (v) pool.set(u, v); }
+  if (!pref) { hits = []; $('#meta').textContent = `Ranks stations by how they sound (voice, noise, compression, pauses), not by tags. Listen a while to a CORS-enabled https station so its sound can be measured. ${pool.size} stations profiled so far.`; $('#list').innerHTML = ''; $('#sheet').classList.remove('min'); draw(); return; }
+  const out = []; for (const [u, v] of pool) { const i = uidx.get(u); if (i === undefined || !passFilters(i)) continue; out.push({ i, s: soundScore(pref, v), why: stats.stations[u] && stats.stations[u].s > 0 ? 'heard' : 'new' }); }
+  out.sort((a, b) => b.s - a.s); hits = out.slice(0, 40); hitSet = new Set(hits.map(h => h.i)); setSource(hits.map(h => h.i), 'sounds like ♥');
+  $('#meta').textContent = `sound match from ${Object.values(stats.stations).filter(r => r.p).length} of your stations · ${pool.size} stations profiled · independent of tags`;
+  $('#list').innerHTML = hits.map(h => rowHTML(h.i, `<span class="pill">${h.why} · sound ${Math.round(Math.max(0, h.s) * 100)}%</span>`)).join('');
+  $('#sheet').classList.remove('min'); const f = hits.find(h => onmap(h.i)); if (f) centerOn(f.i, Math.max(sc, 1500)); draw();
+}
+const bar = (x, label, tip) => `<span class="sb" title="${esc(tip)}">${label}<span class="sbt"><i style="width:${Math.round(Math.max(0.04, Math.min(1, x)) * 100)}%"></i></span></span>`;
+function drawSnd() {
+  const el = $('#snd'); if (!el) return; const i = coreRef ? coreRef.state.id : -1;
+  const v = i >= 0 && coreRef.state.state !== 'stopped' ? stationProfile(i) : null;
+  if (!v) { const why = i >= 0 && coreRef.state.state !== 'stopped' && snd && snd.enabled() ? (audio === elX ? 'measuring sound…' : '') : ''; el.innerHTML = why ? `<span class="sbn">${why}</span>` : ''; return; }
+  const z = n => v[SNDF.indexOf(n)] / 64, D = n => deq(v, SNDF.indexOf(n));
+  const warm = 0.5 - 0.22 * (z('centroid') + z('tilt')), noise = 0.5 + 0.18 * (z('floor') + z('hiss') + Math.max(0, z('hum'))) - 0.18 * z('snr');
+  const space = Math.min(1, D('silence') * 2.2 + D('p_long') / 12), live = sess && sess.i === i && snd.active() ? ' <span class="sbn">● live</span>' : '';
+  el.innerHTML = bar(warm, 'warm', `spectral tilt ${D('tilt').toFixed(1)} dB/oct, centroid ${Math.round(2 ** D('centroid'))} Hz`)
+    + bar(noise, 'noise', `floor ${D('floor').toFixed(0)} dBFS, SNR ${D('snr').toFixed(0)} dB, hiss ${D('hiss').toFixed(0)} dBFS, hum ${D('hum').toFixed(1)} dB`)
+    + bar(space, 'space', `silence ${Math.round(D('silence') * 100)}%, long pauses ${D('p_long').toFixed(1)}/min, music bed ${Math.round(D('busy') * 100)}%`)
+    + `<span class="sbn">${Math.round(Math.max(0, Math.min(1, D('speech'))) * 100)}% speech · ${(D('bw')).toFixed(0)} kHz</span>` + live;
+}
+// persistent storage: ask on launch, again after the first favourite / first long listen (Chrome grants on engagement)
+let stoState = 'unknown';
+async function askPersist(why) {
+  try { if (!navigator.storage || !navigator.storage.persisted) { stoState = 'unsupported'; return drawLegendExtra(); }
+    let p = await navigator.storage.persisted(); if (!p && navigator.storage.persist) p = await navigator.storage.persist();
+    stoState = p ? 'persistent' : 'best-effort'; console.debug('radiomap: storage', stoState, '(' + why + ')'); } catch { stoState = 'unknown'; }
+  drawLegendExtra();
+}
+function drawLegendExtra() { const a = $('#lgsto'), b = $('#lgsnd'); if (a) a.textContent = 'Storage: ' + stoState + (stoState === 'best-effort' ? ' (browser may clear it; export history to back up)' : '');
+  if (b) { const n = Object.values(stats.stations).filter(r => r.p).length, c = snd ? Object.values(snd.cache) : [];
+    b.textContent = snd && snd.supported ? `Sound analysis: ${snd.enabled() ? 'on' : 'off'} · ${n} profiled · ${c.filter(x => x === 1).length}/${c.length} streams allow it · tap to turn ${snd.enabled() ? 'off' : 'on'}` : 'Sound analysis: not supported in this browser'; } }
+snd = window.RadioSound ? RadioSound({ plain: elP, cors: elX, worklet: 'spw.js?v=' + (window.RM_V || 'dev'),
+  wasm: () => bytesFrom(simdOK ? 'soundprof_simd.wasm' : 'soundprof_scalar.wasm', 'sp'),
+  onSnap: sndSnap, onZeros: key => { if (sess && sess.key === key && audio === elX && !snd.running()) { console.debug('radiomap: Web Audio not running -> plain element'); sndEnd(); useEl(elP, hal.url(core.state.id), playSeq); } },
+  onCtxState: st => { if (st !== 'running' && audio === elX && core.state.state === 'playing') setTimeout(() => { if (audio === elX && !snd.running() && core.state.state === 'playing') { sndEnd(); useEl(elP, hal.url(core.state.id), playSeq); } }, 1500); },
+  log: (...a) => console.warn('radiomap:', ...a) }) : null;
+document.addEventListener('visibilitychange', () => { if (document.hidden) sndEnd(); else if (audio === elX && core.state.state === 'playing') sndBegin(); });
+askPersist('launch');
 // ---------- update check (version.json): never reloads while audio is playing ----------
 // Checked on launch, when the app becomes visible again (visibilitychange / pageshow), and right after the user
 // stops or pauses if a check had to be deferred. A newer build -> registration.update() -> new SW takes over -> reload once.
@@ -889,18 +1027,19 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 addEventListener('pageshow', e => { if (e.persisted) checkVersion('pageshow'); });
 { const np = hal.nowPlaying; hal.nowPlaying = st => { np(st); if (verDeferred && !audioBusy()) setTimeout(() => checkVersion('stopped'), 300); }; }
 setTimeout(() => checkVersion('launch'), 1500);
-$('#npprev').onclick = () => core.prev(); $('#npnext').onclick = () => core.next(); $('#nptog').onclick = () => core.toggle();
+$('#npprev').onclick = () => core.prev(); $('#npnext').onclick = () => core.next(); $('#nptog').onclick = () => core.toggle(); $('#npheart').onclick = () => toggleHeart(core.state.id);
 
 // legend
-$('#legend').innerHTML = '<div id="lgt">Legend ▾</div>' + GROUPS.map((g, k) => `<div class="lg" data-g="${k}"><span class="dot" style="background:${PAL[k % PAL.length]}"></span>${esc(g)}</div>`).join('') + `<div class="lg" data-g="255"><span class="dot" style="background:${GREY}"></span>other</div>`;
+$('#legend').innerHTML = '<div id="lgt">Legend ▾</div>' + GROUPS.map((g, k) => `<div class="lg" data-g="${k}"><span class="dot" style="background:${PAL[k % PAL.length]}"></span>${esc(g)}</div>`).join('') + `<div class="lg" data-g="255"><span class="dot" style="background:${GREY}"></span>other</div><div class="lg lgx" id="lgsto">Storage: …</div><div class="lg lgx" id="lgsnd">Sound analysis</div>`; drawLegendExtra();
 $('#legend').classList.add('hide');
 $('#legend').addEventListener('click', e => {
   if (e.target.id === 'lgt') { $('#legend').classList.toggle('hide'); return; }
-  const l = e.target.closest('.lg'); if (!l) return; const g = +l.dataset.g; hidden.has(g) ? hidden.delete(g) : hidden.add(g); l.classList.toggle('off'); draw();
+  if (e.target.id === 'lgsnd' && snd && snd.supported) { snd.setEnabled(!snd.enabled()); drawLegendExtra(); return; }
+  const l = e.target.closest('.lg'); if (!l || l.classList.contains('lgx')) return; const g = +l.dataset.g; hidden.has(g) ? hidden.delete(g) : hidden.add(g); l.classList.toggle('off'); draw();
 });
 
 addEventListener('resize', fit); fit(); status();
 $('#loading').remove();
 // service worker is registered from index.html (scope './')
-window.RM = { passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const b = document.querySelector(`.qfc[data-k="${k}"]`); if (b && QF !== k) b.click(); if (!k && QF) document.querySelector(`.qfc[data-k="${QF}"]`).click(); }, getQF: () => QF, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
+window.RM = { snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const b = document.querySelector(`.qfc[data-k="${k}"]`); if (b && QF !== k) b.click(); if (!k && QF) document.querySelector(`.qfc[data-k="${QF}"]`).click(); }, getQF: () => QF, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
 })().catch(err => { document.getElementById('loading').innerHTML = '<div style="color:#f66">Failed to load: ' + err.message + '</div>'; console.error(err); });

@@ -143,22 +143,22 @@ function fit() {
 }
 const sx = i => wx[i] * sc + ox, sy = i => wy[i] * sc + oy;
 let raf = 0; function draw() { if (document.hidden) return; if (!raf) raf = requestAnimationFrame(render); }   // no map rendering while hidden; redrawn on visibilitychange
-let coreRef = null, pendingSrc = null, curSrc = [[], ''], lastView = null; function setSource(list, label) { if (QF) list = list.filter(i => passQF(i) || i === sel); curSrc = [list, label]; if (coreRef) coreRef.setSource(list, label); else pendingSrc = [list, label]; }
+let coreRef = null, pendingSrc = null, curSrc = [[], ''], lastView = null; function setSource(list, label) { if (filtersActive()) list = list.filter(i => passQF(i) || i === sel); curSrc = [list, label]; if (coreRef) { if (coreRef.state.id < 0) coreRef.setSource(list, label); } else pendingSrc = [list, label]; }
 function render() {
   raf = 0; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#0d0f14'; ctx.fillRect(0, 0, W, H);
   const r0 = Math.max(1.6, Math.min(4, sc / 700)), focus = sel >= 0 || tagSel.length;
-  if (FM) { ctx.fillStyle = GREY; ctx.globalAlpha = 0.12; const r = r0 * 0.8;   // filters active: non-matching stations as faint grey dust
-    for (let i = 0; i < NV; i++) { if (FM[i]) continue; const x = wx[i] * sc + ox, y = wy[i] * sc + oy; if (x < -6 || y < -6 || x > W + 6 || y > H + 6) continue; ctx.fillRect(x - r / 2, y - r / 2, r, r); } }
+  if (PM) { ctx.fillStyle = GREY; ctx.globalAlpha = 0.12; const r = r0 * 0.8;   // filters active: non-matching stations as faint grey dust
+    for (let i = 0; i < NV; i++) { if (PM[i]) continue; const x = wx[i] * sc + ox, y = wy[i] * sc + oy; if (x < -6 || y < -6 || x > W + 6 || y > H + 6) continue; ctx.fillRect(x - r / 2, y - r / 2, r, r); } }
   for (let L = 0; L < LEVELS; L++) {          // radius and brightness grow with popularity band
     const f = L / (LEVELS - 1), r = r0 * (0.7 + 1.5 * f), a = (focus ? 0.25 : 0.45) + (focus ? 0.35 : 0.55) * f;
     for (const [gc, idx] of buckets[L]) {
       if (hidden.has(gc)) continue; ctx.fillStyle = gc === 255 ? GREY : PAL[gc % PAL.length]; ctx.globalAlpha = a;
-      for (let k = 0; k < idx.length; k++) { const i = idx[k]; if (FM && !FM[i]) continue; const x = wx[i] * sc + ox, y = wy[i] * sc + oy;
+      for (let k = 0; k < idx.length; k++) { const i = idx[k]; if (PM && !PM[i]) continue; const x = wx[i] * sc + ox, y = wy[i] * sc + oy;
         if (x < -6 || y < -6 || x > W + 6 || y > H + 6) continue; ctx.fillRect(x - r / 2, y - r / 2, r, r); }
     }
   }
   ctx.globalAlpha = focus ? 0.5 : 0.9;
-  { const gs = r0 * 6; for (let k = 0; k < glowers.length; k++) { const i = glowers[k]; if (hidden.has(grp[i]) || (FM && !FM[i])) continue; const x = sx(i), y = sy(i);
+  { const gs = r0 * 6; for (let k = 0; k < glowers.length; k++) { const i = glowers[k]; if (hidden.has(grp[i]) || (PM && !PM[i])) continue; const x = sx(i), y = sy(i);
       if (x < -gs || y < -gs || x > W + gs || y > H + gs) continue; ctx.drawImage(sprite(color(i)), x - gs / 2, y - gs / 2, gs, gs); } }
   ctx.globalAlpha = 1;
   // listened stations: ring sized by listen time
@@ -175,7 +175,7 @@ function render() {
   ctx.font = '12px system-ui,sans-serif'; ctx.textBaseline = 'middle';
   const occ = new Set(), CW = 75, CH = 18; let n = 0; const LMAX = Math.round(Math.min(90, W * H / 9000));
   const lab = (i, strong) => {
-    if (!onmap(i) || (FM && !FM[i] && !strong)) return; const x = sx(i), y = sy(i); if (x < 0 || y < 0 || x > W || y > H) return;
+    if (!onmap(i) || (PM && !PM[i] && !strong)) return; const x = sx(i), y = sy(i); if (x < 0 || y < 0 || x > W || y > H) return;
     const t = names[i].length > 22 ? names[i].slice(0, 21) + '…' : names[i];
     const c0 = Math.floor(x / CW), r0 = Math.floor(y / CH), c1 = Math.floor((x + 7 + ctx.measureText(t).width) / CW), cells = [];   // reserve every cell the text covers
     for (let c = c0; c <= c1; c++) cells.push(c + ',' + r0);
@@ -205,20 +205,22 @@ function zoomAt(x, y, f) { const ns = Math.max(150, Math.min(sc * f, 400000)); f
 function tap(x, y) {
   let best = -1, bd = 22 * 22;
   for (const i of byClicks) { if (hidden.has(grp[i])) continue; const dx = sx(i) - x, dy = sy(i) - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
-  if (best >= 0) { selectStation(best, false); play(best); }
+  if (best >= 0) { if (coreRef && coreRef.state.id >= 0 && coreRef.inQueue(best)) play(best); else { selectStation(best, false); playFromList(best); } }
 }
 function centerOn(i, zoom) { if (!onmap(i)) return; if (zoom && sc < zoom) { sc = zoom; } ox = W / 2 - wx[i] * sc; oy = H * 0.32 - wy[i] * sc; draw(); }
 
 // ---------- UI ----------
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-function rowHTML(i, extra, shared) {
+function rowHTML(i, extra, shared, mix = true) {
   const lr = stats.stations[UUID[i]];
+  const info = (extra || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();   // old badge text, now a quiet note in the subtitle
   let tg = stationTags(i).slice(0, 3).map(t => TAGS[t]).join(' · ');
   if (!tg && (LI[i] || []).length) tg = (LI[i] || []).slice(0, 2).map(l => LANGV[l]).join('/');
   if (!tg && A && artoff[i + 1] > artoff[i]) tg = 'played: ' + stationArts(i).slice(0, 3).map(a => ARTISTS[a]).join(', ');
   if (shared && shared.length) tg = `<span class="art">🎤 ${esc(shared.slice(0, 4).map(a => ARTISTS[a]).join(', '))}</span>` + (tg ? ' · ' + esc(tg) : '');
   else tg = esc(tg);
-  return `<div class="row" data-i="${i}"><span class="dot" style="background:${color(i)}"></span><div class="nm">${lr && lr.h ? '♥ ' : ''}${esc(names[i])}<div class="sub">${tg}${cc[i] ? ' · ' + cc[i] : ''}</div></div>${extra || ''}</div>`;
+  return `<div class="row${playing === i ? ' playing' : ''}" data-i="${i}"><span class="dot" style="background:${color(i)}"></span><div class="nm">${lr && lr.h ? '♥ ' : ''}${esc(names[i])}<div class="sub">${tg}${cc[i] ? ' · ' + cc[i] : ''}${info ? ` <span class="note">· ${esc(info)}</span>` : ''}</div></div>`
+    + (mix ? `<button class="mix" data-mix="${i}" aria-label="Start a mix of stations like ${esc(names[i])}">Start mix</button>` : (extra || '')) + `</div>`;
 }
 let lastMs = 0;
 function runQuery(q, excl, qtags, qstation = -1) {
@@ -239,6 +241,14 @@ function runQuery(q, excl, qtags, qstation = -1) {
       cand.push({ s: Math.fround(d * inv.getFloat32(i * 4, true)), i });
     }
   }
+  if (filtersActive()) {   // filters on: keep only passing candidates, and scan the whole filtered set if the top-200 runs thin
+    cand = cand.filter(h => passFilters(h.i));
+    if (cand.length < CAND) {
+      const seen = new Set(cand.map(h => h.i)), db = new Int8Array(bin.buffer, bin.byteOffset + vecOff, N * DIM), inv = new DataView(bin.buffer, bin.byteOffset + invOff, N * 4), extra = [];
+      for (let i = 0; i < NV; i++) if (PM[i] && i !== excl && i !== qstation && !seen.has(i)) { let d = 0; for (let j = 0, b = i * DIM; j < DIM; j++) d += db[b + j] * q[j]; extra.push({ s: Math.fround(d * inv.getFloat32(i * 4, true)), i }); }
+      extra.sort((a, b) => b.s - a.s || a.i - b.i); cand = cand.concat(extra.slice(0, CAND - cand.length));
+    }
+  }
   const multi = excl === 0xffffffff && qtags.length > 1;   // multi-tag: reward stations that carry all of them
   for (const h of cand) {
     h.svd = h.s / qn; let ex = exactCos(qm, h.i);
@@ -252,7 +262,7 @@ function runQuery(q, excl, qtags, qstation = -1) {
     }
   }
   cand.sort((a, b) => b.s - a.s || a.i - b.i);
-  lastMs = performance.now() - t0; status(); return (QF ? cand.filter(h => passQF(h.i)) : cand).slice(0, K);
+  lastMs = performance.now() - t0; status(); return cand.slice(0, K);
 }
 function status() { $('#status').textContent = `${N.toLocaleString()} stations · ${backendName}` + (lastMs ? ` · query ${lastMs.toFixed(2)} ms` : ''); }
 function showList(title) { $('#tabs').innerHTML = ''; tabState = null; setSource((sel >= 0 && !hitSet.has(sel) ? [sel] : []).concat(hits.map(h => h.i)), $('#title').textContent);
@@ -275,13 +285,13 @@ function selectStation(i, center) {
     + stationArts(i).map(a => `<span class="chip achip" data-a="${a}">🎤 ${esc(ARTISTS[a])}</span>`).join('');
   const rr = stats.stations[UUID[i]];
   $('#btns').innerHTML = `<button class="play" id="bplay">${playing === i ? '■ Stop' : '▶ Play'}</button><button id="bheart">${rr && rr.h ? '♥' : '♡'}</button>` + (onmap(i) ? `<button id="bcenter">Show on map</button>` : `<span class="sub" style="align-self:center">untagged · not on map</span>`);
-  $('#bplay').onclick = () => playing === i ? stop() : play(i);
+  $('#bplay').onclick = () => playing === i ? stop() : playFromList(i);
   $('#bheart').onclick = () => toggleHeart(i);
   if (onmap(i)) $('#bcenter').onclick = () => centerOn(i, 3000);
   showList(i < NV ? `Stations like ${esc(names[i])}` : `Popular in ${esc(CNAME[cc[i]] || cc[i] || 'the same language')}`);
   if (center) centerOn(i, Math.max(sc, 2000)); else draw();
 }
-function selectTags(ids) { lastView = () => selectTags(ids);
+function selectTags(ids) { lastView = () => selectTags(ids); if (CTX) { setCtx(null); drawQF(); }
   sel = -1; tagSel = ids; hits = runQuery(tagQuery(ids), 0xffffffff, ids); hitSet = new Set(hits.map(h => h.i));
   $('#title').textContent = ids.map(t => TAGS[t]).join(' + ');
   $('#meta').textContent = `${ids.map(t => tagdf[t] + ' tagged ' + TAGS[t]).join(', ')} · tap a chip to add/remove`;
@@ -289,7 +299,7 @@ function selectTags(ids) { lastView = () => selectTags(ids);
   const rel = [...related].sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => x[0]);
   $('#chips').innerHTML = ids.map(t => `<span class="chip on" data-t="${t}">${esc(TAGS[t])} ✕</span>`).join('') + rel.map(t => `<span class="chip" data-t="${t}">+ ${esc(TAGS[t])}</span>`).join('');
   $('#btns').innerHTML = hits.length ? `<button class="play" id="bplay">▶ Play top match</button>` : '';
-  if (hits.length) $('#bplay').onclick = () => play(hits[0].i);
+  if (hits.length) $('#bplay').onclick = () => playFromList(hits[0].i);
   showList('Best matches');
   if (hits.length) centerOn(hits[0].i, Math.max(sc, 1500));
   draw();
@@ -302,7 +312,7 @@ function selectArtist(a) {   // stations that played this artist, most plays the
   $('#title').textContent = '🎤 ' + ARTISTS[a];
   $('#meta').textContent = `heard on ${artdf[a]} station${artdf[a] > 1 ? 's' : ''} so far (ICY sampler)`;
   $('#chips').innerHTML = ''; $('#btns').innerHTML = hits.length ? `<button class="play" id="bplay">▶ Play first</button>` : '';
-  if (hits.length) $('#bplay').onclick = () => play(hits[0].i);
+  if (hits.length) $('#bplay').onclick = () => playFromList(hits[0].i);
   showList('Stations that played ' + esc(ARTISTS[a])); if (hits.length) centerOn(hits[0].i, Math.max(sc, 1500)); draw();
 }
 $('#chips').addEventListener('click', e => {
@@ -312,8 +322,15 @@ $('#chips').addEventListener('click', e => {
   if (tagSel.includes(t)) { const r = tagSel.filter(x => x !== t); r.length ? selectTags(r) : selectTags([t]); }
   else selectTags(sel >= 0 ? [t] : [...tagSel, t]);
 });
-$('#list').addEventListener('click', e => { const r = e.target.closest('.row'); if (!r) return; const i = +r.dataset.i;
-  const src = curSrc; selectStation(i, true); if (src[0].includes(i)) setSource(src[0], src[1]); play(i); });   // next/prev keep stepping through the list it was tapped in
+// tapping a row: play it and move the queue position there (the queue = the list it was tapped in; never rebuilt).
+// 'Start mix': the old behaviour - a new queue of related stations seeded from that station.
+$('#list').addEventListener('click', e => {
+  const m = e.target.closest('.mix'); if (m) { e.stopPropagation(); startMix(+m.dataset.mix); return; }
+  const r = e.target.closest('.row'); if (!r) return; playFromList(+r.dataset.i); });
+function playFromList(i) { if (curSrc[0].includes(i) && coreRef) coreRef.setSource(curSrc[0], curSrc[1]); play(i); }
+function startMix(i) { selectStation(i, true); if (coreRef) coreRef.setSource(curSrc[0], 'mix: ' + names[i]); play(i); }
+$('#chips').addEventListener('click', e => { const c = e.target.closest('.chip[data-code]'); if (!c) return; const k = c.dataset.code;
+  NARROW[k] = (NARROW[k] || 'lang') === 'lang' ? 'cc' : 'lang'; if (lastFacetText) runFacet(lastFacetText); });
 $('#grab').onclick = $('#head').onclick = e => { if (e.target.closest('button,.chip')) return; $('#sheet').classList.toggle('min'); };
 
 // ---------- exhaustive name search, paged lists, tabs ----------
@@ -323,7 +340,7 @@ function nameMatches(text) {
   const tagHit = new Set(); for (let t = 0; t < T; t++) if (fold(TAGS[t]).includes(s)) tagHit.add(t);
   const out = [];
   for (let i = 0; i < N; i++) {
-    if (!passQF(i)) continue;
+    if (FM && !FM[i]) continue;
     const p = fnames[i].indexOf(s);
     if (p >= 0) out.push([p === 0 || /[^\p{L}\p{N}]/u.test(fnames[i][p - 1]) ? 0 : 1, i]);
     else if (tagHit.size && stationTags(i).some(t => tagHit.has(t))) out.push([2, i]);
@@ -348,13 +365,13 @@ function setTabs(tabs, active = 0) {   // tabs: [{label, show()}]
   if (tabs[active]) tabs[active].show();
 }
 $('#tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t || !tabState) return; setTabs(tabState, +t.dataset.k); });
-function showAllNames(text) { lastView = () => showAllNames(text);
+function showAllNames(text) { lastView = () => showAllNames(text); if (CTX) { setCtx(null); drawQF(); }
   const all = nameMatches(text); sel = -1; tagSel = [];
   hits = all.slice(0, 200).map(i => ({ i, s: 1 })); hitSet = new Set(hits.map(h => h.i));
   $('#title').textContent = `“${text.trim()}”`;
   $('#meta').textContent = `${all.length} station${all.length === 1 ? '' : 's'} match by name or tag · ${all.filter(i => !onmap(i)).length} not on the map (untagged)`;
   $('#chips').innerHTML = ''; $('#btns').innerHTML = all.length ? `<button class="play" id="bplay">▶ Play first</button>` : '';
-  if (all.length) $('#bplay').onclick = () => play(all[0]);
+  if (all.length) $('#bplay').onclick = () => playFromList(all[0]);
   const tabs = [{ label: `Name matches (${all.length})`, show: () => pagedList(`Every station matching “${esc(text.trim())}”, most popular first`, all, i => rowHTML(i, onmap(i) ? '' : '<span class="pill">off-map</span>')) }];
   const seed = all.find(i => i < NV);
   if (seed !== undefined) tabs.push({ label: `Similar to ${names[seed].slice(0, 18)}`, show: () => { const sh = runQuery(stationVec(seed), seed, stationTags(seed), seed);
@@ -385,7 +402,7 @@ function suggest() {
     ? `<div class="row" data-f="1"><span class="pill artp">search</span><div class="nm">${esc(q.value.trim())}<div class="sub">${esc(pq.labels.map(l => l[1]).concat(pq.words.map(w => 'name: ' + w)).join(' · '))}</div></div></div>` : '';
   sugg.innerHTML = facetRow + tags.slice(0, 6).map(([, , t]) => `<div class="row" data-t="${t}"><span class="pill">genre</span><div class="nm">${esc(TAGS[t])}</div><span class="sub">${tagdf[t]}</span></div>`).join('')
     + arts.slice(0, 4).map(([, , a]) => `<div class="row" data-a="${a}"><span class="pill artp">artist</span><div class="nm">${esc(ARTISTS[a])}</div><span class="sub">${artdf[a]}</span></div>`).join('')
-    + countRow + all.slice(0, 40).map(i => rowHTML(i, onmap(i) ? '' : '<span class="pill">off-map</span>')).join('')
+    + countRow + all.slice(0, 40).map(i => rowHTML(i, onmap(i) ? '' : '<span class="pill">off-map</span>', null, false)).join('')
     + (all.length > 40 ? `<div class="srow" data-all="1"><span>…and ${all.length - 40} more</span><span class="pill artp">Show all ${all.length} ›</span></div>` : '') || '<div class="row sub">No match</div>';
   sugg.style.display = 'block';
 }
@@ -439,8 +456,14 @@ function codeFacet(raw, tok, allUpper) {
   const C = tok.length === 2 ? (CC_ALIAS[tok] || tok.toUpperCase()) : null, hasC = C && CODES.cc.has(C);
   const g = tok === 'uk' ? null : CODES.lang.get(tok), ids = g ? LGROUP.get(g) : null;
   if (!hasC && !ids) return null;
-  return { cc: hasC ? [C] : [], langs: ids || [], label: [hasC ? ccName(C) : '', g ? cap(g) : ''].filter(Boolean).join(' / ') };
+  // dual codes default to the LANGUAGE (language learners): Spanish-tagged stations anywhere, plus stations in Spain
+  // with no language tag at a lower rank; Catalan/Basque-tagged stations in Spain are not included. Tap -> country.
+  const dual = !!(hasC && ids), mode = dual ? (NARROW[tok] || 'lang') : hasC ? 'cc' : 'lang';
+  const L = g ? cap(g) : '', K = hasC ? ccName(C) : '';
+  const label = mode === 'lang' ? (dual ? `${L} (any country)` : `language: ${L} (any country)`) : `country: ${K}${dual ? '' : ' (any language)'}`;
+  return { cc: hasC && (mode === 'cc' || dual) ? [C] : [], langs: mode === 'lang' && ids ? ids : [], ccUntagged: dual && mode === 'lang', label, dual, mode };
 }
+const NARROW = {};   // per dual code: 'lang' (default) | 'cc' - tap the chip to switch
 function parseQuery(text) {
   const toks = fold(text).split(/[\s,]+/).filter(Boolean), out = { groups: [], tags: [], words: [], boost: null, labels: [] };
   const raws = text.normalize('NFKC').split(/[\s,]+/).filter(Boolean), aligned = raws.length === toks.length;
@@ -456,8 +479,8 @@ function parseQuery(text) {
     const cf = aligned && !(toks.length > i + 1 && pickFacet(toks[i] + ' ' + toks[i + 1])) ? codeFacet(raws[i], toks[i], allUpper) : null;
     if (cf) { const t = pickFacet(toks[i]), up = raws[i] === raws[i].toUpperCase();
       if (!(t && t[0] === 't' && !up)) {   // a lowercase token that is also a genre/format word stays the word
-        out.groups.push({ cc: new Set(cf.cc), langs: new Set(cf.langs) });
-        out.labels.push([cf.cc.length && cf.langs.length ? 'country or language' : cf.cc.length ? 'country' : 'language', toks[i] + ' → ' + cf.label]);
+        out.groups.push({ cc: new Set(cf.cc), langs: new Set(cf.langs), ccUntagged: cf.ccUntagged });
+        out.labels.push([cf.mode === 'cc' ? 'country' : 'language', raws[i] + ' → ' + cf.label + (cf.dual ? ' ⇄' : ''), cf.dual ? toks[i] : null]);
         i++; continue; } }
     for (let n = Math.min(3, toks.length - i); n >= 1 && !used; n--) {
       const ph = toks.slice(i, i + n).join(' '); let f = pickFacet(ph);
@@ -478,7 +501,9 @@ function parseQuery(text) {
   if (!out.groups.length) for (const [re, ccs, ls] of SCRIPT) if (re.test(text)) { out.boost = { cc: new Set(ccs), langs: new Set(ls.map(l => lid.get(l)).filter(x => x !== undefined)) }; out.labels.push(['script boost', ccs.join('/') || ls.join('/')]); break; }
   return out;
 }
-const inGroup = (g, i) => g.cc.has(cc[i]) || (LI[i] && LI[i].some(l => g.langs.has(l)));
+const inGroup = (g, i) => g.ccUntagged ? ((LI[i] && LI[i].some(l => g.langs.has(l))) || (g.cc.has(cc[i]) && !(LI[i] || []).length))
+  : g.cc.has(cc[i]) || (LI[i] && LI[i].some(l => g.langs.has(l)));
+const langTagged = (pq, i) => pq.groups.some(g => g.ccUntagged) ? (pq.groups.every(g => !g.ccUntagged || (LI[i] && LI[i].some(l => g.langs.has(l)))) ? 1 : 0) : 1;
 const termRe = new Map();
 function nameHit(i, tags) {   // English or native-script keyword for the tag inside the station name
   const n = fnames[i];
@@ -548,11 +573,26 @@ const flag = c => c && /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map
 let FIL = { cc: [], lang: [] }; try { const j = JSON.parse(localStorage.getItem('radiomap.fil') || 'null'); if (j && Array.isArray(j.cc) && Array.isArray(j.lang)) FIL = j; } catch {}
 let FM = null;   // Uint8Array mask of stations passing every active filter (null = no filter)
 function rebuildMask() {
-  if (!QF && !FIL.cc.length && !FIL.lang.length) { FM = null; return; }
+  if (!QF && !FIL.cc.length && !FIL.lang.length) { FM = null; if (typeof rebuildPM === 'function') rebuildPM(); return; }
   const ccs = new Set(FIL.cc), ls = new Set(FIL.lang.flatMap(g => LGROUP.get(g) || []));
   FM = new Uint8Array(N); for (let i = 0; i < N; i++) FM[i] = (!ccs.size || ccs.has(cc[i])) && (!ls.size || (LI[i] || []).some(l => ls.has(l))) && passFmt(i) ? 1 : 0;
+  if (typeof rebuildPM === 'function') rebuildPM();
 }
-function passQF(i) { return !FM || FM[i] === 1; }
+// search context: country/language facets and format words typed in the search box ('talk ES') keep applying to
+// everything derived from those results (Start mix, similar stations, neighbour lines, map dimming) until cleared.
+let CTX = null, PM = null;   // PM = combined mask: user filters AND search context (null = nothing active)
+function setCtx(pq, text) {
+  const C = cls(); let qb = 0; for (const t of (pq ? pq.tags : [])) if (C.kind[t] > 0) qb |= C.bit[t] & 1 ? 3 : C.bit[t];
+  CTX = pq && (pq.groups.length || qb) ? { groups: pq.groups, qb, text } : null; rebuildPM();
+}
+function rebuildPM() {
+  if (!CTX) { PM = FM; return; }
+  const C = cls(); PM = new Uint8Array(N);
+  for (let i = 0; i < N; i++) PM[i] = (!FM || FM[i]) && CTX.groups.every(g => inGroup(g, i)) && (!CTX.qb || (C.bits[i] & CTX.qb)) ? 1 : 0;
+}
+function passFilters(i) { return !PM || PM[i] === 1; }
+const passQF = passFilters;   // one predicate everywhere
+const filtersActive = () => !!PM;
 function passFmt(i) {
   if (!QF) return true; const c = cls();
   if (QF === 'music') return c.m[i] > 0;
@@ -566,7 +606,7 @@ function facetSearch(pq, limit = 50) {
   for (let i = 0; i < N; i++) {
     if (!pq.groups.every(g => inGroup(g, i))) continue;
     if (!pq.words.every(w => fnames[i].includes(w))) continue;
-    if (!passQF(i)) continue;
+    if (FM && !FM[i]) continue;   // a new search applies the user's filters (picker + chips); its own facets come from pq
     S.push(i);
   }
   const total = S.length; let res;
@@ -584,11 +624,11 @@ function facetSearch(pq, limit = 50) {
       if (fq) { let qb = 0; for (const t of pq.tags) qb |= C.bit[t] & 1 ? 3 : C.bit[t];   // a talk query accepts news-talk too
         if (!nh && (C.bits[i] & qb)) sc_ += 0.35;   // format evidence from the name (e.g. 新闻, Эхо, Radio Nacional) or related format tags
         sc_ *= 0.4 + 0.6 * pur; }   // talk-family query: combination stations sink by their share of music tags
-      if (pq.groups.some(g => g.cc.has(cc[i]))) sc_ += 0.05;    // country match ranks a little above language-only match
+      if (pq.groups.some(g => !g.ccUntagged && g.cc.has(cc[i]))) sc_ += 0.05;    // country match ranks a little above language-only match
       const bo = pq.boost && inGroup(pq.boost, i) ? 1 : 0;        // native-script query: that script's countries/languages first
-      if (sc_ >= (fq ? 0.15 : 0.3)) res.push({ i, s: sc_, bo, pure, why: (fq ? (pure ? 'pure ' : Math.round(pur * 100) + '% talk · ') : '') + (nh && ex < 0.2 ? 'name: ' + nh : (ex >= 0.2 ? 'tag' : 'similar')) });
+      if (sc_ >= (fq ? 0.15 : 0.3)) res.push({ i, s: sc_, bo, pure, lt: langTagged(pq, i), why: (fq ? (pure ? 'pure ' : Math.round(pur * 100) + '% talk · ') : '') + (nh && ex < 0.2 ? 'name: ' + nh : (ex >= 0.2 ? 'tag' : 'similar')) });
     }
-    res.sort((a, b) => b.bo - a.bo || (b.pure || 0) - (a.pure || 0) || b.s - a.s || POP[b.i] - POP[a.i] || a.i - b.i);
+    res.sort((a, b) => b.bo - a.bo || b.lt - a.lt || (b.pure || 0) - (a.pure || 0) || b.s - a.s || POP[b.i] - POP[a.i] || a.i - b.i);
     const strong = res.length;
     if (strong < 10 && pq.groups.length) {   // thin evidence: fill with the most popular stations in the country/language filter, labelled
       const have = new Set(res.map(h => h.i));
@@ -602,17 +642,18 @@ function facetSearch(pq, limit = 50) {
   lastMs = performance.now() - t0; status();
   return { total, matched: res.strong ?? res.length, hits: res.slice(0, limit) };
 }
-function runFacet(text) {
+let lastFacetText = '';
+function runFacet(text) { lastFacetText = text;
   const pq = parseQuery(text);
   if (!pq.groups.length && !pq.words.length && pq.tags.length && !pq.boost && !pq.tags.some(t => cls().kind[t] > 0)) { selectTags(pq.tags); return; }
-  lastView = () => runFacet(text);
+  lastView = () => runFacet(text); setCtx(pq, text); drawQF();
   const r = facetSearch(pq, 1e9);
   sel = -1; tagSel = []; hits = r.hits; hitSet = new Set(hits.map(h => h.i));
   $('#title').textContent = '🔎 ' + text;
   $('#meta').textContent = `${r.matched} match${r.matched === 1 ? '' : 'es'}` + (pq.groups.length || pq.words.length ? ` of ${r.total} in filter` : '') + ` · ${hits.filter(h => !onmap(h.i)).length} untagged (not on map)`;
-  $('#chips').innerHTML = pq.labels.map(([k, v]) => `<span class="chip"><b>${esc(k)}</b> ${esc(v)}</span>`).join('') + pq.words.map(w => `<span class="chip"><b>name</b> ${esc(w)}</span>`).join('');
+  $('#chips').innerHTML = pq.labels.map(([k, v, code]) => `<span class="chip${code ? ' tap' : ''}"${code ? ` data-code="${esc(code)}" title="tap: language only / country only / both"` : ''}><b>${esc(k)}</b> ${esc(v)}</span>`).join('') + pq.words.map(w => `<span class="chip"><b>name</b> ${esc(w)}</span>`).join('');
   $('#btns').innerHTML = hits.length ? `<button class="play" id="bplay">▶ Play top match</button>` : '';
-  if (hits.length) $('#bplay').onclick = () => play(hits[0].i);
+  if (hits.length) $('#bplay').onclick = () => playFromList(hits[0].i);
   const all = hits; hits = all.slice(0, 200); hitSet = new Set(hits.map(h => h.i));
   $('#tabs').innerHTML = ''; tabState = null;
   pagedList(`Results (${all.length})`, all, h => rowHTML(h.i, `<span class="pill">${h.why ? esc(h.why) : ''}${onmap(h.i) ? '' : ' · off-map'}</span>`));
@@ -653,7 +694,7 @@ function tasteVector() {
   let m = 1e-9; for (let j = 0; j < DIM; j++) m = Math.max(m, Math.abs(f[j]));
   return Int8Array.from(f, x => Math.round(x / m * 127));
 }
-function forYou() { lastView = forYou;
+function forYou() { lastView = forYou; if (CTX) { setCtx(null); drawQF(); }
   const q = tasteVector(); sel = -1; tagSel = [];
   $('#title').textContent = '♥ For you';
   if (!q) { hits = []; $('#meta').textContent = 'Listen to a few stations (10 s or more) and this fills in.'; $('#chips').innerHTML = ''; $('#btns').innerHTML = ''; $('#list').innerHTML = ''; $('#sheet').classList.remove('min'); draw(); return; }
@@ -668,7 +709,7 @@ function forYou() { lastView = forYou;
   $('#sheet').classList.remove('min'); const f = hits.find(h => onmap(h.i)); if (f) centerOn(f.i, Math.max(sc, 1500)); draw();
 }
 const fmtT = s => s >= 3600 ? (s / 3600).toFixed(1) + ' h' : s >= 60 ? Math.round(s / 60) + ' min' : Math.round(s) + ' s';
-function history() { lastView = history;
+function history() { lastView = history; if (CTX) { setCtx(null); drawQF(); }
   sel = -1; tagSel = []; const L = Object.entries(stats.stations).map(([u, r]) => [uidx.get(u), r, u]).filter(x => x[0] !== undefined).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
   hits = L.map(([i]) => ({ i, s: 1 })); hitSet = new Set(hits.map(h => h.i)); setSource(hits.map(h => h.i), 'history');
   const tot = L.reduce((a, x) => a + (x[1].s || 0), 0);
@@ -697,19 +738,20 @@ function drawQF() {
     + QFS.map(([k, l]) => `<button class="qfc${QF === k ? ' on' : ''}" data-k="${k}">${l}</button>`).join('');
   $('#qfa').innerHTML = FIL.cc.map(c => `<button class="qfx" data-rc="${esc(c)}">${flag(c)} ${esc(ccName(c))} ✕</button>`).join('')
     + FIL.lang.map(g => `<button class="qfx" data-rl="${esc(g)}">${esc(langLabel(g))} ✕</button>`).join('')
-    + (QF ? `<button class="qfx" data-rq="1">${QFS.find(x => x[0] === QF)[1]} ✕</button>` : '');
+    + (QF ? `<button class="qfx" data-rq="1">${QFS.find(x => x[0] === QF)[1]} ✕</button>` : '')
+    + (CTX ? `<button class="qfx" data-rx="1" title="filters from your search, also used for Start mix and similar stations">🔎 ${esc(CTX.text)} ✕</button>` : '');
 }
 function applyFilters() {
   try { localStorage.setItem('radiomap.qf', QF); localStorage.setItem('radiomap.fil', JSON.stringify(FIL)); } catch {}
   rebuildMask(); drawQF();
   if (lastView) lastView(); else if (sel >= 0) selectStation(sel, false);
-  if (coreRef && curSrc) coreRef.setSource(curSrc[0].filter(i => passQF(i) || i === coreRef.state.id), curSrc[1]); draw();
+  if (coreRef) { const st = coreRef.state; coreRef.setSource(coreRef.list().filter(i => passQF(i) || i === st.id), st.label); } draw();
 }
 $('#qf').addEventListener('click', e => { const b = e.target.closest('.qfc'); if (!b) return;
   if (b.dataset.pick) return openPicker(b.dataset.pick);
   QF = QF === b.dataset.k ? '' : b.dataset.k; applyFilters(); });
 $('#qfa').addEventListener('click', e => { const b = e.target.closest('.qfx'); if (!b) return;
-  if (b.dataset.rc) FIL.cc = FIL.cc.filter(c => c !== b.dataset.rc); if (b.dataset.rl) FIL.lang = FIL.lang.filter(g => g !== b.dataset.rl); if (b.dataset.rq) QF = '';
+  if (b.dataset.rc) FIL.cc = FIL.cc.filter(c => c !== b.dataset.rc); if (b.dataset.rl) FIL.lang = FIL.lang.filter(g => g !== b.dataset.rl); if (b.dataset.rq) QF = ''; if (b.dataset.rx) { setCtx(null); lastView = null; }
   applyFilters(); });
 let pickCounts = null;
 function openPicker(kind) {
@@ -786,6 +828,8 @@ const hal = {
       if (st.state === 'stopped') ms.metadata = null;
       ms.playbackState = st.state === 'playing' || st.state === 'loading' ? 'playing' : st.state === 'stopped' ? 'none' : 'paused';
     }
+    document.querySelectorAll('#list .row.playing').forEach(r => r.classList.remove('playing'));
+    if (playing >= 0) document.querySelectorAll(`#list .row[data-i="${playing}"]`).forEach(r => r.classList.add('playing'));
     draw();
   },
 };
@@ -858,5 +902,5 @@ $('#legend').addEventListener('click', e => {
 addEventListener('resize', fit); fit(); status();
 $('#loading').remove();
 // service worker is registered from index.html (scope './')
-window.RM = { checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const b = document.querySelector(`.qfc[data-k="${k}"]`); if (b && QF !== k) b.click(); if (!k && QF) document.querySelector(`.qfc[data-k="${QF}"]`).click(); }, getQF: () => QF, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
+window.RM = { passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const b = document.querySelector(`.qfc[data-k="${k}"]`); if (b && QF !== k) b.click(); if (!k && QF) document.querySelector(`.qfc[data-k="${QF}"]`).click(); }, getQF: () => QF, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
 })().catch(err => { document.getElementById('loading').innerHTML = '<div style="color:#f66">Failed to load: ' + err.message + '</div>'; console.error(err); });

@@ -96,6 +96,8 @@ function RadioCore(hal) {
     onVisible() { if (S.state === 'retrying') { clearTimers(); connect(S.id); } },
     onHidden() { flush(false); },   // app going to background: save what we have
     tick() { flush(false); },       // optional periodic save; accounting itself never depends on it
+    inQueue(id) { return S.list.includes(id); },
+    list() { return S.list.slice(); },
     get state() { return { id: S.id, state: S.state, pos: S.pos, len: S.list.length, label: S.label, failRun: S.failRun, err: S.err, retry: S.retry }; },
   };
   return core;

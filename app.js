@@ -9,7 +9,7 @@ const DIM = 64, K = 20, CAND = 200, W_EXACT = 0.6;   // SIMD top-200 on SVD vect
 // ---------- load ----------
 async function bytesFrom(name, embedKey) {
   if (window.RM_EMBED && RM_EMBED[embedKey]) return new Uint8Array(await (await fetch('data:application/octet-stream;base64,' + RM_EMBED[embedKey])).arrayBuffer());
-  const r = await fetch(name); if (!r.ok) throw new Error(name + ' ' + r.status); return new Uint8Array(await r.arrayBuffer());
+  const r = await fetch(name + '?v=' + (window.RM_V || Date.now()), { cache: 'no-store' }); if (!r.ok) throw new Error(name + ' ' + r.status); return new Uint8Array(await r.arrayBuffer());
 }
 async function gunzip(u8) {
   if (u8[0] !== 0x1f || u8[1] !== 0x8b) return u8;   // server already decoded it

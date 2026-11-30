@@ -9,7 +9,14 @@ const DIM = 64, K = 20, CAND = 200, W_EXACT = 0.6;   // SIMD top-200 on SVD vect
 // ---------- load ----------
 async function bytesFrom(name, embedKey) {
   if (window.RM_EMBED && RM_EMBED[embedKey]) return new Uint8Array(await (await fetch('data:application/octet-stream;base64,' + RM_EMBED[embedKey])).arrayBuffer());
-  const r = await fetch(name + '?v=' + (window.RM_V || Date.now()), { cache: 'no-store' }); if (!r.ok) throw new Error(name + ' ' + r.status); return new Uint8Array(await r.arrayBuffer());
+  const v = (window.RM_H && RM_H[name]) || window.RM_V || Date.now();   // per-file content hash: SW serves it cache-first until the file changes
+  const url = new URL(name + '?v=' + v, location.href).href;
+  const r = await fetch(url); if (!r.ok) throw new Error(name + ' ' + r.status); const u8 = new Uint8Array(await r.arrayBuffer());
+  // first visit (no service worker in control yet): put the bytes we already have into the SW's asset cache, so the next open is free
+  if (window.RM_H && RM_H[name] && 'caches' in window) caches.open('radiomap-assets').then(async c => { if (await c.match(url)) return;
+    const path = new URL(url).pathname; for (const k of await c.keys()) if (new URL(k.url).pathname === path) await c.delete(k);
+    await c.put(url, new Response(u8, { headers: { 'Content-Type': name.endsWith('.wasm') ? 'application/wasm' : 'application/gzip' } })); }).catch(() => {});
+  return u8;
 }
 async function gunzip(u8) {
   if (u8[0] !== 0x1f || u8[1] !== 0x8b) return u8;   // server already decoded it
@@ -770,6 +777,38 @@ if ('mediaSession' in navigator) {
   for (const [a, f] of Object.entries(H)) try { navigator.mediaSession.setActionHandler(a, f); } catch {}
   for (const a of ['seekbackward', 'seekforward', 'seekto']) try { navigator.mediaSession.setActionHandler(a, null); } catch {}
 }
+// ---------- update check (version.json): never reloads while audio is playing ----------
+// Checked on launch, when the app becomes visible again (visibilitychange / pageshow), and right after the user
+// stops or pauses if a check had to be deferred. A newer build -> registration.update() -> new SW takes over -> reload once.
+const BUILD = window.RM_V || 'dev'; let verDeferred = false, verBusy = false, verReady = null;
+const audioBusy = () => ['playing', 'loading', 'retrying'].includes(core.state.state);
+async function checkVersion(why) {
+  if (BUILD === 'dev' || verBusy || !location.protocol.startsWith('http')) return;
+  if (audioBusy()) { verDeferred = true; return; }
+  verBusy = true;
+  try {
+    if (!verReady) {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+      const j = await r.json(); if (!j.v || j.v === BUILD) { verDeferred = false; return; }
+      if (sessionStorage.getItem('radiomap.reloadedFor') === j.v) { console.warn('radiomap: still on', BUILD, 'after reloading for', j.v); return; }   // loop guard
+      verReady = j.v;
+    }
+    if (audioBusy()) { verDeferred = true; return; }
+    if (document.hidden) { verDeferred = true; return; }   // e.g. paused from the lock screen: wait until the app is opened
+    console.info('radiomap: update', BUILD, '->', verReady, '(' + why + ')');
+    sessionStorage.setItem('radiomap.reloadedFor', verReady);
+    const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
+    if (reg) { try { await reg.update(); } catch {}
+      const w = reg.installing || reg.waiting; if (w) { w.postMessage('skipWaiting');
+        await new Promise(res => { const t = setTimeout(res, 4000); navigator.serviceWorker.addEventListener('controllerchange', () => { clearTimeout(t); res(); }, { once: true }); }); } }
+    core.onHidden(); saveNow();
+    location.reload();
+  } catch (e) { console.warn('radiomap: version check failed', e); } finally { verBusy = false; }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion('visible'); });
+addEventListener('pageshow', e => { if (e.persisted) checkVersion('pageshow'); });
+{ const np = hal.nowPlaying; hal.nowPlaying = st => { np(st); if (verDeferred && !audioBusy()) setTimeout(() => checkVersion('stopped'), 300); }; }
+setTimeout(() => checkVersion('launch'), 1500);
 $('#npprev').onclick = () => core.prev(); $('#npnext').onclick = () => core.next(); $('#nptog').onclick = () => core.toggle();
 
 // legend
@@ -783,5 +822,5 @@ $('#legend').addEventListener('click', e => {
 addEventListener('resize', fit); fit(); status();
 $('#loading').remove();
 // service worker is registered from index.html (scope './')
-window.RM = { FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const b = document.querySelector(`.qfc[data-k="${k}"]`); if (b && QF !== k) b.click(); if (!k && QF) document.querySelector(`.qfc[data-k="${QF}"]`).click(); }, getQF: () => QF, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
+window.RM = { checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const b = document.querySelector(`.qfc[data-k="${k}"]`); if (b && QF !== k) b.click(); if (!k && QF) document.querySelector(`.qfc[data-k="${QF}"]`).click(); }, getQF: () => QF, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
 })().catch(err => { document.getElementById('loading').innerHTML = '<div style="color:#f66">Failed to load: ' + err.message + '</div>'; console.error(err); });

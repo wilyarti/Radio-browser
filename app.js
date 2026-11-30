@@ -1,0 +1,604 @@
+// Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
+(async function () {
+'use strict';
+const $ = s => document.querySelector(s);
+const PAL = ['#ff7eb6','#4da3ff','#ff4d4d','#ffcf3f','#3fe0c5','#9b8cff','#ff9f43','#c8d6e5','#f368e0','#7bed9f','#2ed573','#1dd1a1','#a4b0be','#e1b12c'];
+const GREY = '#4b5262';
+const DIM = 64, K = 20, CAND = 200, W_EXACT = 0.6;   // SIMD top-200 on SVD vectors, then exact tag TF-IDF rerank
+
+// ---------- load ----------
+async function bytesFrom(name, embedKey) {
+  if (window.RM_EMBED && RM_EMBED[embedKey]) return new Uint8Array(await (await fetch('data:application/octet-stream;base64,' + RM_EMBED[embedKey])).arrayBuffer());
+  const r = await fetch(name); if (!r.ok) throw new Error(name + ' ' + r.status); return new Uint8Array(await r.arrayBuffer());
+}
+async function gunzip(u8) {
+  if (u8[0] !== 0x1f || u8[1] !== 0x8b) return u8;   // server already decoded it
+  const ds = new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Uint8Array(await new Response(ds).arrayBuffer());
+}
+const bin = await gunzip(await bytesFrom('stations.bin.gz', 'bin'));
+const dv = new DataView(bin.buffer, bin.byteOffset, bin.byteLength);
+const VER = dv.getUint32(4, true);
+if (String.fromCharCode(...bin.subarray(0, 4)) !== 'RMAP' || (VER !== 2 && VER !== 3)) throw new Error('bad data file');
+const N = dv.getUint32(8, true), T = dv.getUint32(12, true), G = dv.getUint32(20, true), A = VER >= 3 ? dv.getUint32(24, true) : 0;
+let o = VER >= 3 ? 28 : 24; const pad = x => (x + 3) & ~3;
+const vecOff = o; o += pad(N * DIM);
+const invOff = o; o += N * 4;
+const tvecOff = o; o += pad(T * DIM);
+const xy = new Uint16Array(bin.buffer, bin.byteOffset + o, N * 2); o += pad(N * 4);
+const grp = bin.subarray(o, o + N); o += pad(N);
+const clicks = new Uint32Array(bin.buffer, bin.byteOffset + o, N); o += N * 4;
+const bitrate = new Uint16Array(bin.buffer, bin.byteOffset + o, N); o += pad(N * 2);
+const codec = bin.subarray(o, o + N); o += pad(N);
+const tagoff = new Uint32Array(bin.buffer, bin.byteOffset + o, N + 1); o += (N + 1) * 4;
+const tagids = new Uint16Array(bin.buffer, bin.byteOffset + o, tagoff[N]); o += pad(tagoff[N] * 2);
+let artoff = null, artids = null, artcnt = null;
+if (VER >= 3) {   // v3: per-station artist ids + play counts from the ICY sampler
+  artoff = new Uint32Array(bin.buffer, bin.byteOffset + o, N + 1); o += (N + 1) * 4;
+  artids = new Uint16Array(bin.buffer, bin.byteOffset + o, artoff[N]); o += pad(artoff[N] * 2);
+  artcnt = bin.subarray(o, o + artoff[N]); o += pad(artoff[N]);
+}
+const POPB = VER >= 3 ? bin.subarray(o, o + N) : null; if (VER >= 3) o += pad(N);   // popularity 0..255 (log clicks+votes, clamped)
+const mlen = dv.getUint32(o, true); o += 4;
+const meta = JSON.parse(new TextDecoder().decode(bin.subarray(o, o + mlen)));
+const names = meta.names, urls = meta.urls, cc = meta.cc, TAGS = meta.tags, GROUPS = meta.groups, ARTISTS = meta.artists || [];
+const NV = meta.nv ?? N, LANGV = meta.langv || [], LI = meta.li || [], LEX = meta.lex || {}, TAGTERMS = meta.tagterms || {}, CNAME = meta.countries || {};
+const UUID = meta.uuid;
+const CODEC = ['MP3', 'AAC', 'AAC+', 'FLAC'];
+// text fold: NFKC + casefold, strip accents on Latin/Greek only (Thai/Devanagari marks matter)
+const fold = s => { let o = ''; for (const c of s.normalize('NFKC').toLowerCase()) { const d = c.normalize('NFD'), b = d.codePointAt(0);
+  o += (b < 0x250 || (b >= 0x370 && b <= 0x3ff)) ? d.replace(/\p{M}/gu, '') : c; } return o.replace(/ς/g, 'σ').replace(/ё/g, 'е').trim(); };
+const fnames = names.map(fold);
+const tagdf = new Uint32Array(T); for (let i = 0; i < tagoff[N]; i++) tagdf[tagids[i]]++;
+const stationTags = i => Array.from(tagids.subarray(tagoff[i], tagoff[i + 1]));
+const postings = Array.from({ length: T }, () => []); for (let i = 0; i < N; i++) for (let p = tagoff[i]; p < tagoff[i + 1]; p++) postings[tagids[p]].push(i);
+const idf = new Float32Array(T); for (let t = 0; t < T; t++) idf[t] = Math.log((1 + N) / (1 + tagdf[t])) + 1;   // sklearn smooth idf
+function sparseVec(ids) { const m = new Map(); let n = 0; for (const t of ids) { m.set(t, idf[t]); n += idf[t] * idf[t]; } n = Math.sqrt(n) || 1; for (const [t, w] of m) m.set(t, w / n); return m; }
+// artists: sublinear tf x idf, L2 — exact cosine on shared artists
+const artdf = new Uint32Array(A); if (A) for (let i = 0; i < artoff[N]; i++) artdf[artids[i]]++;
+const artidf = new Float32Array(A); for (let a = 0; a < A; a++) artidf[a] = Math.log((1 + N) / (1 + artdf[a])) + 1;
+const artPost = Array.from({ length: A }, () => []); if (A) for (let i = 0; i < N; i++) for (let p = artoff[i]; p < artoff[i + 1]; p++) artPost[artids[p]].push(i);
+const stationArts = i => A ? Array.from(artids.subarray(artoff[i], artoff[i + 1])) : [];
+function artVec(i) { const m = new Map(); let n = 0; if (!A) return m; for (let p = artoff[i]; p < artoff[i + 1]; p++) { const w = (1 + Math.log(artcnt[p])) * artidf[artids[p]]; m.set(artids[p], w); n += w * w; } n = Math.sqrt(n) || 1; for (const [a, w] of m) m.set(a, w / n); return m; }
+const W_ART = 0.5;
+let stats = { v: 1, stations: {} };   // listening stats (filled from IndexedDB below)   // bonus weight for exact shared-artist cosine (on top of 0.6 tag + 0.4 SVD)
+const exactCos = (qm, i) => { let d = 0; const v = sparseVec(stationTags(i)); for (const [t, w] of v) { const x = qm.get(t); if (x) d += w * x; } return d; };
+
+// ---------- search engine (wasm SIMD128 -> wasm scalar -> JS) ----------
+const simdOK = WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]));
+let eng = null, backendName = 'JS';
+try {
+  const wasmBytes = await bytesFrom(simdOK ? 'search_simd.wasm' : 'search_scalar.wasm', simdOK ? 'simd' : 'scalar');
+  const { instance } = await WebAssembly.instantiate(wasmBytes);
+  const e = instance.exports; const A = e.arena();
+  const mem = () => new Uint8Array(e.memory.buffer);
+  mem().set(bin.subarray(vecOff, vecOff + N * DIM), A);
+  mem().set(bin.subarray(invOff, invOff + N * 4), A + N * DIM);
+  const qOff = (N * DIM + N * 4 + 15) & ~15;
+  eng = (q, k, excl) => {
+    mem().set(q, A + qOff);
+    const m = e.topk(0, N * DIM, N, qOff, k, excl);
+    const hv = new DataView(e.memory.buffer, e.hits(), m * 8), out = [];
+    for (let i = 0; i < m; i++) out.push({ s: hv.getFloat32(i * 8, true), i: hv.getUint32(i * 8 + 4, true) });
+    return out;
+  };
+  backendName = e.backend() === 1 ? 'WASM SIMD128' : 'WASM scalar';
+} catch (err) { console.warn('wasm failed, JS fallback', err); }
+if (!eng) {
+  const db = new Int8Array(bin.buffer, bin.byteOffset + vecOff, N * DIM), inv = new Float32Array(bin.slice(invOff, invOff + N * 4).buffer);
+  eng = (q, k, excl) => {
+    const res = [];
+    for (let i = 0; i < N; i++) { if (i === excl) continue; let d = 0; const b = i * DIM; for (let j = 0; j < DIM; j++) d += db[b + j] * q[j]; res.push({ s: Math.fround(d * inv[i]), i }); }
+    res.sort((a, b) => b.s - a.s || a.i - b.i); return res.slice(0, k);
+  };
+}
+const stationVec = i => new Int8Array(bin.buffer, bin.byteOffset + vecOff + i * DIM, DIM).slice();
+function tagQuery(ids) {
+  const f = new Float32Array(DIM);
+  for (const t of ids) { const v = new Int8Array(bin.buffer, bin.byteOffset + tvecOff + t * DIM, DIM); for (let j = 0; j < DIM; j++) f[j] += v[j]; }
+  let m = 1e-9; for (let j = 0; j < DIM; j++) m = Math.max(m, Math.abs(f[j]));
+  const q = new Int8Array(DIM); for (let j = 0; j < DIM; j++) q[j] = Math.round(f[j] / m * 127); return q;
+}
+
+// ---------- map ----------
+const cv = $('#map'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, sc = 1, ox = 0, oy = 0;
+const wx = new Float32Array(N), wy = new Float32Array(N);
+for (let i = 0; i < N; i++) { wx[i] = xy[2 * i] / 65535; wy[i] = xy[2 * i + 1] / 65535; }
+const onmap = i => i < NV && xy[2 * i] !== 65535;
+const byClicks = Array.from({ length: N }, (_, i) => i).filter(onmap).sort((a, b) => clicks[b] - clicks[a]);
+// popularity: v3 ships a clamped log score; v2 derives one from clicks
+const POP = POPB || (() => { const l = Array.from(clicks, c => Math.log1p(c)), sorted = [...l].sort((a, b) => a - b);
+  const lo = sorted[Math.floor(N * 0.05)], hi = sorted[Math.floor(N * 0.995)] || 1; return Uint8Array.from(l, v => Math.max(0, Math.min(255, Math.round((v - lo) / (hi - lo || 1) * 255))))})();
+// draw buckets: LEVELS popularity bands x colour group, lowest band first so popular stars sit on top
+const LEVELS = 6, buckets = [];
+for (let L = 0; L < LEVELS; L++) { buckets.push(new Map()); }
+{ const ord = byClicks.slice().sort((a, b) => POP[a] - POP[b]);
+  for (const i of ord) { const L = Math.min(LEVELS - 1, Math.floor(POP[i] / 256 * LEVELS)), g = grp[i]; const m = buckets[L]; if (!m.has(g)) m.set(g, []); m.get(g).push(i); }
+  for (const m of buckets) for (const [g, a] of m) m.set(g, Int32Array.from(a)); }
+const popThr = (() => { const v = byClicks.map(i => POP[i]).sort((a, b) => b - a); return v[Math.max(0, Math.floor(v.length * 0.01))] ?? 255; })();
+const glowers = Int32Array.from(byClicks.filter(i => POP[i] >= popThr));
+const glowSprite = new Map();
+function sprite(col) {   // pre-rendered radial glow per colour; drawImage is cheap on phones, shadowBlur is not
+  if (glowSprite.has(col)) return glowSprite.get(col);
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, '#ffffffcc'); gr.addColorStop(0.18, col + 'cc'); gr.addColorStop(0.5, col + '33'); gr.addColorStop(1, col + '00');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64); glowSprite.set(col, c); return c;
+}
+const color = i => grp[i] === 255 ? GREY : PAL[grp[i] % PAL.length];
+const hidden = new Set();
+let sel = -1, hits = [], hitSet = new Set(), tagSel = [], playing = -1;
+function fit() {
+  W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2.5);
+  cv.width = W * DPR; cv.height = H * DPR;
+  const s = Math.min(W, H * 0.85) * 0.92; if (!sc || sc === 1) { sc = s; ox = (W - s) / 2; oy = (H * 0.85 - s) / 2 + 30; }
+  draw();
+}
+const sx = i => wx[i] * sc + ox, sy = i => wy[i] * sc + oy;
+let raf = 0; function draw() { if (!raf) raf = requestAnimationFrame(render); }
+function render() {
+  raf = 0; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#0d0f14'; ctx.fillRect(0, 0, W, H);
+  const r0 = Math.max(1.6, Math.min(4, sc / 700)), focus = sel >= 0 || tagSel.length;
+  for (let L = 0; L < LEVELS; L++) {          // radius and brightness grow with popularity band
+    const f = L / (LEVELS - 1), r = r0 * (0.7 + 1.5 * f), a = (focus ? 0.25 : 0.45) + (focus ? 0.35 : 0.55) * f;
+    for (const [gc, idx] of buckets[L]) {
+      if (hidden.has(gc)) continue; ctx.fillStyle = gc === 255 ? GREY : PAL[gc % PAL.length]; ctx.globalAlpha = a;
+      for (let k = 0; k < idx.length; k++) { const i = idx[k], x = wx[i] * sc + ox, y = wy[i] * sc + oy;
+        if (x < -6 || y < -6 || x > W + 6 || y > H + 6) continue; ctx.fillRect(x - r / 2, y - r / 2, r, r); }
+    }
+  }
+  ctx.globalAlpha = focus ? 0.5 : 0.9;
+  { const gs = r0 * 6; for (let k = 0; k < glowers.length; k++) { const i = glowers[k]; if (hidden.has(grp[i])) continue; const x = sx(i), y = sy(i);
+      if (x < -gs || y < -gs || x > W + gs || y > H + gs) continue; ctx.drawImage(sprite(color(i)), x - gs / 2, y - gs / 2, gs, gs); } }
+  ctx.globalAlpha = 1;
+  // listened stations: ring sized by listen time
+  ctx.strokeStyle = '#7fffd4'; ctx.lineWidth = 1.2;
+  for (const [i, rec] of listened()) { if (!onmap(i)) continue; const x = sx(i), y = sy(i); if (x < -30 || y < -30 || x > W + 30 || y > H + 30) continue;
+    ctx.globalAlpha = rec.h ? 1 : 0.7; ctx.beginPath(); ctx.arc(x, y, 4 + Math.min(14, 2.2 * Math.log1p(rec.s / 60)), 0, 7); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  if (sel >= 0 && onmap(sel)) { ctx.strokeStyle = '#ffffff30'; ctx.lineWidth = 1; ctx.beginPath(); for (const h of hits) { if (!onmap(h.i)) continue; ctx.moveTo(sx(sel), sy(sel)); ctx.lineTo(sx(h.i), sy(h.i)); } ctx.stroke(); }
+  for (const h of hits) { if (!onmap(h.i)) continue; ctx.fillStyle = color(h.i); ctx.beginPath(); ctx.arc(sx(h.i), sy(h.i), 4.5, 0, 7); ctx.fill(); }
+  if (sel >= 0 && onmap(sel)) { ctx.strokeStyle = '#ffb84d'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(sx(sel), sy(sel), 8, 0, 7); ctx.stroke(); }
+  if (playing >= 0 && onmap(playing)) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(sx(playing), sy(playing), 12, 0, 7); ctx.stroke(); }
+  // labels: selection + hits first, then popular stations, greedy collision grid
+  ctx.font = '12px system-ui,sans-serif'; ctx.textBaseline = 'middle';
+  const occ = new Set(), CW = 110, CH = 16; let n = 0;
+  const lab = (i, strong) => {
+    if (!onmap(i)) return; const x = sx(i), y = sy(i); if (x < 0 || y < 0 || x > W || y > H) return;
+    const k = Math.floor(x / CW) + ',' + Math.floor(y / CH); if (occ.has(k) && !(strong && i === sel)) return; occ.add(k);
+    const t = names[i].length > 22 ? names[i].slice(0, 21) + '…' : names[i];
+    ctx.lineWidth = 3; ctx.strokeStyle = '#0d0f14'; ctx.strokeText(t, x + 7, y); ctx.fillStyle = strong ? '#fff' : '#c9cfdb'; ctx.fillText(t, x + 7, y); n++;
+  };
+  if (sel >= 0) lab(sel, true); for (const h of hits) lab(h.i, true);
+  if (!focus || sc > 2500) { const lim = Math.min(N, Math.floor(sc / 8)); for (let j = 0; j < lim && n < 90; j++) if (!hidden.has(grp[byClicks[j]])) lab(byClicks[j], false); }
+}
+// pan / pinch / wheel / tap
+const ptrs = new Map(); let moved = false, pinch0 = null;
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false; pinch0 = null; $('#sugg').style.display = 'none'; $('#q').blur(); });
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return; const p = ptrs.get(e.pointerId);
+  if (ptrs.size === 1) { const dx = e.clientX - p.x, dy = e.clientY - p.y; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; if (moved) { ox += dx; oy += dy; p.x = e.clientX; p.y = e.clientY; draw(); } }
+  else if (ptrs.size === 2) {
+    p.x = e.clientX; p.y = e.clientY; const [a, b] = [...ptrs.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+    if (pinch0) { const f = d / pinch0.d; zoomAt(pinch0.cx, pinch0.cy, f); ox += cx - pinch0.cx; oy += cy - pinch0.cy; }
+    pinch0 = { d, cx, cy }; moved = true;
+  }
+});
+const up = e => { if (ptrs.size === 1 && !moved) tap(e.clientX, e.clientY); ptrs.delete(e.pointerId); pinch0 = null; };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); pinch0 = null; });
+cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+function zoomAt(x, y, f) { const ns = Math.max(150, Math.min(sc * f, 400000)); f = ns / sc; ox = x - (x - ox) * f; oy = y - (y - oy) * f; sc = ns; draw(); }
+function tap(x, y) {
+  let best = -1, bd = 22 * 22;
+  for (const i of byClicks) { if (hidden.has(grp[i])) continue; const dx = sx(i) - x, dy = sy(i) - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
+  if (best >= 0) { selectStation(best, false); play(best); }
+}
+function centerOn(i, zoom) { if (!onmap(i)) return; if (zoom && sc < zoom) { sc = zoom; } ox = W / 2 - wx[i] * sc; oy = H * 0.32 - wy[i] * sc; draw(); }
+
+// ---------- UI ----------
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function rowHTML(i, extra, shared) {
+  const lr = stats.stations[UUID[i]];
+  let tg = stationTags(i).slice(0, 3).map(t => TAGS[t]).join(' · ');
+  if (!tg && (LI[i] || []).length) tg = (LI[i] || []).slice(0, 2).map(l => LANGV[l]).join('/');
+  if (!tg && A && artoff[i + 1] > artoff[i]) tg = 'played: ' + stationArts(i).slice(0, 3).map(a => ARTISTS[a]).join(', ');
+  if (shared && shared.length) tg = `<span class="art">🎤 ${esc(shared.slice(0, 4).map(a => ARTISTS[a]).join(', '))}</span>` + (tg ? ' · ' + esc(tg) : '');
+  else tg = esc(tg);
+  return `<div class="row" data-i="${i}"><span class="dot" style="background:${color(i)}"></span><div class="nm">${lr && lr.h ? '♥ ' : ''}${esc(names[i])}<div class="sub">${tg}${cc[i] ? ' · ' + cc[i] : ''}</div></div>${extra || ''}</div>`;
+}
+let lastMs = 0;
+function runQuery(q, excl, qtags, qstation = -1) {
+  const qn = Math.hypot(...q) || 1, t0 = performance.now();
+  let cand = eng(q, CAND, excl); const qm = sparseVec(qtags);
+  if (excl === 0xffffffff) {   // tag query: also consider every station carrying one of the tags (posting lists)
+    const seen = new Set(cand.map(h => h.i)), db = new Int8Array(bin.buffer, bin.byteOffset + vecOff, N * DIM), inv = new DataView(bin.buffer, bin.byteOffset + invOff, N * 4);
+    for (const t of qtags) for (const i of postings[t]) if (!seen.has(i)) {
+      seen.add(i); let d = 0; for (let j = 0, b = i * DIM; j < DIM; j++) d += db[b + j] * q[j];
+      cand.push({ s: Math.fround(d * inv.getFloat32(i * 4, true)), i });
+    }
+  }
+  const qa = qstation >= 0 ? artVec(qstation) : null;
+  if (qa && qa.size) {   // station query with artist data: also pull every station sharing one of its artists
+    const seen = new Set(cand.map(h => h.i)), db = new Int8Array(bin.buffer, bin.byteOffset + vecOff, N * DIM), inv = new DataView(bin.buffer, bin.byteOffset + invOff, N * 4);
+    for (const a of qa.keys()) for (const i of artPost[a]) if (i !== qstation && !seen.has(i)) {
+      seen.add(i); let d = 0; for (let j = 0, b = i * DIM; j < DIM; j++) d += db[b + j] * q[j];
+      cand.push({ s: Math.fround(d * inv.getFloat32(i * 4, true)), i });
+    }
+  }
+  const multi = excl === 0xffffffff && qtags.length > 1;   // multi-tag: reward stations that carry all of them
+  for (const h of cand) {
+    h.svd = h.s / qn; let ex = exactCos(qm, h.i);
+    if (multi) { const st = new Set(stationTags(h.i)); ex *= 0.5 + 0.5 * qtags.filter(t => st.has(t)).length / qtags.length; }
+    h.s = W_EXACT * ex + (1 - W_EXACT) * h.svd;
+    if (qa && qa.size) {
+      const cv = artVec(h.i); let d = 0; h.shared = [];
+      for (const [a, w] of cv) { const x = qa.get(a); if (x) { d += w * x; h.shared.push(a); } }
+      // thin data: one shared artist is weak evidence, so the bonus ramps from half to full over 1..3 shared artists
+      h.art = d; h.s += W_ART * d * Math.min(1, 0.5 + 0.25 * (h.shared.length - 1));
+    }
+  }
+  cand.sort((a, b) => b.s - a.s || a.i - b.i);
+  lastMs = performance.now() - t0; status(); return cand.slice(0, K);
+}
+function status() { $('#status').textContent = `${N.toLocaleString()} stations · ${backendName}` + (lastMs ? ` · query ${lastMs.toFixed(2)} ms` : ''); }
+function showList(title) { $('#tabs').innerHTML = ''; tabState = null;
+  $('#list').innerHTML = `<div class="sub" style="padding:8px 14px 2px">${title}</div>` + hits.map(h => rowHTML(h.i, `<span class="pill${h.art ? ' artp' : ''}">${h.art ? 'artist ' : ''}${Math.min(100, Math.max(0, Math.round(h.s * 100)))}%</span>`, h.shared)).join('');
+  $('#sheet').classList.remove('min');
+}
+function selectStation(i, center) {
+  sel = i; tagSel = [];
+  if (i < NV) hits = runQuery(stationVec(i), i, stationTags(i), i);
+  else {   // untagged: no vector, so show popular stations from the same country/language with the same name-derived format
+    const ftags = Object.keys(TAGTERMS).map(Number).filter(t => nameHit(i, [t]));
+    const pq = { groups: [{ cc: new Set(cc[i] ? [cc[i]] : []), langs: new Set(LI[i] || []) }], tags: ftags, words: [], boost: null };
+    hits = facetSearch(pq, K + 1).hits.filter(h => h.i !== i).slice(0, K);
+  }
+  hitSet = new Set(hits.map(h => h.i));
+  $('#title').textContent = names[i];
+  const na = A ? artoff[i + 1] - artoff[i] : 0;
+  $('#meta').textContent = [CNAME[cc[i]] || cc[i], (LI[i] || []).map(l => LANGV[l]).join('/'), CODEC[codec[i]] + ' ' + bitrate[i] + 'k', clicks[i] + ' clicks', grp[i] < 255 ? GROUPS[grp[i]] : '', A ? (na ? `🎤 ${na} sampled artist${na > 1 ? 's' : ''}` : 'no artist data yet') : ''].filter(Boolean).join(' · ');
+  $('#chips').innerHTML = stationTags(i).map(t => `<span class="chip" data-t="${t}">${esc(TAGS[t])}</span>`).join('')
+    + stationArts(i).map(a => `<span class="chip achip" data-a="${a}">🎤 ${esc(ARTISTS[a])}</span>`).join('');
+  const rr = stats.stations[UUID[i]];
+  $('#btns').innerHTML = `<button class="play" id="bplay">${playing === i ? '■ Stop' : '▶ Play'}</button><button id="bheart">${rr && rr.h ? '♥' : '♡'}</button>` + (onmap(i) ? `<button id="bcenter">Show on map</button>` : `<span class="sub" style="align-self:center">untagged · not on map</span>`);
+  $('#bplay').onclick = () => playing === i ? stop() : play(i);
+  $('#bheart').onclick = () => toggleHeart(i);
+  if (onmap(i)) $('#bcenter').onclick = () => centerOn(i, 3000);
+  showList(i < NV ? `Stations like ${esc(names[i])}` : `Popular in ${esc(CNAME[cc[i]] || cc[i] || 'the same language')}`);
+  if (center) centerOn(i, Math.max(sc, 2000)); else draw();
+}
+function selectTags(ids) {
+  sel = -1; tagSel = ids; hits = runQuery(tagQuery(ids), 0xffffffff, ids); hitSet = new Set(hits.map(h => h.i));
+  $('#title').textContent = ids.map(t => TAGS[t]).join(' + ');
+  $('#meta').textContent = `${ids.map(t => tagdf[t] + ' tagged ' + TAGS[t]).join(', ')} · tap a chip to add/remove`;
+  const related = new Map(); for (const h of hits) for (const t of stationTags(h.i)) if (!ids.includes(t)) related.set(t, (related.get(t) || 0) + 1);
+  const rel = [...related].sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => x[0]);
+  $('#chips').innerHTML = ids.map(t => `<span class="chip on" data-t="${t}">${esc(TAGS[t])} ✕</span>`).join('') + rel.map(t => `<span class="chip" data-t="${t}">+ ${esc(TAGS[t])}</span>`).join('');
+  $('#btns').innerHTML = hits.length ? `<button class="play" id="bplay">▶ Play top match</button>` : '';
+  if (hits.length) $('#bplay').onclick = () => play(hits[0].i);
+  showList('Best matches');
+  if (hits.length) centerOn(hits[0].i, Math.max(sc, 1500));
+  draw();
+}
+function selectArtist(a) {   // stations that played this artist, most plays then most popular
+  sel = -1; tagSel = [];
+  hits = artPost[a].map(i => { let n = 0; for (let p = artoff[i]; p < artoff[i + 1]; p++) if (artids[p] === a) n = artcnt[p]; return { i, s: n, shared: [a], art: 1 }; })
+    .sort((x, y) => y.s - x.s || x.i - y.i).slice(0, K).map(h => ({ ...h, s: 1 }));
+  hitSet = new Set(hits.map(h => h.i));
+  $('#title').textContent = '🎤 ' + ARTISTS[a];
+  $('#meta').textContent = `heard on ${artdf[a]} station${artdf[a] > 1 ? 's' : ''} so far (ICY sampler)`;
+  $('#chips').innerHTML = ''; $('#btns').innerHTML = hits.length ? `<button class="play" id="bplay">▶ Play first</button>` : '';
+  if (hits.length) $('#bplay').onclick = () => play(hits[0].i);
+  showList('Stations that played ' + esc(ARTISTS[a])); if (hits.length) centerOn(hits[0].i, Math.max(sc, 1500)); draw();
+}
+$('#chips').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  if (c.dataset.a !== undefined) { selectArtist(+c.dataset.a); return; }
+  const t = +c.dataset.t;
+  if (tagSel.includes(t)) { const r = tagSel.filter(x => x !== t); r.length ? selectTags(r) : selectTags([t]); }
+  else selectTags(sel >= 0 ? [t] : [...tagSel, t]);
+});
+$('#list').addEventListener('click', e => { const r = e.target.closest('.row'); if (!r) return; const i = +r.dataset.i; selectStation(i, true); play(i); });
+$('#grab').onclick = $('#head').onclick = e => { if (e.target.closest('button,.chip')) return; $('#sheet').classList.toggle('min'); };
+
+// ---------- exhaustive name search, paged lists, tabs ----------
+// every station whose folded name (or one of its tags) contains the query, sorted: name-prefix, then popularity
+function nameMatches(text) {
+  const s = fold(text.trim()); if (!s) return [];
+  const tagHit = new Set(); for (let t = 0; t < T; t++) if (fold(TAGS[t]).includes(s)) tagHit.add(t);
+  const out = [];
+  for (let i = 0; i < N; i++) {
+    const p = fnames[i].indexOf(s);
+    if (p >= 0) out.push([p === 0 || /[^\p{L}\p{N}]/u.test(fnames[i][p - 1]) ? 0 : 1, i]);
+    else if (tagHit.size && stationTags(i).some(t => tagHit.has(t))) out.push([2, i]);
+  }
+  out.sort((a, b) => a[0] - b[0] || clicks[b[1]] - clicks[a[1]] || a[1] - b[1]);
+  return out.map(x => x[1]);
+}
+function pagedList(title, items, rowFn, page = 100) {   // render `page` rows at a time with a "show more" button
+  let shown = 0; const el = $('#list');
+  el.innerHTML = `<div class="sub" style="padding:8px 14px 2px">${title}</div><div id="rows"></div>`;
+  const more = () => {
+    const rows = el.querySelector('#rows'); const old = el.querySelector('.more'); if (old) old.remove();
+    rows.insertAdjacentHTML('beforeend', items.slice(shown, shown + page).map(rowFn).join('')); shown = Math.min(items.length, shown + page);
+    if (shown < items.length) { el.insertAdjacentHTML('beforeend', `<button class="more">Show ${Math.min(page, items.length - shown)} more (${items.length - shown} left)</button>`); el.querySelector('.more').onclick = more; }
+  };
+  more(); $('#sheet').classList.remove('min');
+}
+let tabState = null;
+function setTabs(tabs, active = 0) {   // tabs: [{label, show()}]
+  tabState = tabs;
+  $('#tabs').innerHTML = tabs.length > 1 ? tabs.map((t, k) => `<span class="tab${k === active ? ' on' : ''}" data-k="${k}">${esc(t.label)}</span>`).join('') : '';
+  if (tabs[active]) tabs[active].show();
+}
+$('#tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t || !tabState) return; setTabs(tabState, +t.dataset.k); });
+function showAllNames(text) {
+  const all = nameMatches(text); sel = -1; tagSel = [];
+  hits = all.slice(0, 200).map(i => ({ i, s: 1 })); hitSet = new Set(hits.map(h => h.i));
+  $('#title').textContent = `“${text.trim()}”`;
+  $('#meta').textContent = `${all.length} station${all.length === 1 ? '' : 's'} match by name or tag · ${all.filter(i => !onmap(i)).length} not on the map (untagged)`;
+  $('#chips').innerHTML = ''; $('#btns').innerHTML = all.length ? `<button class="play" id="bplay">▶ Play first</button>` : '';
+  if (all.length) $('#bplay').onclick = () => play(all[0]);
+  const tabs = [{ label: `Name matches (${all.length})`, show: () => pagedList(`Every station matching “${esc(text.trim())}”, most popular first`, all, i => rowHTML(i, onmap(i) ? '' : '<span class="pill">off-map</span>')) }];
+  const seed = all.find(i => i < NV);
+  if (seed !== undefined) tabs.push({ label: `Similar to ${names[seed].slice(0, 18)}`, show: () => { const sh = runQuery(stationVec(seed), seed, stationTags(seed), seed);
+    pagedList(`Similar to ${esc(names[seed])} (by tags/artists, not by name)`, sh, h => rowHTML(h.i, `<span class="pill${h.art ? ' artp' : ''}">${h.art ? 'artist ' : ''}${Math.min(100, Math.max(0, Math.round(h.s * 100)))}%</span>`, h.shared)); } });
+  setTabs(tabs, 0);
+  const f = all.find(i => onmap(i)); if (f !== undefined) centerOn(f, Math.max(sc, 1500)); draw();
+}
+
+// search box
+const q = $('#q'), sugg = $('#sugg'); let st = 0;
+q.addEventListener('input', () => { clearTimeout(st); st = setTimeout(suggest, 80); });
+q.addEventListener('focus', suggest);
+q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitQuery(); } });
+function submitQuery() {
+  const text = q.value.trim(); if (!text) return; sugg.style.display = 'none'; q.blur();
+  const pq = parseQuery(text), facet = pq.groups.length || pq.boost || pq.tags.length;
+  if (facet && !(pq.tags.length === 0 && pq.groups.length === 0)) runFacet(text); else showAllNames(text);
+}
+function suggest() {
+  const s = fold(q.value.trim()); if (!s) { sugg.style.display = 'none'; return; }
+  const tags = []; for (let t = 0; t < T; t++) { const n = fold(TAGS[t]); const p = n === s ? 0 : n.startsWith(s) ? 1 : n.includes(s) ? 2 : -1; if (p >= 0) tags.push([p, -tagdf[t], t]); }
+  tags.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const arts = []; for (let a = 0; a < A; a++) { const n = fold(ARTISTS[a]); const p = n === s ? 0 : n.startsWith(s) ? 1 : n.includes(s) ? 2 : -1; if (p >= 0) arts.push([p, -artdf[a], a]); }
+  arts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const all = nameMatches(q.value);
+  const countRow = all.length ? `<div class="srow" data-all="1"><span><b style="color:var(--fg)">${all.length}</b> station${all.length === 1 ? '' : 's'} match “${esc(q.value.trim())}”</span><span class="pill artp">Show all ›</span></div>` : '';
+  const pq = parseQuery(q.value), facetRow = (pq.groups.length || pq.boost || (pq.tags.length && pq.words.length) || pq.tags.length > 1)
+    ? `<div class="row" data-f="1"><span class="pill artp">search</span><div class="nm">${esc(q.value.trim())}<div class="sub">${esc(pq.labels.map(l => l[1]).concat(pq.words.map(w => 'name: ' + w)).join(' · '))}</div></div></div>` : '';
+  sugg.innerHTML = facetRow + tags.slice(0, 6).map(([, , t]) => `<div class="row" data-t="${t}"><span class="pill">genre</span><div class="nm">${esc(TAGS[t])}</div><span class="sub">${tagdf[t]}</span></div>`).join('')
+    + arts.slice(0, 4).map(([, , a]) => `<div class="row" data-a="${a}"><span class="pill artp">artist</span><div class="nm">${esc(ARTISTS[a])}</div><span class="sub">${artdf[a]}</span></div>`).join('')
+    + countRow + all.slice(0, 40).map(i => rowHTML(i, onmap(i) ? '' : '<span class="pill">off-map</span>')).join('')
+    + (all.length > 40 ? `<div class="srow" data-all="1"><span>…and ${all.length - 40} more</span><span class="pill artp">Show all ${all.length} ›</span></div>` : '') || '<div class="row sub">No match</div>';
+  sugg.style.display = 'block';
+}
+sugg.addEventListener('click', e => {
+  if (e.target.closest('[data-all]')) { sugg.style.display = 'none'; q.blur(); showAllNames(q.value); return; }
+  const r = e.target.closest('.row'); if (!r) return; sugg.style.display = 'none'; q.blur();
+  if (r.dataset.f !== undefined) runFacet(q.value); else if (r.dataset.a !== undefined) selectArtist(+r.dataset.a); else if (r.dataset.t !== undefined) selectTags([+r.dataset.t]); else if (r.dataset.i !== undefined) selectStation(+r.dataset.i, true);
+});
+
+
+// ---------- facet search: country / language / format+genre / name words, cross-lingual ----------
+const STOP = new Set(['radio', 'radios', 'station', 'stations', 'music', 'musica', 'musique', 'musik', 'fm', 'am', 'from', 'in', 'the', 'of', 'and', 'de', 'en', 'la', 'el', 'le', 'du', 'des',
+  'радио', 'радіо', 'музыка', 'วิทยุ', 'สถานี', '라디오', 'ラジオ', '电台', '广播', '電台', '廣播', 'راديو', 'رادیو', 'إذاعة', 'ραδιο', 'רדיו', 'रेडियो']);
+const TAGPRIO = new Set(['country', 'latin', 'world', 'indie', 'gospel', 'oldies', 'soul', 'folk']);
+const SCRIPT = [   // native script with no explicit country/language -> soft boost toward where that script is used
+  [/[\u0E00-\u0E7F]/u, ['TH'], ['thai']], [/[\uAC00-\uD7AF]/u, ['KR'], ['korean']], [/[\u3040-\u30FF]/u, ['JP'], ['japanese']],
+  [/[\u0400-\u04FF]/u, ['RU', 'UA', 'BY', 'BG', 'RS', 'KZ'], ['russian', 'ukrainian', 'bulgarian', 'serbian']], [/[\u0370-\u03FF]/u, ['GR', 'CY'], ['greek']],
+  [/[\u0590-\u05FF]/u, ['IL'], ['hebrew']], [/[\u0600-\u06FF]/u, [], ['arabic', 'persian']], [/[\u0900-\u097F]/u, ['IN', 'NP'], ['hindi']], [/[\u4E00-\u9FFF]/u, ['CN', 'TW', 'HK'], ['chinese']]];
+const lid = new Map(LANGV.map((l, i) => [l, i]));
+const nonLatinTerms = Object.keys(LEX).filter(t => /[^\u0000-\u024F]/u.test(t)).sort((a, b) => b.length - a.length);
+const isLatin = t => !/[^\u0000-\u024F\s]/u.test(t);
+function pickFacet(term) {
+  const fs = LEX[term]; if (!fs) return null;
+  const by = k => fs.find(f => f[0] === k);
+  if (TAGPRIO.has(term) && by('t')) return by('t');
+  return by('d') || by('c') || by('l') || by('t');
+}
+function parseQuery(text) {
+  const toks = fold(text).split(/[\s,]+/).filter(Boolean), out = { groups: [], tags: [], words: [], boost: null, labels: [] };
+  const take = (f, label) => {
+    if (f[0] === 't') { for (const t of f[1]) if (!out.tags.includes(t)) out.tags.push(t); out.labels.push(['format/genre', label + ' → ' + f[1].map(t => TAGS[t]).join(', ')]); }
+    else if (f[0] === 'c') { out.groups.push({ cc: new Set(f[1]), langs: new Set() }); out.labels.push(['country', label + ' → ' + f[1].map(c => CNAME[c] || c).join(', ')]); }
+    else if (f[0] === 'l') { out.groups.push({ cc: new Set(), langs: new Set(f[1]) }); out.labels.push(['language', label + ' → ' + f[1].map(l => LANGV[l]).join(', ')]); }
+    else if (f[0] === 'd') { out.groups.push({ cc: new Set(f[1]), langs: new Set(f[2]) }); out.labels.push(['country or language', label + ' → ' + [...f[1].map(c => CNAME[c] || c), ...f[2].map(l => LANGV[l])].join(' / ')]); }
+  };
+  for (let i = 0; i < toks.length;) {
+    let used = 0;
+    for (let n = Math.min(3, toks.length - i); n >= 1 && !used; n--) {
+      const ph = toks.slice(i, i + n).join(' '); let f = pickFacet(ph);
+      if (!f && n === 1 && ph.length > 3 && ph.endsWith('s')) f = pickFacet(ph.slice(0, -1));
+      if (f) { take(f, ph); used = n; }
+    }
+    if (!used) {
+      const tok = toks[i];
+      if (!isLatin(tok)) {   // scripts without spaces (Thai, CJK): find lexicon terms inside the token
+        let rest = tok, hit = false;
+        for (const t of nonLatinTerms) if (t.length >= 2 && rest.includes(t)) { const f = pickFacet(t); if (f) { take(f, t); hit = true; rest = rest.split(t).join(' '); } }
+        rest = rest.trim(); if (rest && !STOP.has(rest) && !hit) out.words.push(rest);
+      } else if (!STOP.has(tok)) out.words.push(tok);
+      used = 1;
+    }
+    i += used;
+  }
+  if (!out.groups.length) for (const [re, ccs, ls] of SCRIPT) if (re.test(text)) { out.boost = { cc: new Set(ccs), langs: new Set(ls.map(l => lid.get(l)).filter(x => x !== undefined)) }; out.labels.push(['script boost', ccs.join('/') || ls.join('/')]); break; }
+  return out;
+}
+const inGroup = (g, i) => g.cc.has(cc[i]) || (LI[i] && LI[i].some(l => g.langs.has(l)));
+const termRe = new Map();
+function nameHit(i, tags) {   // English or native-script keyword for the tag inside the station name
+  const n = fnames[i];
+  for (const t of tags) for (const term of (TAGTERMS[t] || [fold(TAGS[t])])) {
+    if (isLatin(term)) { if (term.length <= 4) { let re = termRe.get(term); if (!re) termRe.set(term, re = new RegExp('(^|[^\\p{L}])' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^\\p{L}])', 'u')); if (re.test(n)) return term; }
+      else if (n.includes(term)) return term; }
+    else if (n.includes(term)) return term;
+  }
+  return null;
+}
+function facetSearch(pq, limit = 50) {
+  const t0 = performance.now();
+  let S = [];
+  for (let i = 0; i < N; i++) {
+    if (!pq.groups.every(g => inGroup(g, i))) continue;
+    if (!pq.words.every(w => fnames[i].includes(w))) continue;
+    S.push(i);
+  }
+  const total = S.length; let res;
+  if (pq.tags.length) {
+    const q = tagQuery(pq.tags), qn = Math.hypot(...q) || 1, qm = sparseVec(pq.tags);
+    const db = new Int8Array(bin.buffer, bin.byteOffset + vecOff, N * DIM), inv = new DataView(bin.buffer, bin.byteOffset + invOff, N * 4);
+    res = [];
+    for (const i of S) {
+      let ex = exactCos(qm, i);
+      if (pq.tags.length > 1) { const st = new Set(stationTags(i)); ex *= 0.5 + 0.5 * pq.tags.filter(t => st.has(t)).length / pq.tags.length; }
+      let svd = 0; if (i < NV) { let d = 0; for (let j = 0, b = i * DIM; j < DIM; j++) d += db[b + j] * q[j]; svd = d * inv.getFloat32(i * 4, true) / qn; }
+      const nh = nameHit(i, pq.tags);
+      let sc_ = 0.6 * ex + 0.4 * Math.max(0, svd) + (nh ? 0.4 : 0);
+      if (pq.groups.some(g => g.cc.has(cc[i]))) sc_ += 0.05;    // country match ranks a little above language-only match
+      const bo = pq.boost && inGroup(pq.boost, i) ? 1 : 0;        // native-script query: that script's countries/languages first
+      if (sc_ >= 0.3) res.push({ i, s: sc_, bo, why: nh && ex < 0.2 ? 'name: ' + nh : (ex >= 0.2 ? 'tag' : 'similar') });
+    }
+    res.sort((a, b) => b.bo - a.bo || b.s - a.s || POP[b.i] - POP[a.i] || a.i - b.i);
+    const strong = res.length;
+    if (strong < 10 && pq.groups.length) {   // thin evidence: fill with the most popular stations in the country/language filter, labelled
+      const have = new Set(res.map(h => h.i));
+      S.filter(i => !have.has(i)).sort((a, b) => clicks[b] - clicks[a]).slice(0, 20 - strong).forEach(i => res.push({ i, s: 0, why: 'filter only' }));
+    }
+    res.strong = strong;
+  } else {
+    res = S.map(i => ({ i, s: 1, why: pq.boost && inGroup(pq.boost, i) ? 'script' : '' }));
+    res.sort((a, b) => (pq.boost ? (inGroup(pq.boost, b.i) - inGroup(pq.boost, a.i)) : 0) || clicks[b.i] - clicks[a.i] || a.i - b.i);
+  }
+  lastMs = performance.now() - t0; status();
+  return { total, matched: res.strong ?? res.length, hits: res.slice(0, limit) };
+}
+function runFacet(text) {
+  const pq = parseQuery(text);
+  if (!pq.groups.length && !pq.words.length && pq.tags.length && !pq.boost) { selectTags(pq.tags); return; }
+  const r = facetSearch(pq, 1e9);
+  sel = -1; tagSel = []; hits = r.hits; hitSet = new Set(hits.map(h => h.i));
+  $('#title').textContent = '🔎 ' + text;
+  $('#meta').textContent = `${r.matched} match${r.matched === 1 ? '' : 'es'}` + (pq.groups.length || pq.words.length ? ` of ${r.total} in filter` : '') + ` · ${hits.filter(h => !onmap(h.i)).length} untagged (not on map)`;
+  $('#chips').innerHTML = pq.labels.map(([k, v]) => `<span class="chip"><b>${esc(k)}</b> ${esc(v)}</span>`).join('') + pq.words.map(w => `<span class="chip"><b>name</b> ${esc(w)}</span>`).join('');
+  $('#btns').innerHTML = hits.length ? `<button class="play" id="bplay">▶ Play top match</button>` : '';
+  if (hits.length) $('#bplay').onclick = () => play(hits[0].i);
+  const all = hits; hits = all.slice(0, 200); hitSet = new Set(hits.map(h => h.i));
+  $('#tabs').innerHTML = ''; tabState = null;
+  pagedList(`Results (${all.length})`, all, h => rowHTML(h.i, `<span class="pill">${h.why ? esc(h.why) : ''}${onmap(h.i) ? '' : ' · off-map'}</span>`));
+  const first = hits.find(h => onmap(h.i)); if (first) centerOn(first.i, Math.max(sc, 1500)); draw();
+}
+
+// ---------- on-device listening stats (IndexedDB, falls back to localStorage; never leaves the phone) ----------
+// Portable format (docs/TASTE.md): { v:1, stations: { <radio-browser stationuuid>: { s: listen seconds, n: plays, k: skips(<10 s), t: last played unix s, h: 0|1 heart } } }
+const STORE_KEY = 'radiomap.stats.v1';
+const idb = (() => { try { return indexedDB.open('radiomap', 1); } catch { return null; } })();
+const dbp = new Promise(res => { if (!idb) return res(null); idb.onupgradeneeded = () => idb.result.createObjectStore('kv'); idb.onsuccess = () => res(idb.result); idb.onerror = () => res(null); });
+async function loadStats() {
+  const db = await dbp;
+  if (db) await new Promise(r => { const g = db.transaction('kv').objectStore('kv').get(STORE_KEY); g.onsuccess = () => { if (g.result) stats = g.result; r(); }; g.onerror = r; });
+  else try { const j = localStorage.getItem(STORE_KEY); if (j) stats = JSON.parse(j); } catch {}
+  if (!stats.stations) stats = { v: 1, stations: {} };
+}
+let saveT = 0;
+function saveStats() { clearTimeout(saveT); saveT = setTimeout(async () => {
+  const db = await dbp;
+  if (db) db.transaction('kv', 'readwrite').objectStore('kv').put(stats, STORE_KEY); else try { localStorage.setItem(STORE_KEY, JSON.stringify(stats)); } catch {}
+}, 300); }
+const uidx = new Map(UUID.map((u, i) => [u, i]));
+function listened() { const out = []; for (const [u, r] of Object.entries(stats.stations)) { const i = uidx.get(u); if (i !== undefined && (r.s > 0 || r.h)) out.push([i, r]); } return out; }
+const rec = i => stats.stations[UUID[i]] || (stats.stations[UUID[i]] = { s: 0, n: 0, k: 0, t: 0, h: 0 });
+let sess = null;   // { i, started (ms, when audio is actually playing), secs }
+function sessTick() { if (sess && sess.started) { const now = Date.now(); sess.secs += (now - sess.started) / 1000; sess.started = now; const r = rec(sess.i); r.s = Math.round((r.s + 0) * 10) / 10; } }
+function flush(final) {
+  if (!sess) return; const now = Date.now();
+  if (sess.started) { sess.secs += (now - sess.started) / 1000; sess.started = sess.playingNow ? now : 0; }
+  const r = rec(sess.i), add = sess.secs - (sess.flushed || 0);
+  if (add > 0) { r.s = Math.round((r.s + add) * 10) / 10; sess.flushed = sess.secs; }
+  r.t = Math.floor(now / 1000);
+  if (final) { if (sess.secs < 10) r.k++; sess = null; }
+  saveStats();
+}
+setInterval(() => { if (sess) flush(false); }, 15000);
+addEventListener('pagehide', () => flush(false));
+// taste vector: sum of unit station vectors weighted by ln(1+seconds)*recency (30-day half-life) + heart bonus - skip penalty
+function tasteVector() {
+  const f = new Float64Array(DIM), now = Date.now() / 1000; let any = false;
+  for (const [i, r] of listened().concat(Object.entries(stats.stations).filter(([, r]) => r.k && !r.s).map(([u, r]) => [uidx.get(u), r]).filter(x => x[0] !== undefined))) {
+    if (i >= NV) continue;
+    const decay = Math.pow(0.5, Math.max(0, now - (r.t || now)) / 86400 / 30);
+    const w = Math.log1p(r.s || 0) * decay + 1.5 * (r.h ? 1 : 0) - 0.7 * Math.min(r.k || 0, 3) * decay;
+    if (!w) continue; any = true;
+    const v = stationVec(i); let n = 0; for (let j = 0; j < DIM; j++) n += v[j] * v[j]; n = Math.sqrt(n) || 1;
+    for (let j = 0; j < DIM; j++) f[j] += w * v[j] / n;
+  }
+  if (!any) return null;
+  let m = 1e-9; for (let j = 0; j < DIM; j++) m = Math.max(m, Math.abs(f[j]));
+  return Int8Array.from(f, x => Math.round(x / m * 127));
+}
+function forYou() {
+  const q = tasteVector(); sel = -1; tagSel = [];
+  $('#title').textContent = '♥ For you';
+  if (!q) { hits = []; $('#meta').textContent = 'Listen to a few stations (10 s or more) and this fills in.'; $('#chips').innerHTML = ''; $('#btns').innerHTML = ''; $('#list').innerHTML = ''; $('#sheet').classList.remove('min'); draw(); return; }
+  const t0 = performance.now(), qn = Math.hypot(...q) || 1;
+  const cand = eng(q, CAND, 0xffffffff);   // same SIMD core as every other query
+  lastMs = performance.now() - t0; status();
+  for (const h of cand) { const r = stats.stations[UUID[h.i]]; h.s = h.s / qn; if (r && (r.s || r.k)) { h.s *= r.k > 1 && r.s < 30 ? 0.3 : 0.7; h.why = r.k > 1 && r.s < 30 ? 'skipped' : 'heard'; } else h.why = 'new'; }
+  cand.sort((a, b) => b.s - a.s || a.i - b.i); hits = cand.slice(0, K); hitSet = new Set(hits.map(h => h.i));
+  $('#meta').textContent = `taste from ${listened().length} station(s) · played stations demoted`;
+  $('#chips').innerHTML = ''; $('#btns').innerHTML = `<button id="bhist">History</button>`; $('#bhist').onclick = history;
+  $('#list').innerHTML = `<div class="sub" style="padding:8px 14px 2px">Recommended</div>` + hits.map(h => rowHTML(h.i, `<span class="pill">${h.why} ${Math.round(h.s * 100)}%</span>`)).join('');
+  $('#sheet').classList.remove('min'); const f = hits.find(h => onmap(h.i)); if (f) centerOn(f.i, Math.max(sc, 1500)); draw();
+}
+const fmtT = s => s >= 3600 ? (s / 3600).toFixed(1) + ' h' : s >= 60 ? Math.round(s / 60) + ' min' : Math.round(s) + ' s';
+function history() {
+  sel = -1; tagSel = []; const L = Object.entries(stats.stations).map(([u, r]) => [uidx.get(u), r, u]).filter(x => x[0] !== undefined).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
+  hits = L.map(([i]) => ({ i, s: 1 })); hitSet = new Set(hits.map(h => h.i));
+  const tot = L.reduce((a, x) => a + (x[1].s || 0), 0);
+  $('#title').textContent = '🕘 History & favourites';
+  $('#meta').textContent = `${L.length} stations · ${fmtT(tot)} listened · ${L.filter(x => x[1].h).length} ♥ · stored only on this device`;
+  $('#chips').innerHTML = '';
+  $('#btns').innerHTML = `<button id="bfy">For you</button><button id="bexp">Export</button><button id="bimp">Import</button><button id="brst">Reset</button>`;
+  $('#bfy').onclick = forYou;
+  $('#bexp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(stats, null, 1)], { type: 'application/json' })); a.download = 'radiomap-stats.json'; a.click(); };
+  $('#bimp').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'application/json,.json'; f.onchange = async () => { try { const j = JSON.parse(await f.files[0].text()); if (!j.stations) throw new Error('not a radiomap stats file');
+    for (const [u, r] of Object.entries(j.stations)) { const o = stats.stations[u]; stats.stations[u] = o ? { s: Math.max(o.s, r.s || 0), n: Math.max(o.n, r.n || 0), k: Math.max(o.k, r.k || 0), t: Math.max(o.t, r.t || 0), h: o.h || r.h || 0 } : { s: r.s || 0, n: r.n || 0, k: r.k || 0, t: r.t || 0, h: r.h || 0 }; }
+    saveStats(); history(); draw(); } catch (e) { alert('Import failed: ' + e.message); } }; f.click(); };
+  $('#brst').onclick = () => { if (confirm('Delete all listening history and hearts on this device?')) { stats = { v: 1, stations: {} }; saveStats(); history(); draw(); } };
+  $('#list').innerHTML = L.length ? L.map(([i, r]) => rowHTML(i, `<span class="pill">${r.h ? '♥ ' : ''}${fmtT(r.s || 0)} · ${r.n}×${r.k ? ' · ' + r.k + ' skip' : ''}</span>`)).join('') : '<div class="sub" style="padding:14px">Nothing yet. Tap a station to play it.</div>';
+  $('#sheet').classList.remove('min'); draw();
+}
+function toggleHeart(i) { const r = rec(i); r.h = r.h ? 0 : 1; if (!r.t) r.t = Math.floor(Date.now() / 1000); saveStats(); const b = $('#bheart'); if (b) b.textContent = r.h ? '♥' : '♡'; draw(); }
+$('#nav').innerHTML = `<button id="nfy">♥ For you</button><button id="nhist">🕘 History</button>`;
+$('#nfy').onclick = forYou; $('#nhist').onclick = history;
+await loadStats();
+
+// audio
+const audio = $('#audio');
+function play(i) {
+  if (sess) flush(true);
+  sess = { i, started: 0, secs: 0, playingNow: false }; const r = rec(i); r.n++; r.t = Math.floor(Date.now() / 1000); saveStats();
+  playing = i; audio.src = urls[i]; audio.play().catch(err => { $('#np').textContent = '⚠ ' + (location.protocol === 'https:' && urls[i].startsWith('http:') ? 'http stream blocked on an https page' : 'cannot play: ' + err.message); });
+  $('#np').textContent = '♪ ' + names[i]; const b = $('#bplay'); if (b && sel === i) b.textContent = '■ Stop'; draw();
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: names[i], artist: stationTags(i).slice(0, 3).map(t => TAGS[t]).join(', ') });
+}
+function stop() { if (sess) flush(true); audio.pause(); audio.removeAttribute('src'); audio.load(); playing = -1; $('#np').textContent = ''; const b = $('#bplay'); if (b && sel >= 0) b.textContent = '▶ Play'; draw(); }
+audio.addEventListener('playing', () => { if (sess && !sess.started) { sess.started = Date.now(); sess.playingNow = true; } });
+for (const ev of ['pause', 'waiting', 'stalled', 'ended']) audio.addEventListener(ev, () => { if (sess && sess.started) { sess.secs += (Date.now() - sess.started) / 1000; sess.started = 0; sess.playingNow = false; } });
+audio.addEventListener('error', () => { if (playing >= 0) $('#np').textContent = '⚠ stream failed: ' + names[playing]; });
+
+// legend
+$('#legend').innerHTML = '<div id="lgt">Legend ▾</div>' + GROUPS.map((g, k) => `<div class="lg" data-g="${k}"><span class="dot" style="background:${PAL[k % PAL.length]}"></span>${esc(g)}</div>`).join('') + `<div class="lg" data-g="255"><span class="dot" style="background:${GREY}"></span>other</div>`;
+$('#legend').classList.add('hide');
+$('#legend').addEventListener('click', e => {
+  if (e.target.id === 'lgt') { $('#legend').classList.toggle('hide'); return; }
+  const l = e.target.closest('.lg'); if (!l) return; const g = +l.dataset.g; hidden.has(g) ? hidden.delete(g) : hidden.add(g); l.classList.toggle('off'); draw();
+});
+
+addEventListener('resize', fit); fit(); status();
+$('#loading').remove();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.RM_EMBED) navigator.serviceWorker.register('sw.js').catch(() => {});
+window.RM = { nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
+})().catch(err => { document.getElementById('loading').innerHTML = '<div style="color:#f66">Failed to load: ' + err.message + '</div>'; console.error(err); });

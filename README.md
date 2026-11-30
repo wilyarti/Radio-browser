@@ -11,12 +11,14 @@ Similarity search runs in the browser with WebAssembly (SIMD where supported). L
 disk will not work, because the page fetches its data files.
 
 **RU / KO gloss (optional, off by default):** on Russian or Korean stations (on phones, or anywhere via the legend
-setting), the **RU** button shows what is being said word by word, with a short English gloss under each
-of the ~2000 most common Russian or Korean words (Korean particles and endings are stripped), karaoke style. It recognises speech on your device (nothing is
-sent anywhere), only while the page is on screen, and delays the audio by about 2 s so the words appear
-as you hear them. It works only for stations whose stream allows audio analysis (CORS). The first time
+setting), the **RU** / **KO** button shows what is being said, with a short English gloss under each
+of the ~2000 most common Russian or Korean words (Korean particles and endings are stripped). Russian is
+word by word (audio delayed 1.8 s). Korean shows each sentence or ~4 s chunk as a line of Hangul plus glosses,
+held until the next one (audio delayed 5 s). It recognises speech on your device (nothing is
+sent anywhere), only while the page is on screen. It works only for stations whose stream allows audio analysis (CORS). The first time
 it downloads, per language, about 49 MB for Russian (speech model 46.2 MB, speech engine 2.4 MB, dictionary 0.14 MB) or
-about 89 MB for Korean (speech model 86.9 MB, dictionary 0.22 MB), cached after that.
+about 89 MB for Korean (speech model 86.9 MB, dictionary 0.22 MB), then keeps the model on the device (IndexedDB,
+verified by hash). History has an **Export log** button for a diagnostics trace if something is wrong.
 
 **Clean voice:** the 🎙 chip ranks stations with clear, isolated speech (from the measured sound
 profile: speech share, signal-to-noise, low noise floor, no music bed, no hum, full bandwidth, pauses).

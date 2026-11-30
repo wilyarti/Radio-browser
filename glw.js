@@ -14,7 +14,7 @@ class Capture extends AudioWorkletProcessor {
       while (this.pos <= 1) {
         if (this.n === 0) this.t0 = currentTime + (i - 1 + this.pos) / sampleRate;
         this.buf[this.n++] = this.prev + (y - this.prev) * this.pos; this.pos += this.step;
-        if (this.n === this.buf.length) { this.port.postMessage({ pcm: this.buf, t0: this.t0 }, [this.buf.buffer]); this.buf = new Float32Array(4000); this.n = 0; }
+        if (this.n === this.buf.length) { let e = 0; for (let i = 0; i < this.n; i++) e += this.buf[i] * this.buf[i]; this.port.postMessage({ pcm: this.buf, t0: this.t0, rms: Math.sqrt(e / this.n) }, [this.buf.buffer]); this.buf = new Float32Array(4000); this.n = 0; }
       }
       this.pos -= 1; this.prev = y;
     }

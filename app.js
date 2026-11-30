@@ -1,8 +1,8 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=c776edc7a3'.slice(3);
+const JS_BUILD = '?v=bdeff6c648'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
-// (HTML/JS), keep the station data cache ('radiomap-assets') and the listening history (IndexedDB), reload fresh.
+// (HTML/JS), keep the station data cache ('radiomap-assets'), Vosk models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
   try { sessionStorage.setItem('radiomap.repair', JSON.stringify({ t: Date.now(), why })); } catch {}
   try { if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch {}
@@ -31,18 +31,93 @@ const GREY = '#4b5262';
 const DIM = 64, K = 20, CAND = 200, W_EXACT = 0.6;   // SIMD top-200 on SVD vectors, then exact tag TF-IDF rerank
 
 // ---------- load ----------
+
+// Diagnostics ring (in memory + IndexedDB), and the persistent store for the large Vosk model archives.
+// Shell updates and rmRepair never touch these databases. Models are verified by sha256 prefix (RM_H) and size.
+const DIAG_CAP = 2000;
+function makeDiag() {
+  const DB = 'radiomap-diag', ST = 'log';
+  let buf = [], saveT = 0, ready = null;
+  const mem = () => { const m = performance.memory, o = { dev: navigator.deviceMemory || 0 };
+    if (m) { o.heap = m.usedJSHeapSize; o.heapLim = m.jsHeapSizeLimit; } return o; };
+  const open = () => ready || (ready = new Promise((res, rej) => {
+    const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore(ST);
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const load = async () => { try { const db = await open(); const e = await new Promise((res, rej) => {
+    const q = db.transaction(ST, 'readonly').objectStore(ST).get('ring'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+    if (Array.isArray(e)) buf = e.slice(-DIAG_CAP); } catch {} };
+  const flush = async () => { try { const db = await open(); await new Promise((res, rej) => {
+    const tx = db.transaction(ST, 'readwrite'); tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error('aborted'));
+    tx.objectStore(ST).put(buf, 'ring'); }); } catch {} };
+  const push = (typ, rec = {}) => {
+    buf.push(Object.assign({ t: Date.now(), typ, v: window.RM_V || '', mem: mem() }, rec));
+    if (buf.length > DIAG_CAP) buf.splice(0, buf.length - DIAG_CAP);
+    clearTimeout(saveT); saveT = setTimeout(flush, 600);
+  };
+  addEventListener('error', e => push('err', { msg: e.message || String(e), stack: (e.error && e.error.stack) || '', src: e.filename || '', line: e.lineno || 0 }));
+  addEventListener('unhandledrejection', e => push('rej', { msg: String((e.reason && e.reason.message) || e.reason), stack: (e.reason && e.reason.stack) || '' }));
+  load();
+  return { push, all: () => buf, flush, dump: () => JSON.stringify({ v: 1, build: window.RM_V || '', t: new Date().toISOString(), entries: buf }, null, 1) };
+}
+const diag = makeDiag();
+const MODEL_FILES = { 'vosk-model-small-ru-0.22.tar.gz': 46236623, 'vosk-model-small-ko-0.22.tar.gz': 86909697, 'vosk.js.gz': 2361385 };
+let modelDB = null;
+const openModelDB = () => modelDB || (modelDB = new Promise((res, rej) => {
+  const r = indexedDB.open('radiomap-models', 1); r.onupgradeneeded = () => r.result.createObjectStore('blobs');
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+async function sha10(u8) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', u8));
+  return [...h].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 10);
+}
+async function modelGet(name, hash) {
+  try {
+    const db = await openModelDB();
+    const rec = await new Promise((res, rej) => { const q = db.transaction('blobs', 'readonly').objectStore('blobs').get(name); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+    if (!rec || rec.hash !== hash || !rec.data) return null;
+    const buf = rec.data instanceof Blob ? await rec.data.arrayBuffer() : rec.data;
+    const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+    const expect = MODEL_FILES[name];
+    if (u8.length !== rec.size || (expect && u8.length !== expect)) return null;
+    if (await sha10(u8) !== hash) return null;
+    return u8;
+  } catch { return null; }
+}
+async function modelPut(name, hash, u8) {
+  try {
+    const db = await openModelDB();
+    await new Promise((res, rej) => {
+      const tx = db.transaction('blobs', 'readwrite');
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error('aborted'));
+      tx.objectStore('blobs').put({ hash, size: u8.length, data: new Blob([u8]) }, name);
+    });
+  } catch (e) { console.warn('radiomap: model store failed', e); }
+}
+
 async function bytesFrom(name, embedKey, onProgress) {
   if (window.RM_EMBED && RM_EMBED[embedKey]) return new Uint8Array(await (await fetch('data:application/octet-stream;base64,' + RM_EMBED[embedKey])).arrayBuffer());
-  const v = (window.RM_H && RM_H[name]) || window.RM_V || Date.now();   // per-file content hash: SW serves it cache-first until the file changes
+  const v = (window.RM_H && RM_H[name]) || window.RM_V || Date.now();   // per-file content hash: SW / IDB until the file itself changes
   const url = new URL(name + '?v=' + v, location.href).href;
+  const expect = MODEL_FILES[name], hash = window.RM_H && RM_H[name];
+  if (expect && hash) {
+    const hit = await modelGet(name, hash);
+    if (hit) { if (onProgress) onProgress(hit.length, hit.length, 'idb'); diag.push('cache', { name, src: 'idb', bytes: hit.length }); return hit; }
+  }
   const r = await fetch(url); if (!r.ok) throw new Error(name + ' ' + r.status); let u8;
-  if (onProgress && r.body) {   // big downloads (RU gloss model): report progress
-    const tot = +r.headers.get('content-length') || 0, rd = r.body.getReader(), parts = []; let n = 0;
-    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; onProgress(n, tot); }
+  if (onProgress && r.body) {
+    const tot = +r.headers.get('content-length') || expect || 0, rd = r.body.getReader(), parts = []; let n = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; onProgress(n, tot, 'net'); }
     u8 = new Uint8Array(n); let at = 0; for (const p of parts) { u8.set(p, at); at += p.length; }
   } else u8 = new Uint8Array(await r.arrayBuffer());
-  // first visit (no service worker in control yet): put the bytes we already have into the SW's asset cache, so the next open is free
-  if (window.RM_H && RM_H[name] && 'caches' in window) caches.open('radiomap-assets').then(async c => { if (await c.match(url)) return;
+  let src = 'net';
+  try { const es = performance.getEntriesByName(url, 'resource'); const last = es[es.length - 1]; if (last && last.transferSize === 0 && last.decodedBodySize > 0) src = 'sw'; } catch {}
+  if (expect && hash) {
+    const okSize = !expect || u8.length === expect, okHash = (await sha10(u8)) === hash;
+    if (okSize && okHash) { await modelPut(name, hash, u8); askPersist('model'); }
+    else console.warn('radiomap: model verify failed', name, u8.length, expect, okHash);
+    diag.push('cache', { name, src, bytes: u8.length, okSize, okHash });
+  }
+  if (window.RM_H && RM_H[name] && 'caches' in window) caches.open('radiomap-assets').then(async c => {
+    if (await c.match(url, { ignoreVary: true })) return;
     const path = new URL(url).pathname; for (const k of await c.keys()) if (new URL(k.url).pathname === path) await c.delete(k);
     await c.put(url, new Response(u8, { headers: { 'Content-Type': name.endsWith('.wasm') ? 'application/wasm' : 'application/gzip' } })); }).catch(() => {});
   return u8;
@@ -746,9 +821,10 @@ function history() { lastView = history; if (CTX) { setCtx(null); drawQF(); }
   $$('#title').textContent = '🕘 History';
   $$('#meta').textContent = `${L.length} stations · ${fmtT(tot)} listened · ${L.filter(x => x[1].h).length} ♥ · stored only on this device`;
   $$('#chips').innerHTML = '';
-  $$('#btns').innerHTML = `<button id="blk">♥ Liked</button><button id="bfy">For you</button><button id="bexp">Export history</button><button id="bimp">Import history</button><button id="bsnd">🎧 Suggested</button><button id="brst">Reset</button>`;
+  $$('#btns').innerHTML = `<button id="blk">♥ Liked</button><button id="bfy">For you</button><button id="bexp">Export history</button><button id="blog">Export log</button><button id="bimp">Import history</button><button id="bsnd">🎧 Suggested</button><button id="brst">Reset</button>`;
   $('#blk').onclick = liked; $('#bfy').onclick = forYou; $('#bsnd').onclick = soundView;
   $('#bexp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(stats, null, 1)], { type: 'application/json' })); a.download = 'radiomap-history-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); };
+  $('#blog').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([diag.dump()], { type: 'application/json' })); a.download = 'radiomap-log-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); };
   $('#bimp').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'application/json,.json'; f.onchange = async () => { try { const j = JSON.parse(await f.files[0].text()); if (!j.stations) throw new Error('not a radiomap stats file');
     for (const [u, r] of Object.entries(j.stations)) { const o = stats.stations[u]; const m = o ? { s: Math.max(o.s, r.s || 0), n: Math.max(o.n, r.n || 0), k: Math.max(o.k, r.k || 0), t: Math.max(o.t, r.t || 0), h: o.h || r.h || 0 } : { s: r.s || 0, n: r.n || 0, k: r.k || 0, t: r.t || 0, h: r.h || 0 };
       if (m.h) { const ht = Math.max((o && o.ht) || 0, r.ht || 0); if (ht) m.ht = ht; }
@@ -1084,8 +1160,10 @@ function rgCorsPlayer() {   // glosses need the CORS player: switch this station
 }
 rg = snd && snd.supported && window.RuGloss ? RuGloss({ snd, el: $$('#gl'), worklet: 'glw.js?v=' + (window.RM_V || 'dev'),
   bytes: n => bytesFrom(n), gunzip,
-  fetchBig: (n, p) => bytesFrom(n, null, (a, t) => p((a / 1e6).toFixed(1) + (t ? ' / ' + (t / 1e6).toFixed(1) : '') + ' MB')),
-  station: () => ({ playing: core.state.state === 'playing', cors: rgCors(), name: core.state.id >= 0 ? names[core.state.id] : '', lang: glLang(core.state.id) }),
+  fetchBig: (n, p) => bytesFrom(n, null, (a, t, src) => p((a / 1e6).toFixed(1) + (t ? ' / ' + (t / 1e6).toFixed(1) : '') + ' MB' + (src && src !== 'net' ? ' (cached)' : ''))),
+  persist: why => askPersist(why), diag,
+  station: () => ({ playing: core.state.state === 'playing', cors: rgCors(), name: core.state.id >= 0 ? names[core.state.id] : '', lang: glLang(core.state.id),
+    uuid: core.state.id >= 0 ? UUID[core.state.id] : '', codec: core.state.id >= 0 ? (CODEC[codec[core.state.id]] || '') : '' }),
   onEnable: () => { const g = snd.graph(true); if (g && g.ctx.state === 'suspended') g.ctx.resume().catch(() => {}); rgCorsPlayer(); },
   onState: () => drawRgBtn(), log: (...a) => console.debug('radiomap:', ...a) }) : null;
 function drawRgBtn() { const b = $('#nprg'); if (!b) return; const i = core.state.id;
@@ -1142,7 +1220,7 @@ addEventListener('resize', fit); fit(); status();
 $$('#loading').remove();
 // service worker is registered from index.html (scope './')
 try { if (localStorage.getItem('radiomap.cv') === '1') setCV(true); } catch {}   // restore the Clean voice chip
-window.RM = { rg: () => rg, isRu, isKo, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const b = document.querySelector(`.qfc[data-k="${k}"]`); if (b && QF !== k) b.click(); if (!k && QF) document.querySelector(`.qfc[data-k="${QF}"]`).click(); }, getQF: () => QF, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
+window.RM = { rg: () => rg, isRu, isKo, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const b = document.querySelector(`.qfc[data-k="${k}"]`); if (b && QF !== k) b.click(); if (!k && QF) document.querySelector(`.qfc[data-k="${QF}"]`).click(); }, getQF: () => QF, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
 })().catch(err => { console.error(err);
   let el = document.getElementById('loading'); if (!el) { el = document.createElement('div'); el.id = 'loading'; document.body.appendChild(el); }
   el.style.cssText += ';position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0e14;color:#cdd6e4;font:15px system-ui,sans-serif;text-align:center;padding:20px';

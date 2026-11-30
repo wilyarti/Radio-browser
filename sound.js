@@ -9,7 +9,7 @@ window.RadioSound = function (o) {
   const strike = key => (cache[key] === -1 || cache[key] === 0 ? 0 : -1);   // first failure -1 (retry next play), second 0
   const supported = !!(window.AudioContext && window.AudioWorkletNode && window.WebAssembly && window.fetch);
   let enabled = supported && localStorage.getItem('radiomap.sound') !== 'off';
-  let ctx = null, src = null, dly = null, ready = null, wl = null, mod = null, node = null, cur = null;
+  let ctx = null, src = null, dly = null, ready = null, wl = null, mod = null, node = null, cur = null, lastSp = null;
   function ensure(force) {
     if (!enabled && !(force && supported)) return null;
     if (!ctx) {
@@ -58,7 +58,7 @@ window.RadioSound = function (o) {
       await ready; if (!mod || !wl || !api.running()) return false;
       api.stop();
       node = new AudioWorkletNode(ctx, 'soundprof', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 2, channelCountMode: 'explicit' });
-      node.port.onmessage = e => { const m = e.data; if (m.type === 'snap') o.onSnap(m.key, m.res, m.vec, m.kind); else if (m.type === 'zeros') o.onZeros(m.key); };
+      node.port.onmessage = e => { const m = e.data; if (m.type === 'snap') { lastSp = m.res[0]; o.onSnap(m.key, m.res, m.vec, m.kind); } else if (m.type === 'zeros') o.onZeros(m.key); };
       node.port.postMessage({ type: 'module', module: mod }); node.port.postMessage({ type: 'start', key });
       src.connect(node); node.connect(ctx.destination);   // outputs silence; keeps the node in the render graph
       cur = key; return true;
@@ -72,13 +72,14 @@ window.RadioSound = function (o) {
       if (!ctx) return;
       if (sec > 0) {   // a fresh delay line: starts silent (no replay of the last seconds), then the delayed programme
         if (dly) { try { src.disconnect(dly); } catch {} try { dly.disconnect(); } catch {} }
-        dly = ctx.createDelay(4); dly.delayTime.value = sec;
+        dly = ctx.createDelay(Math.max(6, sec)); dly.delayTime.value = sec;
         try { src.disconnect(ctx.destination); } catch {} src.connect(dly); dly.connect(ctx.destination);
       } else if (dly) {   // back to live
         try { src.disconnect(dly); } catch {} try { dly.disconnect(); } catch {} dly = null; src.connect(ctx.destination);
       }
     },
     delay: () => dly ? dly.delayTime.value : 0,
+    lastSpeech: () => lastSp,
     httpsOK,
   };
   return api;

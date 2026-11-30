@@ -33,14 +33,17 @@ self.addEventListener('fetch', e => {
   if (u.pathname.endsWith('/version.json')) return;   // always straight to the network
   if (STATIC_RE.test(u.pathname) && u.searchParams.has('v')) {
     e.respondWith(caches.open(ASSETS).then(async c => {
-      const hit = await c.match(req); if (hit) return hit;
+      const hit = await c.match(req, { ignoreVary: true }) || await c.match(u.href, { ignoreVary: true }); if (hit) return hit;
       const r = await fetch(req, { cache: 'no-store' });
-      if (r.ok) {   // keep only the newest version of each file
+      // vosk-model archives are ~50–87 MB: the page stores them in IndexedDB. Do not tee them into
+      // Cache Storage here (cloning a huge body can fail the page fetch). Smaller static files still cache.
+      if (r.ok && !/vosk-model/.test(u.pathname)) {
+        const copy = r.clone();
         const old = (await c.keys()).filter(k => new URL(k.url).pathname === u.pathname);
-        await Promise.all(old.map(k => c.delete(k))); await c.put(req, r.clone());
+        Promise.all(old.map(k => c.delete(k))).then(() => c.put(req, copy)).catch(() => {});
       }
       return r;
-    }).catch(() => caches.match(req, { ignoreSearch: true })));
+    }).catch(async () => (await caches.match(req, { ignoreSearch: true, ignoreVary: true })) || fetch(req, { cache: 'no-store' })));
     return;
   }
   if (req.mode === 'navigate') {   // the page: fresh from the origin (past any CDN copy), cached page only offline

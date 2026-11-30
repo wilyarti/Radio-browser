@@ -1,15 +1,27 @@
 // Service worker.
 //  - Big static assets (wasm, station data, icons) carry a per-file content hash (?v=<hash>): served CACHE-FIRST
 //    from 'radiomap-assets', keyed on the full versioned URL, so the 3.5 MB data is downloaded once per change.
-//  - Everything else of this site (HTML, JS, manifest, version.json): NETWORK-FIRST with cache: 'no-store';
-//    the cache is only a fallback when offline. version.json is never cached.
-//  - Radio streams (cross-origin, audio, Range requests) are never touched.
+//  - The shell (HTML, JS, manifest): NETWORK-FIRST with cache: 'no-store'; the cache is only used when offline.
+//    The page is fetched with a cache-busting query so a CDN edge can't hand back an index.html from an older deploy,
+//    and versioned scripts (?v=<build>, same build as the HTML that asked for them) are only ever answered offline by
+//    that exact build's copy, so a stale shell is never paired with newer JS (or the reverse). The install step stores
+//    one consistent set (page + scripts of this worker's build). app.js also checks its build against the page's.
+//  - version.json is never cached. Radio streams (cross-origin, audio, Range requests) are never touched.
 const V = new URL(self.location.href).searchParams.get('v') || 'dev';
 const SHELL = 'radiomap-' + V, ASSETS = 'radiomap-assets';
-const STATIC_RE = /\.(wasm|gz|png)$/;
+const STATIC_RE = /\.(wasm|gz|png)$/, CODE = ['radiocore.js', 'sound.js', 'app.js', 'spw.js', 'manifest.webmanifest'];
+const bust = u => { const x = new URL(u); x.searchParams.set('sw', Date.now().toString(36)); return x.href; };
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(SHELL).then(c => fetch('./', { cache: 'no-store' }).then(r => r.ok && c.put('./', r)).catch(() => {})));
+  e.waitUntil(caches.open(SHELL).then(async c => {
+    try {
+      const page = await fetch(bust(new URL('./', self.location.href).href), { cache: 'no-store' });
+      if (!page.ok) return; const html = await page.clone().text();
+      if (V !== 'dev' && !html.includes(`window.RM_V = "${V}"`)) return;   // the page is from another deploy: don't store a mixed set
+      await c.put('./', page);
+      await Promise.all(CODE.map(f => fetch(`${f}?v=${V}`, { cache: 'no-store' }).then(r => r.ok && c.put(`${f}?v=${V}`, r))));
+    } catch {}
+  }));
 });
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(ks => Promise.all(ks.filter(k => k.startsWith('radiomap-') && k !== SHELL && k !== ASSETS).map(k => caches.delete(k))))
@@ -31,8 +43,16 @@ self.addEventListener('fetch', e => {
     }).catch(() => caches.match(req, { ignoreSearch: true })));
     return;
   }
+  if (req.mode === 'navigate') {   // the page: fresh from the origin (past any CDN copy), cached page only offline
+    e.respondWith(fetch(bust(req.url), { cache: 'no-store', credentials: 'same-origin' }).then(r => {
+      if (r.ok) { const c = r.clone(); caches.open(SHELL).then(k => k.put('./', c)); }
+      return r;
+    }).catch(() => caches.match('./').then(r => r || Response.error())));
+    return;
+  }
   e.respondWith(fetch(req, { cache: 'no-store' }).then(r => {
-    if (r.ok) { const c = r.clone(); caches.open(SHELL).then(k => k.put(req, c)); }
+    if (r.ok && u.searchParams.has('v')) { const c = r.clone(); caches.open(SHELL).then(k => k.put(req, c)); }
     return r;
-  }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./'))));
+  }).catch(async () => (await caches.match(req)) ||   // offline: this exact build's script or nothing
+    (u.searchParams.has('v') ? Response.error() : (await caches.match(req, { ignoreSearch: true })) || Response.error())));
 });

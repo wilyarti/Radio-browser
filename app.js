@@ -1,7 +1,31 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
+// build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
+const JS_BUILD = '?v=b380a82201'.slice(3);
+// Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
+// (HTML/JS), keep the station data cache ('radiomap-assets') and the listening history (IndexedDB), reload fresh.
+async function rmRepair(why) {
+  try { sessionStorage.setItem('radiomap.repair', JSON.stringify({ t: Date.now(), why })); } catch {}
+  try { if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch {}
+  try { if ('caches' in window) for (const k of await caches.keys()) if (k.startsWith('radiomap-') && k !== 'radiomap-assets') await caches.delete(k); } catch {}
+  location.replace(location.pathname + '?fresh=' + Date.now());   // the query also misses any CDN copy of a stale index.html
+}
+const rmRecentRepair = () => { try { const r = JSON.parse(sessionStorage.getItem('radiomap.repair') || 'null'); return r && Date.now() - r.t < 120000; } catch { return false; } };
+if (/[?&]fresh=/.test(location.search)) try { history.replaceState(null, '', location.pathname + location.hash); } catch {}
 (async function () {
 'use strict';
+// HTML and JS from different deploys (a stale CDN/offline copy of index.html with a fresh app.js, or the reverse):
+// one guarded repair + reload; if it is still mixed after that, carry on with the guards below rather than stopping.
+if (window.RM_V && JS_BUILD !== '0000000000' && window.RM_V !== JS_BUILD) {
+  if (!rmRecentRepair()) { console.warn('radiomap: page', window.RM_V, 'vs script', JS_BUILD, '-> repair + reload'); await rmRepair('build ' + window.RM_V + ' != ' + JS_BUILD); return; }
+  console.warn('radiomap: still mixed builds after a reload (page', window.RM_V, 'script', JS_BUILD + '), continuing');
+}
 const $ = s => document.querySelector(s);
+// static shell elements: never null. If index.html is from another build and lacks one, a detached stand-in keeps init
+// going (audio elements are created for real, since playback needs them).
+const $$ = s => { const e = document.querySelector(s); if (e) return e; console.warn('radiomap: page has no', s);
+  const id = s.slice(1), a = id === 'audio' || id === 'audiox', n = document.createElement(a ? 'audio' : 'div'); n.id = id;
+  if (a) { n.preload = 'none'; if (id === 'audiox') n.crossOrigin = 'anonymous'; document.body.appendChild(n); } else n.hidden = true;
+  return n; };
 const PAL = ['#ff7eb6','#4da3ff','#ff4d4d','#ffcf3f','#3fe0c5','#9b8cff','#ff9f43','#c8d6e5','#f368e0','#7bed9f','#2ed573','#1dd1a1','#a4b0be','#e1b12c'];
 const GREY = '#4b5262';
 const DIM = 64, K = 20, CAND = 200, W_EXACT = 0.6;   // SIMD top-200 on SVD vectors, then exact tag TF-IDF rerank
@@ -108,7 +132,7 @@ function tagQuery(ids) {
 }
 
 // ---------- map ----------
-const cv = $('#map'), ctx = cv.getContext('2d');
+const cv = $$('#map'), ctx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1, sc = 1, ox = 0, oy = 0;
 const wx = new Float32Array(N), wy = new Float32Array(N);
 for (let i = 0; i < N; i++) { wx[i] = xy[2 * i] / 65535; wy[i] = xy[2 * i + 1] / 65535; }
@@ -187,7 +211,7 @@ function render() {
 }
 // pan / pinch / wheel / tap
 const ptrs = new Map(); let moved = false, pinch0 = null;
-cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false; pinch0 = null; $('#sugg').style.display = 'none'; $('#q').blur(); });
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false; pinch0 = null; $$('#sugg').style.display = 'none'; $$('#q').blur(); });
 cv.addEventListener('pointermove', e => {
   if (!ptrs.has(e.pointerId)) return; const p = ptrs.get(e.pointerId);
   if (ptrs.size === 1) { const dx = e.clientX - p.x, dy = e.clientY - p.y; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; if (moved) { ox += dx; oy += dy; p.x = e.clientX; p.y = e.clientY; draw(); } }
@@ -264,10 +288,10 @@ function runQuery(q, excl, qtags, qstation = -1) {
   cand.sort((a, b) => b.s - a.s || a.i - b.i);
   lastMs = performance.now() - t0; status(); return cand.slice(0, K);
 }
-function status() { $('#status').textContent = `${N.toLocaleString()} stations · ${backendName}` + (lastMs ? ` · query ${lastMs.toFixed(2)} ms` : ''); }
-function showList(title) { $('#tabs').innerHTML = ''; tabState = null; setSource((sel >= 0 && !hitSet.has(sel) ? [sel] : []).concat(hits.map(h => h.i)), $('#title').textContent);
-  $('#list').innerHTML = `<div class="sub" style="padding:8px 14px 2px">${title}</div>` + hits.map(h => rowHTML(h.i, `<span class="pill${h.art ? ' artp' : ''}">${h.art ? 'artist ' : ''}${Math.min(100, Math.max(0, Math.round(h.s * 100)))}%</span>`, h.shared)).join('');
-  $('#sheet').classList.remove('min');
+function status() { $$('#status').textContent = `${N.toLocaleString()} stations · ${backendName}` + (lastMs ? ` · query ${lastMs.toFixed(2)} ms` : ''); }
+function showList(title) { $$('#tabs').innerHTML = ''; tabState = null; setSource((sel >= 0 && !hitSet.has(sel) ? [sel] : []).concat(hits.map(h => h.i)), $$('#title').textContent);
+  $$('#list').innerHTML = `<div class="sub" style="padding:8px 14px 2px">${title}</div>` + hits.map(h => rowHTML(h.i, `<span class="pill${h.art ? ' artp' : ''}">${h.art ? 'artist ' : ''}${Math.min(100, Math.max(0, Math.round(h.s * 100)))}%</span>`, h.shared)).join('');
+  $$('#sheet').classList.remove('min');
 }
 function selectStation(i, center) {
   sel = i; tagSel = [];
@@ -278,13 +302,13 @@ function selectStation(i, center) {
     hits = facetSearch(pq, K + 1).hits.filter(h => h.i !== i).slice(0, K);
   }
   hitSet = new Set(hits.map(h => h.i));
-  $('#title').textContent = names[i];
+  $$('#title').textContent = names[i];
   const na = A ? artoff[i + 1] - artoff[i] : 0;
-  $('#meta').textContent = [CNAME[cc[i]] || cc[i], (LI[i] || []).map(l => LANGV[l]).join('/'), CODEC[codec[i]] + ' ' + bitrate[i] + 'k', clicks[i] + ' clicks', grp[i] < 255 ? GROUPS[grp[i]] : '', A ? (na ? `🎤 ${na} sampled artist${na > 1 ? 's' : ''}` : 'no artist data yet') : ''].filter(Boolean).join(' · ');
-  $('#chips').innerHTML = stationTags(i).map(t => `<span class="chip" data-t="${t}">${esc(TAGS[t])}</span>`).join('')
+  $$('#meta').textContent = [CNAME[cc[i]] || cc[i], (LI[i] || []).map(l => LANGV[l]).join('/'), CODEC[codec[i]] + ' ' + bitrate[i] + 'k', clicks[i] + ' clicks', grp[i] < 255 ? GROUPS[grp[i]] : '', A ? (na ? `🎤 ${na} sampled artist${na > 1 ? 's' : ''}` : 'no artist data yet') : ''].filter(Boolean).join(' · ');
+  $$('#chips').innerHTML = stationTags(i).map(t => `<span class="chip" data-t="${t}">${esc(TAGS[t])}</span>`).join('')
     + stationArts(i).map(a => `<span class="chip achip" data-a="${a}">🎤 ${esc(ARTISTS[a])}</span>`).join('');
   const rr = stats.stations[UUID[i]];
-  $('#btns').innerHTML = `<button class="play" id="bplay">${playing === i ? '■ Stop' : '▶ Play'}</button><button id="bheart">${rr && rr.h ? '♥' : '♡'}</button>` + (onmap(i) ? `<button id="bcenter">Show on map</button>` : `<span class="sub" style="align-self:center">untagged · not on map</span>`);
+  $$('#btns').innerHTML = `<button class="play" id="bplay">${playing === i ? '■ Stop' : '▶ Play'}</button><button id="bheart">${rr && rr.h ? '♥' : '♡'}</button>` + (onmap(i) ? `<button id="bcenter">Show on map</button>` : `<span class="sub" style="align-self:center">untagged · not on map</span>`);
   $('#bplay').onclick = () => playing === i ? stop() : playFromList(i);
   $('#bheart').onclick = () => toggleHeart(i);
   if (onmap(i)) $('#bcenter').onclick = () => centerOn(i, 3000);
@@ -293,12 +317,12 @@ function selectStation(i, center) {
 }
 function selectTags(ids) { lastView = () => selectTags(ids); if (CTX) { setCtx(null); drawQF(); }
   sel = -1; tagSel = ids; hits = runQuery(tagQuery(ids), 0xffffffff, ids); hitSet = new Set(hits.map(h => h.i));
-  $('#title').textContent = ids.map(t => TAGS[t]).join(' + ');
-  $('#meta').textContent = `${ids.map(t => tagdf[t] + ' tagged ' + TAGS[t]).join(', ')} · tap a chip to add/remove`;
+  $$('#title').textContent = ids.map(t => TAGS[t]).join(' + ');
+  $$('#meta').textContent = `${ids.map(t => tagdf[t] + ' tagged ' + TAGS[t]).join(', ')} · tap a chip to add/remove`;
   const related = new Map(); for (const h of hits) for (const t of stationTags(h.i)) if (!ids.includes(t)) related.set(t, (related.get(t) || 0) + 1);
   const rel = [...related].sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => x[0]);
-  $('#chips').innerHTML = ids.map(t => `<span class="chip on" data-t="${t}">${esc(TAGS[t])} ✕</span>`).join('') + rel.map(t => `<span class="chip" data-t="${t}">+ ${esc(TAGS[t])}</span>`).join('');
-  $('#btns').innerHTML = hits.length ? `<button class="play" id="bplay">▶ Play top match</button>` : '';
+  $$('#chips').innerHTML = ids.map(t => `<span class="chip on" data-t="${t}">${esc(TAGS[t])} ✕</span>`).join('') + rel.map(t => `<span class="chip" data-t="${t}">+ ${esc(TAGS[t])}</span>`).join('');
+  $$('#btns').innerHTML = hits.length ? `<button class="play" id="bplay">▶ Play top match</button>` : '';
   if (hits.length) $('#bplay').onclick = () => playFromList(hits[0].i);
   showList('Best matches');
   if (hits.length) centerOn(hits[0].i, Math.max(sc, 1500));
@@ -309,13 +333,13 @@ function selectArtist(a) {   // stations that played this artist, most plays the
   hits = artPost[a].map(i => { let n = 0; for (let p = artoff[i]; p < artoff[i + 1]; p++) if (artids[p] === a) n = artcnt[p]; return { i, s: n, shared: [a], art: 1 }; })
     .sort((x, y) => y.s - x.s || x.i - y.i).slice(0, K).map(h => ({ ...h, s: 1 }));
   hitSet = new Set(hits.map(h => h.i));
-  $('#title').textContent = '🎤 ' + ARTISTS[a];
-  $('#meta').textContent = `heard on ${artdf[a]} station${artdf[a] > 1 ? 's' : ''} so far (ICY sampler)`;
-  $('#chips').innerHTML = ''; $('#btns').innerHTML = hits.length ? `<button class="play" id="bplay">▶ Play first</button>` : '';
+  $$('#title').textContent = '🎤 ' + ARTISTS[a];
+  $$('#meta').textContent = `heard on ${artdf[a]} station${artdf[a] > 1 ? 's' : ''} so far (ICY sampler)`;
+  $$('#chips').innerHTML = ''; $$('#btns').innerHTML = hits.length ? `<button class="play" id="bplay">▶ Play first</button>` : '';
   if (hits.length) $('#bplay').onclick = () => playFromList(hits[0].i);
   showList('Stations that played ' + esc(ARTISTS[a])); if (hits.length) centerOn(hits[0].i, Math.max(sc, 1500)); draw();
 }
-$('#chips').addEventListener('click', e => {
+$$('#chips').addEventListener('click', e => {
   const c = e.target.closest('.chip'); if (!c) return;
   if (c.dataset.a !== undefined) { selectArtist(+c.dataset.a); return; }
   const t = +c.dataset.t;
@@ -324,14 +348,14 @@ $('#chips').addEventListener('click', e => {
 });
 // tapping a row: play it and move the queue position there (the queue = the list it was tapped in; never rebuilt).
 // 'Start mix': the old behaviour - a new queue of related stations seeded from that station.
-$('#list').addEventListener('click', e => {
+$$('#list').addEventListener('click', e => {
   const m = e.target.closest('.mix'); if (m) { e.stopPropagation(); startMix(+m.dataset.mix); return; }
   const r = e.target.closest('.row'); if (!r) return; playFromList(+r.dataset.i); });
 function playFromList(i) { if (curSrc[0].includes(i) && coreRef) coreRef.setSource(curSrc[0], curSrc[1]); play(i); }
 function startMix(i) { selectStation(i, true); if (coreRef) coreRef.setSource(curSrc[0], 'mix: ' + names[i]); play(i); }
-$('#chips').addEventListener('click', e => { const c = e.target.closest('.chip[data-code]'); if (!c) return; const k = c.dataset.code;
+$$('#chips').addEventListener('click', e => { const c = e.target.closest('.chip[data-code]'); if (!c) return; const k = c.dataset.code;
   NARROW[k] = (NARROW[k] || 'lang') === 'lang' ? 'cc' : 'lang'; if (lastFacetText) runFacet(lastFacetText); });
-$('#grab').onclick = $('#head').onclick = e => { if (e.target.closest('button,.chip')) return; $('#sheet').classList.toggle('min'); };
+$$('#grab').onclick = $$('#head').onclick = e => { if (e.target.closest('button,.chip')) return; $$('#sheet').classList.toggle('min'); };
 
 // ---------- exhaustive name search, paged lists, tabs ----------
 // every station whose folded name (or one of its tags) contains the query, sorted: name-prefix, then popularity
@@ -349,28 +373,28 @@ function nameMatches(text) {
   return out.map(x => x[1]);
 }
 function pagedList(title, items, rowFn, page = 100) {   // render `page` rows at a time with a "show more" button
-  let shown = 0; const el = $('#list'); setSource(items.map(x => typeof x === 'number' ? x : x.i), $('#title').textContent);
+  let shown = 0; const el = $$('#list'); setSource(items.map(x => typeof x === 'number' ? x : x.i), $$('#title').textContent);
   el.innerHTML = `<div class="sub" style="padding:8px 14px 2px">${title}</div><div id="rows"></div>`;
   const more = () => {
     const rows = el.querySelector('#rows'); const old = el.querySelector('.more'); if (old) old.remove();
     rows.insertAdjacentHTML('beforeend', items.slice(shown, shown + page).map(rowFn).join('')); shown = Math.min(items.length, shown + page);
     if (shown < items.length) { el.insertAdjacentHTML('beforeend', `<button class="more">Show ${Math.min(page, items.length - shown)} more (${items.length - shown} left)</button>`); el.querySelector('.more').onclick = more; }
   };
-  more(); $('#sheet').classList.remove('min');
+  more(); $$('#sheet').classList.remove('min');
 }
 let tabState = null;
 function setTabs(tabs, active = 0) {   // tabs: [{label, show()}]
   tabState = tabs;
-  $('#tabs').innerHTML = tabs.length > 1 ? tabs.map((t, k) => `<span class="tab${k === active ? ' on' : ''}" data-k="${k}">${esc(t.label)}</span>`).join('') : '';
+  $$('#tabs').innerHTML = tabs.length > 1 ? tabs.map((t, k) => `<span class="tab${k === active ? ' on' : ''}" data-k="${k}">${esc(t.label)}</span>`).join('') : '';
   if (tabs[active]) tabs[active].show();
 }
-$('#tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t || !tabState) return; setTabs(tabState, +t.dataset.k); });
+$$('#tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t || !tabState) return; setTabs(tabState, +t.dataset.k); });
 function showAllNames(text) { lastView = () => showAllNames(text); if (CTX) { setCtx(null); drawQF(); }
   const all = nameMatches(text); sel = -1; tagSel = [];
   hits = all.slice(0, 200).map(i => ({ i, s: 1 })); hitSet = new Set(hits.map(h => h.i));
-  $('#title').textContent = `“${text.trim()}”`;
-  $('#meta').textContent = `${all.length} station${all.length === 1 ? '' : 's'} match by name or tag · ${all.filter(i => !onmap(i)).length} not on the map (untagged)`;
-  $('#chips').innerHTML = ''; $('#btns').innerHTML = all.length ? `<button class="play" id="bplay">▶ Play first</button>` : '';
+  $$('#title').textContent = `“${text.trim()}”`;
+  $$('#meta').textContent = `${all.length} station${all.length === 1 ? '' : 's'} match by name or tag · ${all.filter(i => !onmap(i)).length} not on the map (untagged)`;
+  $$('#chips').innerHTML = ''; $$('#btns').innerHTML = all.length ? `<button class="play" id="bplay">▶ Play first</button>` : '';
   if (all.length) $('#bplay').onclick = () => playFromList(all[0]);
   const tabs = [{ label: `Name matches (${all.length})`, show: () => pagedList(`Every station matching “${esc(text.trim())}”, most popular first`, all, i => rowHTML(i, onmap(i) ? '' : '<span class="pill">off-map</span>')) }];
   const seed = all.find(i => i < NV);
@@ -381,7 +405,7 @@ function showAllNames(text) { lastView = () => showAllNames(text); if (CTX) { se
 }
 
 // search box
-const q = $('#q'), sugg = $('#sugg'); let st = 0;
+const q = $$('#q'), sugg = $$('#sugg'); let st = 0;
 q.addEventListener('input', () => { clearTimeout(st); st = setTimeout(suggest, 80); });
 q.addEventListener('focus', suggest);
 q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitQuery(); } });
@@ -649,13 +673,13 @@ function runFacet(text) { lastFacetText = text;
   lastView = () => runFacet(text); setCtx(pq, text); drawQF();
   const r = facetSearch(pq, 1e9);
   sel = -1; tagSel = []; hits = r.hits; hitSet = new Set(hits.map(h => h.i));
-  $('#title').textContent = '🔎 ' + text;
-  $('#meta').textContent = `${r.matched} match${r.matched === 1 ? '' : 'es'}` + (pq.groups.length || pq.words.length ? ` of ${r.total} in filter` : '') + ` · ${hits.filter(h => !onmap(h.i)).length} untagged (not on map)`;
-  $('#chips').innerHTML = pq.labels.map(([k, v, code]) => `<span class="chip${code ? ' tap' : ''}"${code ? ` data-code="${esc(code)}" title="tap: language only / country only / both"` : ''}><b>${esc(k)}</b> ${esc(v)}</span>`).join('') + pq.words.map(w => `<span class="chip"><b>name</b> ${esc(w)}</span>`).join('');
-  $('#btns').innerHTML = hits.length ? `<button class="play" id="bplay">▶ Play top match</button>` : '';
+  $$('#title').textContent = '🔎 ' + text;
+  $$('#meta').textContent = `${r.matched} match${r.matched === 1 ? '' : 'es'}` + (pq.groups.length || pq.words.length ? ` of ${r.total} in filter` : '') + ` · ${hits.filter(h => !onmap(h.i)).length} untagged (not on map)`;
+  $$('#chips').innerHTML = pq.labels.map(([k, v, code]) => `<span class="chip${code ? ' tap' : ''}"${code ? ` data-code="${esc(code)}" title="tap: language only / country only / both"` : ''}><b>${esc(k)}</b> ${esc(v)}</span>`).join('') + pq.words.map(w => `<span class="chip"><b>name</b> ${esc(w)}</span>`).join('');
+  $$('#btns').innerHTML = hits.length ? `<button class="play" id="bplay">▶ Play top match</button>` : '';
   if (hits.length) $('#bplay').onclick = () => playFromList(hits[0].i);
   const all = hits; hits = all.slice(0, 200); hitSet = new Set(hits.map(h => h.i));
-  $('#tabs').innerHTML = ''; tabState = null;
+  $$('#tabs').innerHTML = ''; tabState = null;
   pagedList(`Results (${all.length})`, all, h => rowHTML(h.i, `<span class="pill">${h.why ? esc(h.why) : ''}${onmap(h.i) ? '' : ' · off-map'}</span>`));
   const first = hits.find(h => onmap(h.i)); if (first) centerOn(first.i, Math.max(sc, 1500)); draw();
 }
@@ -696,27 +720,27 @@ function tasteVector() {
 }
 function forYou() { lastView = forYou; if (CTX) { setCtx(null); drawQF(); }
   const q = tasteVector(); sel = -1; tagSel = [];
-  $('#title').textContent = '♥ For you';
-  if (!q) { hits = []; $('#meta').textContent = 'Listen to a few stations (10 s or more) and this fills in.'; $('#chips').innerHTML = ''; $('#btns').innerHTML = ''; $('#list').innerHTML = ''; $('#sheet').classList.remove('min'); draw(); return; }
+  $$('#title').textContent = '♥ For you';
+  if (!q) { hits = []; $$('#meta').textContent = 'Listen to a few stations (10 s or more) and this fills in.'; $$('#chips').innerHTML = ''; $$('#btns').innerHTML = ''; $$('#list').innerHTML = ''; $$('#sheet').classList.remove('min'); draw(); return; }
   const t0 = performance.now(), qn = Math.hypot(...q) || 1;
   const cand = eng(q, CAND, 0xffffffff).filter(h => passQF(h.i));   // same SIMD core as every other query
   lastMs = performance.now() - t0; status();
   for (const h of cand) { const r = stats.stations[UUID[h.i]]; h.s = h.s / qn; if (r && (r.s || r.k)) { h.s *= r.k > 1 && r.s < 30 ? 0.3 : 0.7; h.why = r.k > 1 && r.s < 30 ? 'skipped' : 'heard'; } else h.why = 'new'; }
   cand.sort((a, b) => b.s - a.s || a.i - b.i); hits = cand.slice(0, K); hitSet = new Set(hits.map(h => h.i)); setSource(hits.map(h => h.i), 'For you');
-  $('#meta').textContent = `taste from ${listened().length} station(s) · played stations demoted`;
-  $('#chips').innerHTML = ''; $('#btns').innerHTML = `<button id="bhist">History</button><button id="bsnd">🎧 Sounds like your favourites</button>`; $('#bhist').onclick = history; $('#bsnd').onclick = soundView;
-  $('#list').innerHTML = `<div class="sub" style="padding:8px 14px 2px">Recommended</div>` + hits.map(h => rowHTML(h.i, `<span class="pill">${h.why} ${Math.round(h.s * 100)}%</span>`)).join('');
-  $('#sheet').classList.remove('min'); const f = hits.find(h => onmap(h.i)); if (f) centerOn(f.i, Math.max(sc, 1500)); draw();
+  $$('#meta').textContent = `taste from ${listened().length} station(s) · played stations demoted`;
+  $$('#chips').innerHTML = ''; $$('#btns').innerHTML = `<button id="bhist">History</button><button id="bsnd">🎧 Sounds like your favourites</button>`; $('#bhist').onclick = history; $('#bsnd').onclick = soundView;
+  $$('#list').innerHTML = `<div class="sub" style="padding:8px 14px 2px">Recommended</div>` + hits.map(h => rowHTML(h.i, `<span class="pill">${h.why} ${Math.round(h.s * 100)}%</span>`)).join('');
+  $$('#sheet').classList.remove('min'); const f = hits.find(h => onmap(h.i)); if (f) centerOn(f.i, Math.max(sc, 1500)); draw();
 }
 const fmtT = s => s >= 3600 ? (s / 3600).toFixed(1) + ' h' : s >= 60 ? Math.round(s / 60) + ' min' : Math.round(s) + ' s';
 function history() { lastView = history; if (CTX) { setCtx(null); drawQF(); }
   sel = -1; tagSel = []; const L = Object.entries(stats.stations).map(([u, r]) => [uidx.get(u), r, u]).filter(x => x[0] !== undefined).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
   hits = L.map(([i]) => ({ i, s: 1 })); hitSet = new Set(hits.map(h => h.i)); setSource(hits.map(h => h.i), 'history');
   const tot = L.reduce((a, x) => a + (x[1].s || 0), 0);
-  $('#title').textContent = '🕘 History & favourites';
-  $('#meta').textContent = `${L.length} stations · ${fmtT(tot)} listened · ${L.filter(x => x[1].h).length} ♥ · stored only on this device`;
-  $('#chips').innerHTML = '';
-  $('#btns').innerHTML = `<button id="bfy">For you</button><button id="bexp">Export history</button><button id="bimp">Import history</button><button id="bsnd">🎧 Sounds like your favourites</button><button id="brst">Reset</button>`;
+  $$('#title').textContent = '🕘 History & favourites';
+  $$('#meta').textContent = `${L.length} stations · ${fmtT(tot)} listened · ${L.filter(x => x[1].h).length} ♥ · stored only on this device`;
+  $$('#chips').innerHTML = '';
+  $$('#btns').innerHTML = `<button id="bfy">For you</button><button id="bexp">Export history</button><button id="bimp">Import history</button><button id="bsnd">🎧 Sounds like your favourites</button><button id="brst">Reset</button>`;
   $('#bfy').onclick = forYou; $('#bsnd').onclick = soundView;
   $('#bexp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(stats, null, 1)], { type: 'application/json' })); a.download = 'radiomap-history-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); };
   $('#bimp').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'application/json,.json'; f.onchange = async () => { try { const j = JSON.parse(await f.files[0].text()); if (!j.stations) throw new Error('not a radiomap stats file');
@@ -726,28 +750,28 @@ function history() { lastView = history; if (CTX) { setCtx(null); drawQF(); }
       stats.stations[u] = m; }
     saveStats(); history(); draw(); } catch (e) { alert('Import failed: ' + e.message); } }; f.click(); };
   $('#brst').onclick = () => { if (confirm('Delete all listening history and hearts on this device?')) { stats = { v: 1, stations: {} }; saveStats(); history(); draw(); } };
-  $('#list').innerHTML = L.length ? L.map(([i, r]) => rowHTML(i, `<span class="pill">${r.h ? '♥ ' : ''}${fmtT(r.s || 0)} · ${r.n}×${r.k ? ' · ' + r.k + ' skip' : ''}</span>`)).join('') : '<div class="sub" style="padding:14px">Nothing yet. Tap a station to play it.</div>';
-  $('#sheet').classList.remove('min'); draw();
+  $$('#list').innerHTML = L.length ? L.map(([i, r]) => rowHTML(i, `<span class="pill">${r.h ? '♥ ' : ''}${fmtT(r.s || 0)} · ${r.n}×${r.k ? ' · ' + r.k + ' skip' : ''}</span>`)).join('') : '<div class="sub" style="padding:14px">Nothing yet. Tap a station to play it.</div>';
+  $$('#sheet').classList.remove('min'); draw();
 }
 function toggleHeart(i) { if (i < 0) return; const r = rec(i); r.h = r.h ? 0 : 1; if (!r.t) r.t = Math.floor(Date.now() / 1000); saveStats();
   if (r.h) askPersist('favourite');
   const b = $('#bheart'); if (b && sel === i) b.textContent = r.h ? '♥' : '♡';
   for (const nm of document.querySelectorAll(`#list .row[data-i="${i}"] .nm`)) { const t = nm.firstChild; if (t && t.nodeType === 3) t.nodeValue = (r.h ? '♥ ' : '') + names[i]; }
   if (lastView === history) for (const p of document.querySelectorAll(`#list .row[data-i="${i}"] .pill`)) p.textContent = (r.h ? '♥ ' : '') + p.textContent.replace(/^♥ /, '');
-  if (lastView === history) $('#meta').textContent = $('#meta').textContent.replace(/\d+ ♥/, Object.values(stats.stations).filter(x => x.h).length + ' ♥');
+  if (lastView === history) $$('#meta').textContent = $$('#meta').textContent.replace(/\d+ ♥/, Object.values(stats.stations).filter(x => x.h).length + ' ♥');
   drawNpHeart(); draw(); }
-function drawNpHeart() { const b = $('#npheart'); if (!b) return; const i = coreRef ? coreRef.state.id : -1, r = i >= 0 ? stats.stations[UUID[i]] : null, on = !!(r && r.h);
+function drawNpHeart() { const b = $$('#npheart'); if (!b) return; const i = coreRef ? coreRef.state.id : -1, r = i >= 0 ? stats.stations[UUID[i]] : null, on = !!(r && r.h);
   b.textContent = on ? '♥' : '♡'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Remove from favourites' : 'Add to favourites'); }
-$('#nav').innerHTML = `<button id="nfy">♥ For you</button><button id="nhist">🕘 History</button>`;
+$$('#nav').innerHTML = `<button id="nfy">♥ For you</button><button id="nhist">🕘 History</button>`;
 $('#nfy').onclick = forYou; $('#nhist').onclick = history;
 const QFS = [['talk', 'Talk only'], ['news', 'News'], ['sport', 'Sport'], ['music', 'Music']];
 const RGN = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; } })();
 const ccName = c => { try { if (RGN && /^[A-Z]{2}$/.test(c)) { const n = RGN.of(c); if (n && n !== c) return n; } } catch {} return CNAME[c] || c || '?'; };
 function drawQF() {
-  $('#qf').innerHTML = `<button class="qfc${FIL.cc.length ? ' on' : ''}" data-pick="cc">🌍 Country${FIL.cc.length ? ' (' + FIL.cc.length + ')' : ''} ▾</button>`
+  $$('#qf').innerHTML = `<button class="qfc${FIL.cc.length ? ' on' : ''}" data-pick="cc">🌍 Country${FIL.cc.length ? ' (' + FIL.cc.length + ')' : ''} ▾</button>`
     + `<button class="qfc${FIL.lang.length ? ' on' : ''}" data-pick="lang">🗣 Language${FIL.lang.length ? ' (' + FIL.lang.length + ')' : ''} ▾</button>`
     + QFS.map(([k, l]) => `<button class="qfc${QF === k ? ' on' : ''}" data-k="${k}">${l}</button>`).join('');
-  $('#qfa').innerHTML = FIL.cc.map(c => `<button class="qfx" data-rc="${esc(c)}">${flag(c)} ${esc(ccName(c))} ✕</button>`).join('')
+  $$('#qfa').innerHTML = FIL.cc.map(c => `<button class="qfx" data-rc="${esc(c)}">${flag(c)} ${esc(ccName(c))} ✕</button>`).join('')
     + FIL.lang.map(g => `<button class="qfx" data-rl="${esc(g)}">${esc(langLabel(g))} ✕</button>`).join('')
     + (QF ? `<button class="qfx" data-rq="1">${QFS.find(x => x[0] === QF)[1]} ✕</button>` : '')
     + (CTX ? `<button class="qfx" data-rx="1" title="filters from your search, also used for Start mix and similar stations">🔎 ${esc(CTX.text)} ✕</button>` : '');
@@ -758,10 +782,10 @@ function applyFilters() {
   if (lastView) lastView(); else if (sel >= 0) selectStation(sel, false);
   if (coreRef) { const st = coreRef.state; coreRef.setSource(coreRef.list().filter(i => passQF(i) || i === st.id), st.label); } draw();
 }
-$('#qf').addEventListener('click', e => { const b = e.target.closest('.qfc'); if (!b) return;
+$$('#qf').addEventListener('click', e => { const b = e.target.closest('.qfc'); if (!b) return;
   if (b.dataset.pick) return openPicker(b.dataset.pick);
   QF = QF === b.dataset.k ? '' : b.dataset.k; applyFilters(); });
-$('#qfa').addEventListener('click', e => { const b = e.target.closest('.qfx'); if (!b) return;
+$$('#qfa').addEventListener('click', e => { const b = e.target.closest('.qfx'); if (!b) return;
   if (b.dataset.rc) FIL.cc = FIL.cc.filter(c => c !== b.dataset.rc); if (b.dataset.rl) FIL.lang = FIL.lang.filter(g => g !== b.dataset.rl); if (b.dataset.rq) QF = ''; if (b.dataset.rx) { setCtx(null); lastView = null; }
   applyFilters(); });
 let pickCounts = null;
@@ -770,7 +794,7 @@ function openPicker(kind) {
     for (let i = 0; i < N; i++) { if (cc[i]) cc_.set(cc[i], (cc_.get(cc[i]) || 0) + 1); const seen = new Set(); for (const l of LI[i] || []) { const g = l2g.get(l); if (g && !seen.has(g)) { seen.add(g); lg.set(g, (lg.get(g) || 0) + 1); } } }
     pickCounts = { cc: [...cc_].sort((a, b) => b[1] - a[1]).map(([c, n]) => ({ k: c, n, label: flag(c) + ' ' + ccName(c), q: fold(ccName(c) + ' ' + c) })),
       lang: [...lg].filter(x => x[1] >= 3).sort((a, b) => b[1] - a[1]).map(([g, n]) => { const label = langLabel(g); return { k: g, n, label, q: fold(label + ' ' + g) }; }) }; }
-  const opts = pickCounts[kind], chosen = new Set(FIL[kind]), P = $('#picker');
+  const opts = pickCounts[kind], chosen = new Set(FIL[kind]), P = $$('#picker');
   P.innerHTML = `<div class="pk"><div class="pkh"><b>${kind === 'cc' ? 'Country' : 'Language'}</b><input id="pkq" placeholder="Search ${opts.length} ${kind === 'cc' ? 'countries' : 'languages'}…" autocomplete="off"><button id="pkclr">Clear</button><button id="pkok" class="play">Done</button></div><div id="pkl"></div></div>`;
   const list = () => { const q = fold($('#pkq').value.trim());
     $('#pkl').innerHTML = opts.filter(o => !q || o.q.includes(q)).sort((a, b) => chosen.has(b.k) - chosen.has(a.k) || b.n - a.n).map(o => `<label class="pko"><input type="checkbox" data-k="${esc(o.k)}"${chosen.has(o.k) ? ' checked' : ''}><span>${esc(o.label)}</span><span class="pill">${o.n}</span></label>`).join('') || '<div class="sub" style="padding:12px">No match</div>'; };
@@ -785,7 +809,7 @@ drawQF();
 await loadStats();
 
 // ---------- playback: platform-neutral RadioCore (radiocore.js) + this web HAL (mirrors hal.h) ----------
-const elP = $('#audio'), elX = $('#audiox'), ERR = RadioCore.ERR;
+const elP = $$('#audio'), elX = $$('#audiox'), ERR = RadioCore.ERR;
 let audio = elP;   // the element currently playing: elP (plain, never touched by Web Audio) or elX (crossorigin, analysed)
 const onAudio = (ev, fn) => { for (const el of [elP, elX]) el.addEventListener(ev, e => { if (e.target === audio) fn(e); }); };   // events of the idle element are ignored
 const ICON = new URL('icons/icon-512.png', location.href).href, ICON192 = new URL('icons/icon-192.png', location.href).href;
@@ -831,7 +855,7 @@ function useEl(el, url, seq) {
   if (el !== audio) { const o = audio; audio = el; o.pause(); o.removeAttribute('src'); o.load(); }
   audio.src = url;
   audio.play().catch(err => { if (seq !== playSeq) return;
-    if (err.name === 'NotAllowedError') { core.pause(); $('#np').textContent = '▶ tap play to start (browser blocked autoplay)'; }
+    if (err.name === 'NotAllowedError') { core.pause(); $$('#np').textContent = '▶ tap play to start (browser blocked autoplay)'; }
     /* other rejections are followed by an 'error' event, classified there */ });
 }
 const hal = {
@@ -850,14 +874,14 @@ const hal = {
   nowPlaying(st) {
     playing = st.state === 'stopped' ? -1 : st.id;
     const i = st.id, q = st.len > 1 && st.pos >= 0 ? ` · ${st.pos + 1}/${st.len}${st.label ? ' ' + st.label : ''}` : '';
-    $('#np').textContent = st.state === 'stopped' ? '' : st.state === 'playing' ? '♪ ' + names[i] + q
+    $$('#np').textContent = st.state === 'stopped' ? '' : st.state === 'playing' ? '♪ ' + names[i] + q
       : st.state === 'loading' ? '… ' + names[i] + q : st.state === 'paused' ? '❚❚ ' + names[i] + q
       : st.state === 'retrying' ? `⟳ ${names[i]}: ${ERRTXT[st.err] || 'reconnecting'}, retrying in ${Math.round(st.retryIn / 1000)} s`
       : `⚠ ${names[i]}: ${ERRTXT[st.err] || 'failed'}${RadioCore.SKIPPABLE.has(st.err) ? ', skipping' : ''}`;
-    $('#npc').style.display = st.state === 'stopped' ? 'none' : '';
-    $('#nptog').textContent = st.state === 'playing' || st.state === 'loading' || st.state === 'retrying' ? '❚❚' : '▶';
+    $$('#npc').style.display = st.state === 'stopped' ? 'none' : '';
+    $$('#nptog').textContent = st.state === 'playing' || st.state === 'loading' || st.state === 'retrying' ? '❚❚' : '▶';
     drawNpHeart(); drawSnd();
-    const b = $('#bplay'); if (b && sel >= 0 && $('#title').textContent === names[sel]) b.textContent = playing === sel && st.state !== 'paused' ? '■ Stop' : '▶ Play';
+    const b = $('#bplay'); if (b && sel >= 0 && $$('#title').textContent === names[sel]) b.textContent = playing === sel && st.state !== 'paused' ? '■ Stop' : '▶ Play';
     if ('mediaSession' in navigator) {
       const ms = navigator.mediaSession;
       if (st.state !== 'stopped' && (!ms.metadata || ms.metadata.title !== names[i])) ms.metadata = new MediaMetadata({
@@ -952,21 +976,21 @@ function soundTaste() {
 }
 function soundScore(pref, v) { let d = 0, a = 0, b = 0; for (let j = 0; j < SND_D; j++) { const z = v[j] / 64; d += z * pref[j]; a += z * z; b += pref[j] * pref[j]; } return a && b ? d / Math.sqrt(a * b) : 0; }
 async function soundView() { lastView = soundView; if (CTX) { setCtx(null); drawQF(); }
-  sel = -1; tagSel = []; $('#title').textContent = '🎧 Sounds like your favourites'; $('#chips').innerHTML = '';
-  $('#btns').innerHTML = `<button id="bfy">For you</button><button id="bhist">History</button>`; $('#bfy').onclick = forYou; $('#bhist').onclick = history;
+  sel = -1; tagSel = []; $$('#title').textContent = '🎧 Sounds like your favourites'; $$('#chips').innerHTML = '';
+  $$('#btns').innerHTML = `<button id="bfy">For you</button><button id="bhist">History</button>`; $('#bfy').onclick = forYou; $('#bhist').onclick = history;
   await loadSeed();
   const pref = soundTaste();
   const pool = new Map(seedP); for (const [u, r] of Object.entries(stats.stations)) if (r.p) { const v = b64d(r.p); if (v) pool.set(u, v); }
-  if (!pref) { hits = []; $('#meta').textContent = `Ranks stations by how they sound (voice, noise, compression, pauses), not by tags. Listen a while to a CORS-enabled https station so its sound can be measured. ${pool.size} stations profiled so far.`; $('#list').innerHTML = ''; $('#sheet').classList.remove('min'); draw(); return; }
+  if (!pref) { hits = []; $$('#meta').textContent = `Ranks stations by how they sound (voice, noise, compression, pauses), not by tags. Listen a while to a CORS-enabled https station so its sound can be measured. ${pool.size} stations profiled so far.`; $$('#list').innerHTML = ''; $$('#sheet').classList.remove('min'); draw(); return; }
   const out = []; for (const [u, v] of pool) { const i = uidx.get(u); if (i === undefined || !passFilters(i)) continue; out.push({ i, s: soundScore(pref, v), why: stats.stations[u] && stats.stations[u].s > 0 ? 'heard' : 'new' }); }
   out.sort((a, b) => b.s - a.s); hits = out.slice(0, 40); hitSet = new Set(hits.map(h => h.i)); setSource(hits.map(h => h.i), 'sounds like ♥');
-  $('#meta').textContent = `sound match from ${Object.values(stats.stations).filter(r => r.p).length} of your stations · ${pool.size} stations profiled · independent of tags`;
-  $('#list').innerHTML = hits.map(h => rowHTML(h.i, `<span class="pill">${h.why} · sound ${Math.round(Math.max(0, h.s) * 100)}%</span>`)).join('');
-  $('#sheet').classList.remove('min'); const f = hits.find(h => onmap(h.i)); if (f) centerOn(f.i, Math.max(sc, 1500)); draw();
+  $$('#meta').textContent = `sound match from ${Object.values(stats.stations).filter(r => r.p).length} of your stations · ${pool.size} stations profiled · independent of tags`;
+  $$('#list').innerHTML = hits.map(h => rowHTML(h.i, `<span class="pill">${h.why} · sound ${Math.round(Math.max(0, h.s) * 100)}%</span>`)).join('');
+  $$('#sheet').classList.remove('min'); const f = hits.find(h => onmap(h.i)); if (f) centerOn(f.i, Math.max(sc, 1500)); draw();
 }
 const bar = (x, label, tip) => `<span class="sb" title="${esc(tip)}">${label}<span class="sbt"><i style="width:${Math.round(Math.max(0.04, Math.min(1, x)) * 100)}%"></i></span></span>`;
 function drawSnd() {
-  const el = $('#snd'); if (!el) return; const i = coreRef ? coreRef.state.id : -1;
+  const el = $$('#snd'); if (!el) return; const i = coreRef ? coreRef.state.id : -1;
   const v = i >= 0 && coreRef.state.state !== 'stopped' ? stationProfile(i) : null;
   if (!v) { const why = i >= 0 && coreRef.state.state !== 'stopped' && snd && snd.enabled() ? (audio === elX ? 'measuring sound…' : '') : ''; el.innerHTML = why ? `<span class="sbn">${why}</span>` : ''; return; }
   const z = n => v[SNDF.indexOf(n)] / 64, D = n => deq(v, SNDF.indexOf(n));
@@ -1027,19 +1051,26 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 addEventListener('pageshow', e => { if (e.persisted) checkVersion('pageshow'); });
 { const np = hal.nowPlaying; hal.nowPlaying = st => { np(st); if (verDeferred && !audioBusy()) setTimeout(() => checkVersion('stopped'), 300); }; }
 setTimeout(() => checkVersion('launch'), 1500);
-$('#npprev').onclick = () => core.prev(); $('#npnext').onclick = () => core.next(); $('#nptog').onclick = () => core.toggle(); $('#npheart').onclick = () => toggleHeart(core.state.id);
+$$('#npprev').onclick = () => core.prev(); $$('#npnext').onclick = () => core.next(); $$('#nptog').onclick = () => core.toggle(); $$('#npheart').onclick = () => toggleHeart(core.state.id);
 
 // legend
-$('#legend').innerHTML = '<div id="lgt">Legend ▾</div>' + GROUPS.map((g, k) => `<div class="lg" data-g="${k}"><span class="dot" style="background:${PAL[k % PAL.length]}"></span>${esc(g)}</div>`).join('') + `<div class="lg" data-g="255"><span class="dot" style="background:${GREY}"></span>other</div><div class="lg lgx" id="lgsto">Storage: …</div><div class="lg lgx" id="lgsnd">Sound analysis</div>`; drawLegendExtra();
-$('#legend').classList.add('hide');
-$('#legend').addEventListener('click', e => {
-  if (e.target.id === 'lgt') { $('#legend').classList.toggle('hide'); return; }
+$$('#legend').innerHTML = '<div id="lgt">Legend ▾</div>' + GROUPS.map((g, k) => `<div class="lg" data-g="${k}"><span class="dot" style="background:${PAL[k % PAL.length]}"></span>${esc(g)}</div>`).join('') + `<div class="lg" data-g="255"><span class="dot" style="background:${GREY}"></span>other</div><div class="lg lgx" id="lgsto">Storage: …</div><div class="lg lgx" id="lgsnd">Sound analysis</div>`; drawLegendExtra();
+$$('#legend').classList.add('hide');
+$$('#legend').addEventListener('click', e => {
+  if (e.target.id === 'lgt') { $$('#legend').classList.toggle('hide'); return; }
   if (e.target.id === 'lgsnd' && snd && snd.supported) { snd.setEnabled(!snd.enabled()); drawLegendExtra(); return; }
   const l = e.target.closest('.lg'); if (!l || l.classList.contains('lgx')) return; const g = +l.dataset.g; hidden.has(g) ? hidden.delete(g) : hidden.add(g); l.classList.toggle('off'); draw();
 });
 
 addEventListener('resize', fit); fit(); status();
-$('#loading').remove();
+$$('#loading').remove();
 // service worker is registered from index.html (scope './')
 window.RM = { snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const b = document.querySelector(`.qfc[data-k="${k}"]`); if (b && QF !== k) b.click(); if (!k && QF) document.querySelector(`.qfc[data-k="${QF}"]`).click(); }, getQF: () => QF, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
-})().catch(err => { document.getElementById('loading').innerHTML = '<div style="color:#f66">Failed to load: ' + err.message + '</div>'; console.error(err); });
+})().catch(err => { console.error(err);
+  let el = document.getElementById('loading'); if (!el) { el = document.createElement('div'); el.id = 'loading'; document.body.appendChild(el); }
+  el.style.cssText += ';position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0e14;color:#cdd6e4;font:15px system-ui,sans-serif;text-align:center;padding:20px';
+  el.textContent = ''; const m = document.createElement('div'); m.style.color = '#f66'; m.textContent = 'Failed to load: ' + (err && err.message || err);
+  const b = document.createElement('button'); b.textContent = 'Reload'; b.style.cssText = 'font:inherit;padding:10px 26px;border-radius:8px;border:0;background:#ffb84d;color:#000;cursor:pointer';
+  b.onclick = () => rmRepair('init failed: ' + (err && err.message));
+  const h = document.createElement('div'); h.style.cssText = 'opacity:.7;font-size:13px'; h.textContent = 'Reload fetches a fresh copy of the app. Your history and favourites stay on this device.';
+  el.append(m, b, h); });

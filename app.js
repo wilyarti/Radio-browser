@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=a8dc9bf0c2'.slice(3);
+const JS_BUILD = '?v=9a3e7d3ffd'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -57,7 +57,7 @@ function makeDiag() {
   addEventListener('error', e => push('err', { msg: e.message || String(e), stack: (e.error && e.error.stack) || '', src: e.filename || '', line: e.lineno || 0 }));
   addEventListener('unhandledrejection', e => push('rej', { msg: String((e.reason && e.reason.message) || e.reason), stack: (e.reason && e.reason.stack) || '' }));
   load();
-  return { push, all: () => buf, flush, dump: () => JSON.stringify({ v: 1, build: window.RM_V || '', t: new Date().toISOString(), ttfs: lastTtfs, entries: buf }, null, 1) };
+  return { push, all: () => buf, flush, dump: () => JSON.stringify({ v: 1, build: window.RM_V || '', t: new Date().toISOString(), ttfs: lastTtfs, listen: lastListen, entries: buf }, null, 1) };
 }
 const diag = makeDiag();
 // ---------- Android app (window.RMApp): cross-origin requests go through the app's local proxy on 127.0.0.1 ----------
@@ -395,11 +395,20 @@ function render() {
   const occ = new Set(), CW = 75, CH = 18; let n = 0; const LMAX = Math.round(Math.min(90, W * H / 9000));
   const lab = (i, strong) => {
     if (!onmap(i) || (PM && !PM[i] && !strong)) return; const x = sx(i), y = sy(i); if (x < 0 || y < 0 || x > W || y > H) return;
-    const t = names[i].length > 22 ? names[i].slice(0, 21) + '…' : names[i];
+    const t = flagLabel(i, names[i], 22);
     const c0 = Math.floor(x / CW), r0 = Math.floor(y / CH), c1 = Math.floor((x + 7 + ctx.measureText(t).width) / CW), cells = [];   // reserve every cell the text covers
     for (let c = c0; c <= c1; c++) cells.push(c + ',' + r0);
     if (cells.some(k => occ.has(k)) && i !== sel) return; cells.forEach(k => occ.add(k));
-    ctx.lineWidth = 3; ctx.strokeStyle = '#0d0f14'; ctx.strokeText(t, x + 7, y); ctx.fillStyle = strong ? '#fff' : '#c9cfdb'; ctx.fillText(t, x + 7, y); n++;
+    ctx.lineWidth = 3; ctx.strokeStyle = '#0d0f14'; ctx.strokeText(t, x + 7, y); ctx.fillStyle = strong ? '#fff' : '#c9cfdb'; ctx.fillText(t, x + 7, y);
+    if (strong && flagInfo(i)) {
+      const tip = flagTip(i);
+      ctx.font = '11px system-ui,sans-serif';
+      const t1 = Math.floor((x + 7 + ctx.measureText(tip).width) / CW), r1 = Math.floor((y + 13) / CH);
+      for (let c = Math.floor(x / CW); c <= t1; c++) occ.add(c + ',' + r1);
+      ctx.strokeText(tip, x + 7, y + 13); ctx.fillStyle = '#e8c21a'; ctx.fillText(tip, x + 7, y + 13);
+      ctx.font = '12px system-ui,sans-serif';
+    }
+    n++;
   };
   if (sel >= 0) lab(sel, true); for (const h of hits) { if (n >= 15) break; lab(h.i, true); }
   if (!focus || sc > 2500) { const lim = Math.min(N, Math.floor(sc / 8)); for (let j = 0; j < lim && n < LMAX; j++) if (!hidden.has(grp[byClicks[j]])) lab(byClicks[j], false); }
@@ -441,7 +450,7 @@ function rowHTML(i, extra, shared, mix = true) {
   if (shared && shared.length) tg = `<span class="art">🎤 ${esc(shared.slice(0, 4).map(a => ARTISTS[a]).join(', '))}</span>` + (tg ? ' · ' + esc(tg) : '');
   else tg = esc(tg);
   if (i >= N) tg = 'Custom stream · ' + esc((CUST.get(i) || {}).u || '');
-  return `<div class="row${playing === i ? ' playing' : ''}" data-i="${i}"><span class="dot" style="background:${color(i)}"></span><div class="nm">${lr && lr.h ? '♥ ' : ''}${esc(names[i])}<div class="sub">${tg}${cc[i] ? ' · ' + cc[i] : ''}${info ? ` <span class="note">· ${esc(info)}</span>` : ''}</div></div>`
+  return `<div class="row${playing === i ? ' playing' : ''}" data-i="${i}"><span class="dot" style="background:${color(i)}"></span><div class="nm">${lr && lr.h ? '♥ ' : ''}${esc(names[i])}${flagMark(i)}<div class="sub">${tg}${cc[i] ? ' · ' + cc[i] : ''}${info ? ` <span class="note">· ${esc(info)}</span>` : ''}</div></div>`
     + (mix ? `<button class="mix" data-mix="${i}" aria-label="Start a mix of stations like ${esc(names[i])}">Start mix</button>` : (extra || '')) + `</div>`;
 }
 let lastMs = 0;
@@ -1188,10 +1197,10 @@ function toggleHeart(i) { if (i < 0) return; const r = rec(i); r.h = r.h ? 0 : 1
 // media-player header: artwork tile (genre colour + flag), station, details; transport sits under it
 function drawPlayer(st) {
   const i = st.state === 'stopped' ? -1 : st.id, art = $$('#art');
-  if (i < 0) { $$('#pname').textContent = 'Nothing playing'; $$('#pmeta').textContent = 'Pick a station on the map or from a list'; art.style.background = ''; art.innerHTML = '<b>♪</b>'; return; }
-  if (i >= N) { const c = CUST.get(i) || {}; $$('#pname').textContent = names[i]; $$('#pmeta').textContent = 'Custom stream · ' + (c.res || c.u || ''); art.style.background = 'linear-gradient(135deg, #5b7cfa, #171b24 135%)'; art.innerHTML = '<b>🔗</b>'; return; }
+  if (i < 0) { setPname('Nothing playing', -1); $$('#pmeta').textContent = 'Pick a station on the map or from a list'; art.style.background = ''; art.innerHTML = '<b>♪</b>'; return; }
+  if (i >= N) { const c = CUST.get(i) || {}; setPname(names[i], i); $$('#pmeta').textContent = 'Custom stream · ' + (c.res || c.u || ''); art.style.background = 'linear-gradient(135deg, #5b7cfa, #171b24 135%)'; art.innerHTML = '<b>🔗</b>'; return; }
   const ini = (names[i].match(/[\p{L}\p{N}]+/gu) || ['♪']).slice(0, 2).map(w => [...w][0]).join('').toUpperCase(), col = color(i);
-  $$('#pname').textContent = names[i];
+  setPname(names[i], i);
   $$('#pmeta').textContent = [CNAME[cc[i]] || cc[i], (LI[i] || []).slice(0, 2).map(l => LANGV[l]).join('/'), (CODEC[codec[i]] || 'AAC') + (isHls(i) ? ' HLS' : '') + ' ' + bitrate[i] + 'k', grp[i] < 255 ? GROUPS[grp[i]] : ''].filter(Boolean).join(' · ');
   art.style.background = `linear-gradient(135deg, ${col}, #171b24 135%)`; art.innerHTML = `<b>${esc(ini)}</b><i>${flag(cc[i])}</i>`;
 }
@@ -1419,6 +1428,176 @@ function hlsFatal(data, Hls) {
   return ERR.UNKNOWN;
 }
 
+// Flagged streams: a static flagged.json (built from Sentry stream-health events) is shown
+// with a yellow warning only. Flagged stations stay fully playable; auto-skip is unchanged.
+let FLAGGED = {};
+function flagInfo(i) { const u = i >= 0 && UUID[i]; return (u && FLAGGED[u]) || null; }
+function flagTip(i) {
+  const f = flagInfo(i); if (!f) return '';
+  const n = f.fails || 0, last = f.last || '';
+  return `${f.reason || 'stream failures'} · ${n} fail${n === 1 ? '' : 's'}${last ? ' · last seen ' + last : ''}`;
+}
+function flagMark(i) {
+  const tip = flagTip(i); if (!tip) return '';
+  return `<span class="flagwarn" title="${esc(tip)}" aria-label="${esc(tip)}">⚠️</span>`;
+}
+function flagLabel(i, name, max) {
+  const n = name == null ? names[i] : name;
+  const t = max && n.length > max ? n.slice(0, max - 1) + '…' : n;
+  return flagInfo(i) ? '⚠️ ' + t : t;
+}
+function setPname(name, i) {
+  const el = $$('#pname'); if (!el) return;
+  el.innerHTML = esc(name) + (i >= 0 ? flagMark(i) : '');
+  const line = $('#pflag');
+  if (line) { const tip = i >= 0 ? flagTip(i) : ''; line.textContent = tip; line.hidden = !tip; }
+}
+function applyFlagged() {
+  for (const row of document.querySelectorAll('#list .row[data-i]')) {
+    const i = +row.dataset.i, nm = row.querySelector('.nm'); if (!nm) continue;
+    const sub = nm.querySelector('.sub');
+    const w = nm.querySelector('.flagwarn'), html = flagMark(i);
+    if (html) {
+      const tmp = document.createElement('template'); tmp.innerHTML = html;
+      const el = tmp.content.firstChild;
+      if (w) w.replaceWith(el); else if (sub) nm.insertBefore(el, sub); else nm.appendChild(el);
+    } else if (w) w.remove();
+  }
+  if (coreRef) drawPlayer(coreRef.state);
+  draw();
+}
+function setFlagged(map) {
+  FLAGGED = (map && typeof map === 'object' && !Array.isArray(map)) ? (map.stations || map) : {};
+  applyFlagged();
+}
+function loadFlagged() {
+  const v = (window.RM_H && RM_H['flagged.json']) || window.RM_V || 'dev';
+  return fetch(new URL('flagged.json?v=' + v, location.href).href).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j) return;
+    FLAGGED = (j.stations && typeof j.stations === 'object') ? j.stations : (typeof j === 'object' && !Array.isArray(j) ? j : {});
+    applyFlagged();
+  }).catch(() => {});
+}
+
+function streamSession() {
+  try {
+    let s = sessionStorage.getItem('radiomap.ss');
+    if (!s) { s = Math.random().toString(36).slice(2, 8) + Date.now().toString(36); sessionStorage.setItem('radiomap.ss', s); }
+    return s;
+  } catch (e) { return streamSession._m || (streamSession._m = Math.random().toString(36).slice(2, 10)); }
+}
+const streamSent = new Set();
+function streamNote(outcome, i, reason) {
+  if (i == null || i < 0) return;
+  const uuid = UUID[i]; if (!uuid || String(uuid).indexOf('custom:') === 0) return;
+  const key = playSeq + ':' + outcome + ':' + i;
+  if (streamSent.has(key)) return;
+  streamSent.add(key);
+  if (!(window.Sentry && Sentry.captureMessage)) return;
+  try {
+    Sentry.captureMessage(outcome === 'success' ? 'stream_success' : 'stream_failure', {
+      level: outcome === 'success' ? 'info' : 'warning',
+      fingerprint: ['stream-health', outcome === 'success' ? 'success' : 'failure'],
+      tags: {
+        stream_event: '1',
+        stream_outcome: outcome === 'success' ? 'success' : 'failure',
+        station_uuid: String(uuid),
+        stream_reason: String(reason || (outcome === 'success' ? 'sound' : 'failed')),
+        stream_session: streamSession()
+      }
+    });
+  } catch (e) {}
+}
+
+// Usage listen time: audible seconds only (audio.currentTime advancing). No extra background
+// timers — progress comes from the media timeupdate the player already runs, with a catch-up
+// from currentTime on the existing flush points (tick / hide / pause / station change).
+let listenAcc = null, lastListen = null, listenSent = [];
+const LISTEN_BATCH_S = 30;
+function listenFg() { return !pageHidden(); }
+function listenTags(i, fg) {
+  const custom = !(i >= 0) || !UUID[i] || String(UUID[i]).indexOf('custom:') === 0;
+  const lang = (i >= 0 && i < N && LI[i] && LI[i].length) ? (LANGV[LI[i][0]] || '') : '';
+  const country = (i >= 0 && i < N) ? (cc[i] || '') : '';
+  const codecName = (typeof CODEC !== 'undefined' && typeof codec !== 'undefined' && i >= 0 && i < N && CODEC[codec[i]]) || '';
+  const name = (i >= 0 && names[i] && !custom) ? String(names[i]).slice(0, 80) : '';
+  return {
+    station_uuid: custom ? '' : String(UUID[i]),
+    station_name: name,
+    language: lang,
+    country: country,
+    codec: codecName,
+    env: window.RMApp ? 'android-app' : 'web',
+    fgbg: fg ? 'fg' : 'bg'
+  };
+}
+function listenCatchUp() {
+  const a = listenAcc; if (!a || !audio || audio.paused) return;
+  const t = audio.currentTime;
+  if (!(t > 0)) return;
+  if (a.tMedia >= 0) {
+    const dt = t - a.tMedia;
+    if (dt > 0 && dt < 3600) a.secs += dt;
+  }
+  a.tMedia = t;
+}
+function listenFlush(end) {
+  const a = listenAcc; if (!a) return;
+  listenCatchUp();
+  const add = a.secs - a.flushed;
+  a.flushed = a.secs;
+  if (add >= 0.25 && a.id >= 0 && UUID[a.id] && String(UUID[a.id]).indexOf('custom:') !== 0) {
+    const rec = Object.assign({ ev: 'listen_s', s: Math.round(add * 10) / 10, id: a.id }, listenTags(a.id, a.fg));
+    lastListen = rec;
+    listenSent.push(rec);
+    if (listenSent.length > 20) listenSent.splice(0, listenSent.length - 20);
+    try { diag.push('listen', rec); } catch (e) {}
+    try {
+      if (window.Sentry && Sentry.metrics && Sentry.metrics.distribution)
+        Sentry.metrics.distribution('listen_s', rec.s, { unit: 'second', attributes: {
+          station_uuid: rec.station_uuid, station_name: rec.station_name, language: rec.language,
+          country: rec.country, codec: rec.codec, env: rec.env, fgbg: rec.fgbg
+        } });
+      else if (window.Sentry && Sentry.metrics && Sentry.metrics.count)
+        Sentry.metrics.count('listen_s', rec.s, { attributes: {
+          station_uuid: rec.station_uuid, station_name: rec.station_name, language: rec.language,
+          country: rec.country, codec: rec.codec, env: rec.env, fgbg: rec.fgbg
+        } });
+    } catch (e) {}
+  }
+  if (end) listenAcc = null;
+}
+function listenOnPlay(i) {
+  if (listenAcc && listenAcc.id !== i) listenFlush(true);
+  if (!listenAcc || listenAcc.id !== i)
+    listenAcc = { id: i, tMedia: -1, secs: 0, flushed: 0, fg: listenFg() };
+}
+function listenNoteProgress() {
+  const a = listenAcc; if (!a || !audio || audio.paused) return;
+  const id = core && core.state ? core.state.id : -1;
+  if (id >= 0 && a.id !== id) { listenFlush(true); listenOnPlay(id); }
+  const cur = listenAcc; if (!cur || audio.paused) return;
+  const t = audio.currentTime, fg = listenFg();
+  if (cur.fg !== fg) { listenCatchUp(); listenFlush(false); if (listenAcc) listenAcc.fg = fg; }
+  const b = listenAcc; if (!b) return;
+  if (b.tMedia >= 0) {
+    const dt = t - b.tMedia;
+    if (dt > 0.05 && dt < 5) b.secs += dt;
+  }
+  if (t > 0) b.tMedia = t;
+  if (b.secs - b.flushed >= LISTEN_BATCH_S) listenFlush(false);
+}
+function listenOnHidden() {
+  if (!listenAcc) return;
+  listenCatchUp(); listenFlush(false);
+  if (listenAcc) listenAcc.fg = false;
+}
+function listenOnVisible() {
+  if (!listenAcc) return;
+  listenCatchUp(); listenFlush(false);
+  if (listenAcc) listenAcc.fg = true;
+}
+
 // Time-to-first-sound: from the user tapping play/skip/next/prev/list-row (hal.play) to the first
 // audible output. Same rule on every path (plain, CORS, hls.js, native HLS): currentTime has moved
 // forward, or — when a Web Audio analyser is already attached — the first non-silent frame.
@@ -1445,6 +1624,10 @@ function ttfsFinish(outcome) {
       Sentry.metrics.distribution('ttfs_ms', ms, { unit: 'millisecond', attributes: attrs });
     else if (window.Sentry && Sentry.captureEvent)
       Sentry.captureEvent({ message: 'ttfs_ms', level: 'info', tags: attrs, measurements: { ttfs_ms: { value: ms, unit: 'millisecond' } } });
+  } catch (e) {}
+  try {
+    if (outcome === 'sound') streamNote('success', ttfs.id, 'sound');
+    else if (outcome === 'error') streamNote('failure', ttfs.id, (core && core.state && ERRTXT[core.state.err]) || 'failed');
   } catch (e) {}
 }
 function ttfsSilent() {
@@ -1494,7 +1677,7 @@ const hal = {
   url: i => urls[i],
   nowMs: () => Date.now(),   // wall-clock timestamps: background time is counted even when timers are throttled
   setTimer: (ms, fn) => setTimeout(fn, ms), clearTimer: h => clearTimeout(h),
-  play(i, url) { const seq = ++playSeq; ttfsNotePlay(i); halStopping = false; sndEnd();
+  play(i, url) { const seq = ++playSeq; ttfsNotePlay(i); listenOnPlay(i); halStopping = false; sndEnd();
     const ci = i >= N ? CUST.get(i) : null;
     if (ci && !ci.res) {   // custom address: follow playlists/pages first (4 s at most); the previous station stops right away
       stopHls(); elP.pause(); elX.pause();
@@ -1511,7 +1694,8 @@ const hal = {
   stop() { playSeq++; halStopping = true; sndEnd(); stopHls(); for (const el of [elP, elX]) { el.pause(); el.removeAttribute('src'); el.load(); } },
   persist(i, d) { const r = rec(i); if (r.s < SND.LONG_S && r.s + d.secs >= SND.LONG_S) askPersist('long listen'); r.s = Math.round((r.s + d.secs) * 10) / 10; r.n += d.plays; r.k += d.skips; r.t = d.t; if (pageHidden()) saveNow(); else saveStats(); },
   nowPlaying(st) {
-    if (st.state === 'failed') ttfsFinish('error');
+    if (st.state === 'failed') { ttfsFinish('error'); streamNote('failure', st.id, ERRTXT[st.err] || 'failed'); }
+    if (st.state === 'paused' || st.state === 'stopped' || st.state === 'failed') listenFlush(true);
     playing = st.state === 'stopped' ? -1 : st.id;
     const i = st.id, q = st.len > 1 && st.pos >= 0 ? ` · ${st.pos + 1}/${st.len}${st.label ? ' ' + st.label : ''}` : '';
     $$('#np').textContent = st.state === 'stopped' ? '' : st.state === 'playing' ? '♪ Playing' + q
@@ -1559,8 +1743,8 @@ for (const ev of ['waiting', 'stalled']) onAudio(ev, () => core.onStalled());
 { let lastT = -1;
   onAudio('timeupdate', () => { const t = audio.currentTime;
     if (!audio.paused && lastT >= 0 && t > lastT && core.state.id >= 0 && core.state.state === 'loading') core.onPlaying();
-    lastT = t; ttfsPoll(); });
-  for (const ev of ['emptied', 'loadstart']) onAudio(ev, () => { lastT = -1; }); }
+    lastT = t; ttfsPoll(); listenNoteProgress(); });
+  for (const ev of ['emptied', 'loadstart']) onAudio(ev, () => { lastT = -1; if (listenAcc) listenAcc.tMedia = -1; }); }
 onAudio('pause', () => { if (!halStopping && core.state.state === 'playing') core.pause(); });   // paused by the OS / another app
 onAudio('ended', () => { if (!halStopping && core.state.state === 'playing') core.onError(ERR.NETWORK); });   // a live stream ending = dropped connection
 onAudio('error', async () => { if (halStopping || !audio.getAttribute('src')) return; const seq = playSeq, id = core.state.id;
@@ -1570,9 +1754,9 @@ onAudio('error', async () => { if (halStopping || !audio.getAttribute('src')) re
   console.debug('radiomap: stream error', names[id], 'media', audio.error && audio.error.code, '->', Object.keys(ERR).find(k => ERR[k] === code), seq === playSeq ? '' : '(stale)');
   if (seq === playSeq && core.state.id === id) core.onError(code); });
 addEventListener('online', () => core.onOnline());
-document.addEventListener('visibilitychange', () => { if (pageHidden()) { core.onHidden(); saveNow(); } else { core.onVisible(); draw(); } });
-addEventListener('pagehide', () => { core.onHidden(); saveNow(); });
-setInterval(() => core.tick(), 15000);
+document.addEventListener('visibilitychange', () => { if (pageHidden()) { core.onHidden(); listenOnHidden(); saveNow(); } else { listenOnVisible(); core.onVisible(); draw(); } });
+addEventListener('pagehide', () => { core.onHidden(); listenOnHidden(); saveNow(); });
+setInterval(() => { core.tick(); listenCatchUp(); if (listenAcc && listenAcc.secs - listenAcc.flushed >= LISTEN_BATCH_S) listenFlush(false); }, 15000);
 if ('mediaSession' in navigator) {
   const H = { play: () => core.resume(), pause: () => core.pause(), stop: () => core.stop(), nexttrack: () => core.next(), previoustrack: () => core.prev() };
   for (const [a, f] of Object.entries(H)) try { navigator.mediaSession.setActionHandler(a, f); } catch {}
@@ -1984,7 +2168,7 @@ function renderVis() {
       : visWhy === 'unsupported' ? 'The visualiser needs Web Audio, which this browser lacks' : 'Connecting the visualiser…';
     ctx.fillText(msg, W / 2, top + ah * 0.45);
   }
-  if (playingNow) { ctx.font = '600 17px system-ui,sans-serif'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(names[i], W / 2, bot - 6); ctx.fillStyle = '#3cdcff'; ctx.fillText(names[i], W / 2, bot - 6); }   // the clock's title line: cyan, outlined, along the bottom
+  if (playingNow) { const t = flagLabel(i, names[i]); ctx.font = '600 17px system-ui,sans-serif'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(t, W / 2, bot - 6); ctx.fillStyle = '#3cdcff'; ctx.fillText(t, W / 2, bot - 6); const tip = flagTip(i); if (tip) { ctx.font = '11px system-ui,sans-serif'; ctx.strokeText(tip, W / 2, bot - 22); ctx.fillStyle = '#e8c21a'; ctx.fillText(tip, W / 2, bot - 22); } }   // the clock's title line: cyan, outlined, along the bottom
   ctx.textAlign = 'start';
   if (!pageHidden() && mapMode === 'vis') draw();   // next frame; stops by itself when the mode changes or the page hides
 }
@@ -2002,10 +2186,11 @@ $$('#legend').addEventListener('click', e => {
 addEventListener('resize', fit); fit(); status();
 { const sh = $('#sheet'); if (sh) new MutationObserver(syncMapBlank).observe(sh, { attributes: true, attributeFilter: ['class'] }); syncMapBlank(); }
 $$('#loading').remove();
+loadFlagged();
 // service worker is registered from index.html (scope './')
 try { if (localStorage.getItem('radiomap.cv') === '1') setCV(true); } catch {}   // restore the Clean voice chip
 function fitMap() { const c = defaultCam(mapMode); sc = c.sc; ox = c.ox; oy = c.oy; cams[mapMode] = c; draw(); }
-window.RM = { ttfs: () => lastTtfs, makeBackup, restoreBackup, backupKey, playCustomUrl, isUrlQuery, resolveStream, CUST, registerCustoms, urls, settings: settingsView, hideSheet, openSheet, peekSheet, sheetGone, clampCam, mapBlank: () => mapBlank, sheetExpanded, renders: () => renders, vis: () => ({ rect: visRect, frames: visFrames, level: visLevel, attached: !!visTap, why: visWhy, engine: VIZ && VIZ.ready() && !visJs ? 'wasm' : 'js', wasm: VIZ ? VIZ.state() : 'absent', style: visStyle, mode: VIZ ? VIZ.mode() : -1, ms: VIZ ? VIZ.stats : null, err: visMsg || (VIZ ? VIZ.error() : ''), setStyle: st => visSetStyle(st, false), forceJs: v => { visJs = !!v; } }), setMapMode, fitMap, cam: () => ({ sc, ox, oy, W, H, box: mapMode === 'geo' ? { minx: 0, miny: 0, maxx: 1, maxy: 0.5 } : { ...simBox }, band: mapMode === 'geo' ? geoBand() : simBand() }), isHls, nativeHLS: () => nativeHLS, setForceHlsJs: v => { forceHlsJs = !!v; }, hls: () => HlsLib, HLS, mapMode: () => mapMode, geoReady: () => geoReady, geoCount: () => geoCount, geoCountries: () => geoCountries, hasGeo: i => !!(hasGeo && hasGeo[i]), gxOf: i => gx && gx[i], gyOf: i => gy && gy[i], world: () => world, rg: () => rg, isRu, isKo, isZh, isEs, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, setEZ, getEZ: () => EZ, easyScore, noteGlossUtt, EASY, isTalkSt, isGlossLang, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const next = k || ''; if (QF === next) return; QF = next; applyFilters(); }, getQF: () => QF, filtersOpen: () => searchOpen(), setFiltersOpen: v => { setSearchOpen(!!v); }, setSearchOpen, searchOpen, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
+window.RM = { ttfs: () => lastTtfs, listenS: () => lastListen, listenLog: () => listenSent.slice(), flagged: () => FLAGGED, setFlagged, flagTip, flagLabel, flagInfo, flagMark, loadFlagged, makeBackup, restoreBackup, backupKey, playCustomUrl, isUrlQuery, resolveStream, CUST, registerCustoms, urls, settings: settingsView, hideSheet, openSheet, peekSheet, sheetGone, clampCam, mapBlank: () => mapBlank, sheetExpanded, renders: () => renders, vis: () => ({ rect: visRect, frames: visFrames, level: visLevel, attached: !!visTap, why: visWhy, engine: VIZ && VIZ.ready() && !visJs ? 'wasm' : 'js', wasm: VIZ ? VIZ.state() : 'absent', style: visStyle, mode: VIZ ? VIZ.mode() : -1, ms: VIZ ? VIZ.stats : null, err: visMsg || (VIZ ? VIZ.error() : ''), setStyle: st => visSetStyle(st, false), forceJs: v => { visJs = !!v; } }), setMapMode, fitMap, cam: () => ({ sc, ox, oy, W, H, box: mapMode === 'geo' ? { minx: 0, miny: 0, maxx: 1, maxy: 0.5 } : { ...simBox }, band: mapMode === 'geo' ? geoBand() : simBand() }), isHls, nativeHLS: () => nativeHLS, setForceHlsJs: v => { forceHlsJs = !!v; }, hls: () => HlsLib, HLS, mapMode: () => mapMode, geoReady: () => geoReady, geoCount: () => geoCount, geoCountries: () => geoCountries, hasGeo: i => !!(hasGeo && hasGeo[i]), gxOf: i => gx && gx[i], gyOf: i => gy && gy[i], world: () => world, rg: () => rg, isRu, isKo, isZh, isEs, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, setEZ, getEZ: () => EZ, easyScore, noteGlossUtt, EASY, isTalkSt, isGlossLang, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const next = k || ''; if (QF === next) return; QF = next; applyFilters(); }, getQF: () => QF, filtersOpen: () => searchOpen(), setFiltersOpen: v => { setSearchOpen(!!v); }, setSearchOpen, searchOpen, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
 })().catch(err => { console.error(err);
   let el = document.getElementById('loading'); if (!el) { el = document.createElement('div'); el.id = 'loading'; document.body.appendChild(el); }
   el.style.cssText += ';position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0e14;color:#cdd6e4;font:15px system-ui,sans-serif;text-align:center;padding:20px';

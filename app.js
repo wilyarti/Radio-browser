@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=fe697d4aa5'.slice(3);
+const JS_BUILD = '?v=b5f04e125c'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -274,7 +274,8 @@ const sx = i => px(i) * sc + ox, sy = i => py(i) * sc + oy;
 let raf = 0; function draw() { if (document.hidden) return; if (!raf) raf = requestAnimationFrame(render); }   // no map rendering while hidden; redrawn on visibilitychange
 let coreRef = null, pendingSrc = null, curSrc = [[], ''], lastView = null; function setSource(list, label, raw) { if (!raw && filtersActive()) list = list.filter(i => passQF(i) || i === sel); curSrc = [list, label]; if (coreRef) { if (coreRef.state.id < 0) coreRef.setSource(list, label); } else pendingSrc = [list, label]; }
 function render() {
-  raf = 0; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#0d0f14'; ctx.fillRect(0, 0, W, H);
+  raf = 0; if (mapMode === 'vis' && visSkip()) return draw();   // wasm visualiser runs at the clock's 30 fps: skip this vsync without touching the canvas
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#0d0f14'; ctx.fillRect(0, 0, W, H);
   if (mapMode === 'vis') return renderVis();
   if (mapMode === 'geo') drawWorld();
   if (mapMode === 'geo' && !geoReady) {
@@ -413,7 +414,7 @@ function runQuery(q, excl, qtags, qstation = -1) {
   lastMs = performance.now() - t0; status(); return cand.slice(0, K);
 }
 function status() {
-  if (mapMode === 'vis') { $$('#status').textContent = 'Visualiser · live spectrum of the playing stream'; return; }
+  if (mapMode === 'vis') { $$('#status').textContent = 'Visualiser · ' + (visStyle === 'fft' ? 'FFT' : 'Ring') + ' · press again for ' + (visStyle === 'fft' ? 'Ring' : 'FFT'); return; }
   if (mapMode === 'geo') {
     $$('#status').textContent = geoReady
       ? `${geoCount.toLocaleString()} with a location · ${geoCountries} countries` + (lastMs ? ` · query ${lastMs.toFixed(2)} ms` : '')
@@ -975,8 +976,7 @@ async function resolveStream(u0, depth = 0) {
 }
 function customView(i) {
   lastView = null; sel = -1; tagSel = []; hits = []; hitSet = new Set(); $$('#tabs').innerHTML = ''; tabState = null;
-  $$('#title').textContent = '🔗 Custom stream'; $$('#meta').textContent = (CUST.get(i) || {}).u + ' · added to History, tap ♡ to keep it'; $$('#chips').innerHTML = ''; $$('#btns').innerHTML = ibs('bfy', 'bhist');
-  $('#bfy').onclick = forYou; $('#bhist').onclick = history;
+  $$('#title').textContent = '🔗 Custom stream'; $$('#meta').textContent = (CUST.get(i) || {}).u + ' · added to History, tap ♡ to keep it'; $$('#chips').innerHTML = ''; $$('#btns').innerHTML = '';
   $$('#list').innerHTML = rowHTML(i, '', null, false); draw();
 }
 function playCustomUrl(text) {
@@ -1004,28 +1004,21 @@ function tasteVector() {
 }
 const ib = (id, label, d) => `<button type="button" class="ib" id="${id}" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></button>`;
 const IB = {
-  blk: ib('blk', 'Liked', '<path fill="currentColor" d="M12 21S2 14.2 2 8.5A5.5 5.5 0 0 1 12 5.1 5.5 5.5 0 0 1 22 8.5C22 14.2 12 21 12 21z"/>'),
-  bfy: ib('bfy', 'For you', '<path fill="currentColor" d="M10 3l1.9 5.6L17.5 10.5l-5.6 1.9L10 18l-1.9-5.6L2.5 10.5l5.6-1.9z"/><path fill="currentColor" d="M18.5 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/>'),
-  bhist: ib('bhist', 'History', '<circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 9v4l3 2M5 5l-2 3h4"/>'),
   bexp: ib('bexp', 'Export history', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/>'),
   blog: ib('blog', 'Export log', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M8 7h8M8 12h8M8 17h5"/><rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>'),
-  btxt: ib('btxt', 'Download text', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M7 3h7l5 5v13H7z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M14 3v6h6M9 17h6M9 13h6"/>'),
   bimp: ib('bimp', 'Import history', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V3m0 0L8 7m4-4l4 4M5 21h14"/>'),
-  bsnd: ib('bsnd', 'Suggested', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 12v-1a8 8 0 0 1 16 0v1M4 12a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2v-6H4zm16 0h-2v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2z"/>'),
   brst: ib('brst', 'Reset', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.2-5.5M4 4v5h5"/>'),
 };
-const ibs = (...ids) => ids.map(id => IB[id]).join('');
 function forYou() { lastView = forYou; if (CTX) { setCtx(null); drawQF(); }
   const q = tasteVector(); sel = -1; tagSel = [];
-  $$('#title').textContent = '✨ For you · recommended';
-  if (!q) { hits = []; $$('#meta').textContent = 'Listen to a few stations (10 s or more) and this fills in.'; $$('#chips').innerHTML = ''; $$('#btns').innerHTML = ''; $$('#list').innerHTML = ''; openSheet(); draw(); return; }
+  $$('#title').textContent = '✨ For you · recommended'; $$('#chips').innerHTML = ''; $$('#btns').innerHTML = '';
+  if (!q) { hits = []; $$('#meta').textContent = 'Listen to a few stations (10 s or more) and this fills in.'; $$('#list').innerHTML = ''; openSheet(); draw(); return; }
   const t0 = performance.now(), qn = Math.hypot(...q) || 1;
   const cand = eng(q, CAND, 0xffffffff).filter(h => passQF(h.i));   // same SIMD core as every other query
   lastMs = performance.now() - t0; status();
   for (const h of cand) { const r = stats.stations[UUID[h.i]]; h.s = h.s / qn; if (r && (r.s || r.k)) { h.s *= r.k > 1 && r.s < 30 ? 0.3 : 0.7; h.why = r.k > 1 && r.s < 30 ? 'skipped' : 'heard'; } else h.why = 'new'; }
   cand.sort((a, b) => b.s - a.s || a.i - b.i); hits = cand.slice(0, K); hitSet = new Set(hits.map(h => h.i)); setSource(hits.map(h => h.i), 'For you');
   $$('#meta').textContent = `taste from ${listened().length} station(s) · played stations demoted`;
-  $$('#chips').innerHTML = ''; $$('#btns').innerHTML = ibs('blk','bhist','bsnd'); $('#blk').onclick = liked; $('#bhist').onclick = history; $('#bsnd').onclick = soundView;
   $$('#list').innerHTML = `<div class="sub" style="padding:8px 14px 2px">Recommended</div>` + hits.map(h => rowHTML(h.i, `<span class="pill">${h.why} ${Math.round(h.s * 100)}%</span>`)).join('');
   openSheet(); const f = hits.find(h => onmap(h.i)); if (f) centerOn(f.i, Math.max(sc, 1500)); draw();
 }
@@ -1037,16 +1030,13 @@ function history() { lastView = history; if (CTX) { setCtx(null); drawQF(); }
   $$('#title').textContent = '🕘 History';
   $$('#meta').textContent = `${L.length} stations · ${fmtT(tot)} listened · ${L.filter(x => x[1].h).length} ♥ · stored only on this device`;
   $$('#chips').innerHTML = '';
-  $$('#btns').innerHTML = ibs('blk','bfy','bsnd');
-  $('#blk').onclick = liked; $('#bfy').onclick = forYou; $('#bsnd').onclick = soundView;
+  $$('#btns').innerHTML = '';
   $$('#list').innerHTML = L.length ? L.map(([i, r]) => rowHTML(i, `<span class="pill">${r.h ? '♥ ' : ''}${fmtT(r.s || 0)} · ${r.n}×${r.k ? ' · ' + r.k + ' skip' : ''}</span>`)).join('') : '<div class="sub" style="padding:14px">Nothing yet. Tap a station to play it.</div>';
   openSheet(); draw();
 }
 function bindDataButtons() {   // Export / Import / Reset live in Settings
   $('#bexp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(stats, null, 1)], { type: 'application/json' })); a.download = 'radiomap-history-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); };
   $('#blog').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([diag.dump()], { type: 'application/json' })); a.download = 'radiomap-log-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); };
-  $('#btxt').onclick = () => { if (rg && rg.downloadLast) rg.downloadLast(); };
-  $('#btxt').title = 'Re-download the last gloss transcript (UTF-8 text for LingQ)';
   $('#bimp').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'application/json,.json'; f.onchange = async () => { try { const j = JSON.parse(await f.files[0].text()); if (!j.stations) throw new Error('not a radiomap stats file');
     for (const [u, r] of Object.entries(j.stations)) { const o = stats.stations[u]; const m = o ? { s: Math.max(o.s, r.s || 0), n: Math.max(o.n, r.n || 0), k: Math.max(o.k, r.k || 0), t: Math.max(o.t, r.t || 0), h: o.h || r.h || 0 } : { s: r.s || 0, n: r.n || 0, k: r.k || 0, t: r.t || 0, h: r.h || 0 };
       const cst = (o && o.c) || r.c; if (cst && cst.u) m.c = cst;
@@ -1078,9 +1068,9 @@ function drawPlayer(st) {
 }
 function drawNpHeart() { const b = $$('#npheart'); if (!b) return; const i = coreRef ? coreRef.state.id : -1, r = i >= 0 ? stats.stations[UUID[i]] : null, on = !!(r && r.h);
   b.textContent = on ? '♥' : '♡'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Remove from favourites' : 'Add to favourites'); }
-$$('#nlk').onclick = () => liked(); $$('#nfy').onclick = forYou; $$('#nhist').onclick = history; $$('#nset').onclick = settingsView;   // $$: a stale cached page may lack these buttons
+$$('#nlk').onclick = () => liked(); $$('#nsnd').onclick = soundView; $$('#nfy').onclick = forYou; $$('#nhist').onclick = history; $$('#nset').onclick = settingsView;   // $$: a stale cached page may lack these buttons
 // the top-right panel buttons light up for the panel that is showing (the sheet title says which)
-{ const NAVT = { nfy: /^✨/, nlk: /^♥ Liked/, nhist: /^🕘/, nset: /^⚙/ };
+{ const NAVT = { nfy: /^✨/, nsnd: /^🎧/, nlk: /^♥ Liked/, nhist: /^🕘/, nset: /^⚙/ };
   const mark = () => { const t = $$('#title').textContent; for (const [id, re] of Object.entries(NAVT)) { const b = $('#' + id); if (!b) continue; const on = re.test(t); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); } };
   new MutationObserver(mark).observe($$('#title'), { childList: true, characterData: true, subtree: true }); mark(); }
 // Liked: only hearted stations, most recently liked first (ht = when hearted; older hearts fall back to last play).
@@ -1092,7 +1082,7 @@ function liked(keep) { lastView = liked; if (CTX && !keep) { setCtx(null); drawQ
   hits = L.map(([i]) => ({ i, s: 1 })); hitSet = new Set(hits.map(h => h.i)); setSource(hits.map(h => h.i), LIKED, true);
   $$('#title').textContent = LIKED;
   $$('#meta').textContent = `${L.length} liked station${L.length === 1 ? '' : 's'} · most recently liked first` + (filtersActive() ? ' · showing all likes, your filters are not applied here' : '');
-  $$('#chips').innerHTML = ''; $$('#btns').innerHTML = ibs('bfy','bhist'); $('#bfy').onclick = forYou; $('#bhist').onclick = history;
+  $$('#chips').innerHTML = ''; $$('#btns').innerHTML = '';
   $$('#list').innerHTML = L.length ? L.map(([i, r]) => rowHTML(i, `<span class="pill">♥ ${r.ht ? 'liked ' + new Date(r.ht * 1000).toLocaleDateString() : fmtT(r.s || 0)}</span>`)).join('')
     : '<div class="sub" style="padding:14px">No liked stations yet. Tap ♡ in the player or on a station to like it.</div>';
   if (!keep) openSheet(); draw(); }
@@ -1241,7 +1231,7 @@ function easyView() {
   lastView = easyView; sel = -1; tagSel = [];
   $$('#title').textContent = 'Easy speech';
   $$('#chips').innerHTML = '';
-  $$('#btns').innerHTML = ibs('bfy', 'bhist'); $('#bfy').onclick = forYou; $('#bhist').onclick = history;
+  $$('#btns').innerHTML = '';
   const scored = [], uns = [];
   const heard = new Set(listened().map(([i]) => i));
   for (let i = 0; i < N; i++) {
@@ -1266,7 +1256,7 @@ async function setCV(on) { if (on) await loadSeed(); CV = on; try { localStorage
 // ranked list: stations whose measured sound scores as clean voice, with all other filters applied
 async function cleanView() { lastView = cleanView; await loadSeed();
   sel = -1; tagSel = []; $$('#title').textContent = '🎙 Clean voice'; $$('#chips').innerHTML = '';
-  $$('#btns').innerHTML = ibs('bfy','bhist'); $('#bfy').onclick = forYou; $('#bhist').onclick = history;
+  $$('#btns').innerHTML = '';
   const out = []; for (let i = 0; i < N; i++) { if (!passFilters(i)) continue; const v = stationProfile(i); if (v) out.push({ i, c: cleanOf(v) }); }
   out.sort((a, b) => b.c - a.c); hits = out.slice(0, 60); hitSet = new Set(hits.map(h => h.i)); setSource(hits.map(h => h.i), 'clean voice');
   $$('#meta').textContent = `${out.length} stations score ≥ ${Math.round(CLEAN.MIN * 100)}% clean voice · ${profiledCount()} stations have a measured sound profile (only those can be scored) · combine with the other filters`;
@@ -1451,8 +1441,7 @@ function soundTaste() {
 }
 function soundScore(pref, v) { let d = 0, a = 0, b = 0; for (let j = 0; j < SND_D; j++) { const z = v[j] / 64; d += z * pref[j]; a += z * z; b += pref[j] * pref[j]; } return a && b ? d / Math.sqrt(a * b) : 0; }
 async function soundView() { lastView = soundView; if (CTX) { setCtx(null); drawQF(); }
-  sel = -1; tagSel = []; $$('#title').textContent = '🎧 Suggested'; $$('#chips').innerHTML = '';
-  $$('#btns').innerHTML = ibs('bfy','bhist'); $('#bfy').onclick = forYou; $('#bhist').onclick = history;
+  sel = -1; tagSel = []; $$('#title').textContent = '🎧 Suggested'; $$('#chips').innerHTML = ''; $$('#btns').innerHTML = '';
   await loadSeed();
   const pref = soundTaste();
   const pool = new Map(seedP); for (const [u, r] of Object.entries(stats.stations)) if (r.p) { const v = b64d(r.p); if (v) pool.set(u, v); }
@@ -1493,17 +1482,17 @@ function settingsView() { lastView = settingsView; sel = -1; tagSel = []; hits =
   $$('#title').textContent = '⚙ Settings'; $$('#meta').textContent = 'Playback, sound, storage and your data. Everything stays on this device.'; $$('#chips').innerHTML = ''; $$('#btns').innerHTML = '';
   const n = Object.keys(stats.stations).length, hearts = Object.values(stats.stations).filter(x => x.h).length;
   $$('#list').innerHTML =
-    `<div class="setsec"><h3>Word glosses</h3><div class="setrow"><div class="sl">Gloss button shows on<small id="setrg"></small></div><button type="button" class="sw" id="setrgb" data-set="rgany"></button></div></div>`
+    `<div class="setsec"><h3>Word glosses</h3><div class="setrow"><div class="sl">Gloss button shows on<small id="setrg"></small></div><button type="button" class="sw" id="setrgb" data-set="rgany"></button></div><div class="setrow"><div class="sl">Auto-download transcripts<small id="settx"></small></div><button type="button" class="sw" id="settxb" data-set="txauto" aria-label="Auto-download transcripts"></button></div></div>`
     + `<div class="setsec"><h3>Sound</h3><div class="setrow"><div class="sl">Sound analysis<small id="setsnd"></small></div><button type="button" class="sw" id="setsndb" data-set="snd"></button></div></div>`
     + `<div class="setsec"><h3>Storage</h3><div class="setrow"><div class="sl">Persistent storage<small id="setsto"></small></div><button type="button" id="setstob" data-set="persist">Request</button></div></div>`
     + `<div class="setsec"><h3>Your data</h3><div class="sub" style="padding:0 0 4px">${n} station${n === 1 ? '' : 's'} in history · ${hearts} ♥ · stored only on this device</div><div class="setdata">`
-    + dbtn('bexp', 'Export history', 'bexp') + dbtn('bimp', 'Import history', 'bimp') + dbtn('btxt', 'Download text', 'btxt') + dbtn('blog', 'Export log', 'blog') + dbtn('brst', 'Reset history', 'brst', 'danger') + `</div></div>`
+    + dbtn('bexp', 'Export history', 'bexp') + dbtn('bimp', 'Import history', 'bimp') + dbtn('blog', 'Export log', 'blog') + dbtn('brst', 'Reset history', 'brst', 'danger') + `</div></div>`
     + `<div class="setsec"><h3>About</h3><div class="sub" style="padding:0 0 8px">Radio Map · build ${esc(window.RM_V || 'dev')} · ${N.toLocaleString()} stations · ${esc(backendName)}</div></div>`
     + `<div class="setcred">Speech gloss credits: ${CREDITS}</div>`;
-  $('#btxt').title = 'Re-download the last gloss transcript (UTF-8 text for LingQ)';
   bindDataButtons(); drawSettingsExtra(); openSheet(); draw();
 }
 function drawSettingsExtra() { const a = $('#setsto'), b = $('#setsnd'), g = $('#setrg'); if (!a && !b && !g) return;
+  { const t = $('#settx'), tb = $('#settxb'); if (t && tb) { const on = txAutoOn(); t.textContent = on ? 'Saves a UTF-8 text file when you turn glosses off' : 'Off: nothing is downloaded when you turn glosses off'; tb.textContent = on ? 'On' : 'Off'; tb.classList.toggle('on', on); tb.setAttribute('aria-pressed', on ? 'true' : 'false'); tb.disabled = !rg; } }
   if (g) { g.textContent = rg ? (rgAny() ? 'Every station' : 'Russian, Spanish, Korean and Chinese stations only') : 'Word glosses are not supported in this browser'; const gb = $('#setrgb'); gb.textContent = rg ? (rgAny() ? 'All' : 'RU/ES/KO/ZH') : 'n/a'; gb.disabled = !rg; gb.classList.toggle('on', !!rg && rgAny()); }
   if (a) { a.textContent = stoState + (stoState === 'best-effort' ? ' (the browser may clear it; export your history to back it up)' : ''); const pb = $('#setstob'); pb.style.display = stoState === 'persistent' || stoState === 'unsupported' ? 'none' : ''; }
   if (b) { const k = Object.values(stats.stations).filter(r => r.p).length, c = snd ? Object.values(snd.cache) : [], sb = $('#setsndb');
@@ -1511,6 +1500,7 @@ function drawSettingsExtra() { const a = $('#setsto'), b = $('#setsnd'), g = $('
     sb.textContent = snd && snd.enabled() ? 'On' : 'Off'; sb.disabled = !(snd && snd.supported); sb.classList.toggle('on', !!(snd && snd.enabled())); sb.setAttribute('aria-pressed', snd && snd.enabled() ? 'true' : 'false'); } }
 $$('#list').addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-set]'); if (!b || b.disabled) return;
   if (b.dataset.set === 'rgany' && rg) { localStorage.setItem('radiomap.rugloss.any', rgAny() ? '0' : '1'); drawRgBtn(); }
+  else if (b.dataset.set === 'txauto') localStorage.setItem(TXAUTO_KEY, txAutoOn() ? 'off' : 'on');
   else if (b.dataset.set === 'snd' && snd && snd.supported) snd.setEnabled(!snd.enabled());
   else if (b.dataset.set === 'persist') { askPersist('settings'); return; }
   drawSettingsExtra(); });
@@ -1531,6 +1521,7 @@ const isEs = i => i >= 0 && (LI[i] || []).some(l => ES_L.has(l));
 const glLang = i => isRu(i) ? 'ru' : isKo(i) ? 'ko' : isZh(i) ? 'zh' : isEs(i) ? 'es' : 'ru';
 const mobile = () => matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
 const rgAny = () => localStorage.getItem('radiomap.rugloss.any') === '1';
+const TXAUTO_KEY = 'radiomap.transcript.auto', txAutoOn = () => localStorage.getItem(TXAUTO_KEY) !== 'off';   // Settings > Auto-download transcripts (default on); rugloss.js reads the same key
 const rgNo = new Set();   // probe failed while glosses were wanted (this session): say 'not available' instead of 'checking'
 function rgCors() { const i = core.state.id; if (i < 0) return 'no'; const url = urls[i], key = UUID[i];
   if (audio === elX) return 'yes'; if (!snd.httpsOK(url) || snd.cache[key] === 0 || rgNo.has(key)) return 'no'; return 'unknown'; }
@@ -1685,7 +1676,7 @@ async function setMapMode(mode) {
   if (mode === mapMode) { draw(); return; }
   if (mapMode !== 'vis') cams[mapMode] = { sc, ox, oy };   // the visualiser has no camera; keep the map's
   const was = mapMode; mapMode = mode;
-  if (mode === 'vis') { visTried = ''; visFrames = 0; }
+  if (mode === 'vis') { visTried = ''; visFrames = 0; visEnter(); }
   else { visDetach(); if (was !== 'vis' || !cams[mode]) { const c = cams[mode] || defaultCam(mode); sc = c.sc; ox = c.ox; oy = c.oy; } else { sc = cams[mode].sc; ox = cams[mode].ox; oy = cams[mode].oy; } }
   drawMapToggle(); status(); draw();
 }
@@ -1710,17 +1701,43 @@ function visCors() {   // playing on the plain element: switch this station to t
   const go = n => { if (mapMode !== 'vis' || core.state.id !== i || audio === elX) return; if (snd.running()) useEl(elX, snd.xurl(url), playSeq); else if (n > 0) setTimeout(() => go(n - 1), 250); else visWhy = 'cors'; };
   if (snd.cache[key] === 1) go(8); else if (snd.unknown(key, url, true)) snd.probe(key, url).then(ok => { if (ok) go(8); else { visNo.add(key); visWhy = 'cors'; draw(); } }); else { visNo.add(key); visWhy = 'cors'; }
 }
+// ---- the clock's RING / FFT visualiser (clockvis.wasm via clockvis.js). The old JS spectrum below stays only as the fallback if the wasm fails to load.
+const VIZ = window.ClockVis; let visLast = 0, visJs = false, visMsg = '';
+const VIS_STYLE_KEY = 'radiomap.vis.style';   // 'ring' (default) | 'fft'
+let visStyle = (() => { try { return localStorage.getItem(VIS_STYLE_KEY) === 'fft' ? 'fft' : 'ring'; } catch { return 'ring'; } })();
+function visSetStyle(st, save) {
+  visStyle = st === 'fft' ? 'fft' : 'ring'; if (save) { try { localStorage.setItem(VIS_STYLE_KEY, visStyle); } catch {} }
+  if (VIZ) VIZ.setMode(visStyle === 'fft' ? 1 : 0);
+  const tag = $('#vtag'), mv = $('#mm-vis'), nm = visStyle === 'fft' ? 'FFT' : 'RING'; if (tag) tag.textContent = nm; if (mv) mv.title = 'Visualiser · ' + (visStyle === 'fft' ? 'FFT' : 'Ring') + ' (press again for ' + (visStyle === 'fft' ? 'Ring' : 'FFT') + ')'; status();
+  visLast = 0; if (mapMode === 'vis') draw();
+}
+{ const t = $('#vtag'); if (t) t.textContent = visStyle === 'fft' ? 'FFT' : 'RING'; }
+function visEnter() {
+  visLast = 0; visJs = false;
+  if (VIZ) { VIZ.reset(); VIZ.setMode(visStyle === 'fft' ? 1 : 0); if (VIZ.state() === 'idle') VIZ.load(() => bytesFrom('clockvis.wasm', 'cv')).then(() => { if (mapMode === 'vis') draw(); }); }
+  const sh = $('#sheet'); if (sh && !sh.classList.contains('gone')) sh.classList.add('min');   // the picture needs room: collapse the player to its mini bar (pull it up again any time)
+  visSetStyle(visStyle, false);
+}
+function visSkip() { return !!VIZ && VIZ.ready() && !visJs && !!visTap && performance.now() - visLast < 25; }   // true = keep the last picture this vsync
 function renderVis() {
-  ctx.fillStyle = '#0d0f14'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#080810'; ctx.fillRect(0, 0, W, H);   // the clock's own background (RGB565 8,10,18), so the ring/FFT image has no visible box
   const st = core.state, i = st.id, playingNow = st.state !== 'stopped' && i >= 0;
-  const search = $('#search'), sheet = $('#sheet');
-  const top = (search ? search.getBoundingClientRect().bottom : 56) + 98, bot = (sheet && !sheet.classList.contains('gone') ? sheet.getBoundingClientRect().top : H) - 14;
+  const search = $('#search'), sheet = $('#sheet'), nav = $('#nav');
+  const top = Math.max(search ? search.getBoundingClientRect().bottom + 56 : 112, nav ? nav.getBoundingClientRect().bottom + 22 : 0) + 18;
+  const bot = (sheet && !sheet.classList.contains('gone') ? sheet.getBoundingClientRect().top : H) - 14;
   const x0 = 16, x1 = W - 16, ah = Math.max(80, bot - top), base = top + ah;
   const key = playingNow ? UUID[i] + ':' + playSeq : '';
   if (playingNow && audio !== elX && key !== visTried) { visTried = key; visWhy = ''; visCors(); }
   const live = !document.hidden && playingNow && visAttach();
+  const useWasm = !!VIZ && VIZ.ready() && !visJs, waiting = !!VIZ && VIZ.state() === 'loading';
   ctx.textAlign = 'center';
-  if (live) {
+  if (live && waiting) {
+    visLevel = 0; ctx.fillStyle = '#8a93a6'; ctx.font = '15px system-ui,sans-serif'; ctx.fillText('Loading the visualiser…', W / 2, top + ah * 0.45);
+  } else if (live && useWasm) {
+    visLast = performance.now();
+    try { visLevel = VIZ.frame(visAn, ctx, { x: 8, y: top, w: W - 16, h: Math.max(60, ah - 30) }, DPR); visFrames++; }
+    catch (e) { console.warn('radiomap: clockvis frame failed, using the JS visualiser', e); visJs = true; visMsg = String(e && e.message || e); }
+  } else if (live) {
     visAn.getByteFrequencyData(visFreq); visAn.getByteTimeDomainData(visTime);
     const nb = Math.max(24, Math.min(72, Math.floor((x1 - x0) / 9))), bw = (x1 - x0) / nb, sr = visAn.context.sampleRate, nyq = sr / 2, bins = visFreq.length;
     let lvl = 0;
@@ -1750,12 +1767,12 @@ function renderVis() {
       : visWhy === 'unsupported' ? 'The visualiser needs Web Audio, which this browser lacks' : 'Connecting the visualiser…';
     ctx.fillText(msg, W / 2, top + ah * 0.45);
   }
-  if (playingNow) { ctx.fillStyle = '#e8ebf1'; ctx.font = '600 16px system-ui,sans-serif'; ctx.fillText(names[i], W / 2, top - 14); }
+  if (playingNow) { ctx.font = '600 17px system-ui,sans-serif'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(names[i], W / 2, bot - 6); ctx.fillStyle = '#3cdcff'; ctx.fillText(names[i], W / 2, bot - 6); }   // the clock's title line: cyan, outlined, along the bottom
   ctx.textAlign = 'start';
   if (!document.hidden && mapMode === 'vis') draw();   // next frame; stops by itself when the mode changes or the page hides
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) visDetach(); });
-{ const mm = $('#mmap'); if (mm) mm.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'mm-sim') setMapMode('sim'); if (b.id === 'mm-geo') setMapMode('geo'); if (b.id === 'mm-vis') setMapMode('vis'); }); }
+{ const mm = $('#mmap'); if (mm) mm.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'mm-sim') setMapMode('sim'); if (b.id === 'mm-geo') setMapMode('geo'); if (b.id === 'mm-vis') { if (mapMode === 'vis') visSetStyle(visStyle === 'fft' ? 'ring' : 'fft', true); else setMapMode('vis'); } }); }
 
 // legend
 $$('#legend').innerHTML = '<div id="lgt">Legend ▾</div>' + GROUPS.map((g, k) => `<div class="lg" data-g="${k}"><span class="dot" style="background:${PAL[k % PAL.length]}"></span>${esc(g)}</div>`).join('') + `<div class="lg" data-g="255"><span class="dot" style="background:${GREY}"></span>other</div>`;
@@ -1770,7 +1787,7 @@ $$('#loading').remove();
 // service worker is registered from index.html (scope './')
 try { if (localStorage.getItem('radiomap.cv') === '1') setCV(true); } catch {}   // restore the Clean voice chip
 function fitMap() { const c = defaultCam(mapMode); sc = c.sc; ox = c.ox; oy = c.oy; cams[mapMode] = c; draw(); }
-window.RM = { playCustomUrl, isUrlQuery, resolveStream, CUST, registerCustoms, urls, settings: settingsView, hideSheet, openSheet, peekSheet, sheetGone, vis: () => ({ frames: visFrames, level: visLevel, attached: !!visTap, why: visWhy }), setMapMode, fitMap, cam: () => ({ sc, ox, oy, W, H }), isHls, nativeHLS: () => nativeHLS, setForceHlsJs: v => { forceHlsJs = !!v; }, hls: () => HlsLib, HLS, mapMode: () => mapMode, geoReady: () => geoReady, geoCount: () => geoCount, geoCountries: () => geoCountries, hasGeo: i => !!(hasGeo && hasGeo[i]), gxOf: i => gx && gx[i], gyOf: i => gy && gy[i], world: () => world, rg: () => rg, isRu, isKo, isZh, isEs, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, setEZ, getEZ: () => EZ, easyScore, noteGlossUtt, EASY, isTalkSt, isGlossLang, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const next = k || ''; if (QF === next) return; QF = next; applyFilters(); }, getQF: () => QF, filtersOpen: () => searchOpen(), setFiltersOpen: v => { setSearchOpen(!!v); }, setSearchOpen, searchOpen, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
+window.RM = { playCustomUrl, isUrlQuery, resolveStream, CUST, registerCustoms, urls, settings: settingsView, hideSheet, openSheet, peekSheet, sheetGone, vis: () => ({ frames: visFrames, level: visLevel, attached: !!visTap, why: visWhy, engine: VIZ && VIZ.ready() && !visJs ? 'wasm' : 'js', wasm: VIZ ? VIZ.state() : 'absent', style: visStyle, mode: VIZ ? VIZ.mode() : -1, ms: VIZ ? VIZ.stats : null, err: visMsg || (VIZ ? VIZ.error() : ''), setStyle: st => visSetStyle(st, false), forceJs: v => { visJs = !!v; } }), setMapMode, fitMap, cam: () => ({ sc, ox, oy, W, H }), isHls, nativeHLS: () => nativeHLS, setForceHlsJs: v => { forceHlsJs = !!v; }, hls: () => HlsLib, HLS, mapMode: () => mapMode, geoReady: () => geoReady, geoCount: () => geoCount, geoCountries: () => geoCountries, hasGeo: i => !!(hasGeo && hasGeo[i]), gxOf: i => gx && gx[i], gyOf: i => gy && gy[i], world: () => world, rg: () => rg, isRu, isKo, isZh, isEs, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, setEZ, getEZ: () => EZ, easyScore, noteGlossUtt, EASY, isTalkSt, isGlossLang, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const next = k || ''; if (QF === next) return; QF = next; applyFilters(); }, getQF: () => QF, filtersOpen: () => searchOpen(), setFiltersOpen: v => { setSearchOpen(!!v); }, setSearchOpen, searchOpen, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
 })().catch(err => { console.error(err);
   let el = document.getElementById('loading'); if (!el) { el = document.createElement('div'); el.id = 'loading'; document.body.appendChild(el); }
   el.style.cssText += ';position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0e14;color:#cdd6e4;font:15px system-ui,sans-serif;text-align:center;padding:20px';

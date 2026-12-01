@@ -35,7 +35,7 @@ window.RuGloss = function (o) {
   const el = o.el;
   const diag = (typ, rec) => { if (o.diag) o.diag.push(typ, rec); };
   const stInfo = () => { const s = o.station() || {}; return { uuid: s.uuid || '', codec: s.codec || '', lang, delay: L.delay }; };
-  // Transcript: final utterances only (no glosses), auto-downloaded when the user taps the gloss button off.
+  // Transcript: final utterances only (no glosses), auto-downloaded when the user taps the gloss button off (unless Settings > Auto-download transcripts is off).
   const txSlug = s => String(s || 'station').normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'station';
   const txWhen = (d = new Date()) => {
     const p = n => String(n).padStart(2, '0');
@@ -121,7 +121,7 @@ window.RuGloss = function (o) {
     if (!txLines.length) return null;
     const rec = txFormat();
     txLast = rec;
-    txDownload(rec.filename, rec.text);
+    if (localStorage.getItem('radiomap.transcript.auto') !== 'off') txDownload(rec.filename, rec.text);   // Settings > Auto-download transcripts
     txSave(rec);
     txClear();
     return rec;

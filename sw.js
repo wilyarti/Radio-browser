@@ -9,7 +9,7 @@
 //  - version.json is never cached. Radio streams (cross-origin, audio, Range requests) are never touched.
 const V = new URL(self.location.href).searchParams.get('v') || 'dev';
 const SHELL = 'radiomap-' + V, ASSETS = 'radiomap-assets';
-const STATIC_RE = /\.(wasm|gz|png)$/, CODE = ['radiocore.js', 'sound.js', 'rugloss.js', 'app.js', 'spw.js', 'glw.js', 'manifest.webmanifest'];
+const STATIC_RE = /\.(wasm|gz|png)$|\/hls\.min\.js$/, CODE = ['radiocore.js', 'sound.js', 'rugloss.js', 'app.js', 'spw.js', 'glw.js', 'manifest.webmanifest'];
 const bust = u => { const x = new URL(u); x.searchParams.set('sw', Date.now().toString(36)); return x.href; };
 self.addEventListener('install', e => {
   self.skipWaiting();

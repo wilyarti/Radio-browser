@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=243c8f6803'.slice(3);
+const JS_BUILD = '?v=9f0de2bc48'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), Vosk models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -156,6 +156,9 @@ const names = meta.names, urls = meta.urls, cc = meta.cc, TAGS = meta.tags, GROU
 const NV = meta.nv ?? N, LANGV = meta.langv || [], LI = meta.li || [], LEX = meta.lex || {}, TAGTERMS = meta.tagterms || {}, CNAME = meta.countries || {};
 const UUID = meta.uuid;
 const CODEC = ['MP3', 'AAC', 'AAC+', 'FLAC'];
+const HLS = new Uint8Array(N);
+for (const i of (meta.hls || [])) if (i >= 0 && i < N) HLS[i] = 1;
+const isHls = i => !!(HLS[i] || /\.m3u8(\?|#|$)/i.test(urls[i] || ''));
 // text fold: NFKC + casefold, strip accents on Latin/Greek only (Thai/Devanagari marks matter)
 const fold = s => { let o = ''; for (const c of s.normalize('NFKC').toLowerCase()) { const d = c.normalize('NFD'), b = d.codePointAt(0);
   o += (b < 0x250 || (b >= 0x370 && b <= 0x3ff)) ? d.replace(/\p{M}/gu, '') : c; } return o.replace(/ς/g, 'σ').replace(/ё/g, 'е').trim(); };
@@ -217,7 +220,7 @@ let W = 0, H = 0, DPR = 1, sc = 1, ox = 0, oy = 0;
 const wx = new Float32Array(N), wy = new Float32Array(N);
 for (let i = 0; i < N; i++) { wx[i] = xy[2 * i] / 65535; wy[i] = xy[2 * i + 1] / 65535; }
 let mapMode = 'sim';   // 'sim' (similarity layout) | 'geo' (world map)
-let hasGeo = null, gx = null, gy = null, geoCount = 0, geoCountries = 0, geoReady = false, geoLoading = null, world = null;
+let hasGeo = null, gx = null, gy = null, geoList = [], geoCount = 0, geoCountries = 0, geoReady = false, geoLoading = null, world = null;
 const cams = { sim: null, geo: null };
 const onmapSim = i => i < NV && xy[2 * i] !== 65535;
 const onmap = i => mapMode === 'geo' ? !!(hasGeo && hasGeo[i]) : onmapSim(i);
@@ -247,10 +250,16 @@ function applyCanvas() {
   W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2.5);
   cv.width = W * DPR; cv.height = H * DPR;
 }
+function geoBand() {
+  const search = $('#search'), sheet = $('#sheet');
+  const top = (search ? Math.round(search.getBoundingClientRect().bottom) : 56) + 6;
+  const bot = sheet ? Math.round(sheet.getBoundingClientRect().top) - 4 : Math.round(H * 0.85);
+  return { top, bot: Math.max(top + 160, bot) };
+}
 function defaultCam(mode) {
-  if (mode === 'geo') {   // world is 1 x 0.5 in map units (equirectangular, true aspect)
-    const s = Math.min(W / 1, (H * 0.85) / 0.5) * 0.92;
-    return { sc: s, ox: (W - s) / 2, oy: ((H * 0.85) - s * 0.5) / 2 + 30 };
+  if (mode === 'geo') {   // fill the visible height; the 2:1 world is wider than a portrait phone, and pans sideways
+    const { top, bot } = geoBand(), s = (bot - top) / 0.5;
+    return { sc: s, ox: W / 2 - 0.5 * s, oy: top };
   }
   const s = Math.min(W, H * 0.85) * 0.92;
   return { sc: s, ox: (W - s) / 2, oy: (H * 0.85 - s) / 2 + 30 };
@@ -287,6 +296,15 @@ function render() {
   { const gs = r0 * 6; for (let k = 0; k < glowers.length; k++) { const i = glowers[k]; if (!onmap(i) || hidden.has(grp[i]) || (PM && !PM[i])) continue; const x = sx(i), y = sy(i);
       if (x < -gs || y < -gs || x > W + gs || y > H + gs) continue; ctx.drawImage(sprite(color(i)), x - gs / 2, y - gs / 2, gs, gs); } }
   ctx.globalAlpha = 1;
+  if (mapMode === 'geo' && geoList.length) {   // untagged (not in the similarity buckets) but with a real location
+    const r = r0 * 1.1, a = focus ? 0.4 : 0.7;
+    for (const i of geoList) {
+      if (onmapSim(i) || hidden.has(grp[i]) || (PM && !PM[i])) continue;
+      const x = sx(i), y = sy(i); if (x < -6 || y < -6 || x > W + 6 || y > H + 6) continue;
+      ctx.fillStyle = color(i); ctx.globalAlpha = a; ctx.fillRect(x - r / 2, y - r / 2, r, r);
+    }
+    ctx.globalAlpha = 1;
+  }
   // listened stations: ring sized by listen time
   ctx.strokeStyle = '#7fffd4'; ctx.lineWidth = 1.2;
   for (const [i, rec] of listened()) { if (!onmap(i)) continue; const x = sx(i), y = sy(i); if (x < -30 || y < -30 || x > W + 30 || y > H + 30) continue;
@@ -330,7 +348,8 @@ cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clie
 function zoomAt(x, y, f) { const ns = Math.max(150, Math.min(sc * f, 400000)); f = ns / sc; ox = x - (x - ox) * f; oy = y - (y - oy) * f; sc = ns; draw(); }
 function tap(x, y) {
   let best = -1, bd = 22 * 22;
-  for (const i of byClicks) { if (!onmap(i) || hidden.has(grp[i])) continue; const dx = sx(i) - x, dy = sy(i) - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
+  const pool = mapMode === 'geo' && geoList.length ? geoList : byClicks;
+  for (const i of pool) { if (!onmap(i) || hidden.has(grp[i])) continue; const dx = sx(i) - x, dy = sy(i) - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
   if (best >= 0) { if (coreRef && coreRef.state.id >= 0 && coreRef.inQueue(best)) play(best); else { selectStation(best, false); playFromList(best); } }
 }
 function centerOn(i, zoom) { if (!onmap(i)) return; if (zoom && sc < zoom) { sc = zoom; } ox = W / 2 - wx[i] * sc; oy = H * 0.32 - wy[i] * sc; draw(); }
@@ -414,7 +433,7 @@ function selectStation(i, center) {
   hitSet = new Set(hits.map(h => h.i));
   $$('#title').textContent = names[i];
   const na = A ? artoff[i + 1] - artoff[i] : 0;
-  $$('#meta').textContent = [CNAME[cc[i]] || cc[i], (LI[i] || []).map(l => LANGV[l]).join('/'), CODEC[codec[i]] + ' ' + bitrate[i] + 'k', clicks[i] + ' clicks', grp[i] < 255 ? GROUPS[grp[i]] : '', A ? (na ? `🎤 ${na} sampled artist${na > 1 ? 's' : ''}` : 'no artist data yet') : ''].filter(Boolean).join(' · ');
+  $$('#meta').textContent = [CNAME[cc[i]] || cc[i], (LI[i] || []).map(l => LANGV[l]).join('/'), (CODEC[codec[i]] || 'AAC') + (isHls(i) ? ' HLS' : '') + ' ' + bitrate[i] + 'k', clicks[i] + ' clicks', grp[i] < 255 ? GROUPS[grp[i]] : '', A ? (na ? `🎤 ${na} sampled artist${na > 1 ? 's' : ''}` : 'no artist data yet') : ''].filter(Boolean).join(' · ');
   $$('#chips').innerHTML = stationTags(i).map(t => `<span class="chip" data-t="${t}">${esc(TAGS[t])}</span>`).join('')
     + stationArts(i).map(a => `<span class="chip achip" data-a="${a}">🎤 ${esc(ARTISTS[a])}</span>`).join('');
   const rr = stats.stations[UUID[i]];
@@ -1160,12 +1179,57 @@ async function cleanView() { lastView = cleanView; await loadSeed();
   $$('#list').innerHTML = hits.map(h => rowHTML(h.i, `<span class="pill">clean voice ${Math.round(h.c * 100)}%</span>`)).join('') || '<div class="sub" style="padding:8px 14px">No profiled station passes these filters.</div>';
   $$('#sheet').classList.remove('min'); const f = hits.find(h => onmap(h.i)); if (f) centerOn(f.i, Math.max(sc, 1500)); draw(); }
 let snd = null, rg = null, sess = null, seedP = null, seedLoading = null;
-function useEl(el, url, seq) {
+const nativeHLS = !!(elP.canPlayType && (elP.canPlayType('application/vnd.apple.mpegurl') || elP.canPlayType('audio/mpegurl')));
+let forceHlsJs = false;   // tests can force the hls.js path in a browser that also has native HLS
+let HlsLib = null, hlsInst = null, hlsLoading = null;
+function stopHls() { if (hlsInst) { try { hlsInst.destroy(); } catch {} hlsInst = null; } }
+function loadHlsScript() {
+  if (HlsLib || (HlsLib = window.Hls)) return Promise.resolve(HlsLib);
+  if (hlsLoading) return hlsLoading;
+  hlsLoading = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = new URL('hls.min.js?v=' + ((window.RM_H && RM_H['hls.min.js']) || window.RM_V || 'dev'), location.href).href;
+    s.onload = () => { HlsLib = window.Hls; res(HlsLib); };
+    s.onerror = () => { hlsLoading = null; rej(new Error('hls.js failed to load')); };
+    document.head.appendChild(s);
+  });
+  return hlsLoading;
+}
+function hlsFatal(data, Hls) {
+  const status = data && data.response && (data.response.code || data.response.status);
+  if (status === 404 || status === 410) return ERR.NOT_FOUND;
+  if (status === 451) return ERR.GEO;
+  if (status === 401 || status === 403) return ERR.DENIED;
+  if (!navigator.onLine) return ERR.OFFLINE;
+  if (data && Hls && data.type === Hls.ErrorTypes.NETWORK_ERROR) return ERR.NETWORK;   // drop / timeout / CORS: never skip
+  if (data && Hls && data.type === Hls.ErrorTypes.MEDIA_ERROR) return ERR.UNSUPPORTED;
+  return ERR.UNKNOWN;
+}
+function useEl(el, url, seq, i) {
+  stopHls();
   if (el !== audio) { const o = audio; audio = el; o.pause(); o.removeAttribute('src'); o.load(); }
-  audio.src = url;
-  audio.play().catch(err => { if (seq !== playSeq) return;
+  const start = () => audio.play().catch(err => { if (seq !== playSeq) return;
     if (err.name === 'NotAllowedError') { core.pause(); $$('#np').textContent = '▶ tap play to start (browser blocked autoplay)'; }
     /* other rejections are followed by an 'error' event, classified there */ });
+  const wantHls = i >= 0 && isHls(i);
+  if (wantHls && (!nativeHLS || forceHlsJs)) {
+    audio.removeAttribute('src');
+    loadHlsScript().then(Hls => {
+      if (seq !== playSeq) return;
+      if (!Hls || !Hls.isSupported()) { audio.src = url; start(); return; }   // last resort: the element itself
+      const inst = new Hls({ enableWorker: true, maxBufferLength: 30 });
+      inst.on(Hls.Events.ERROR, (_, data) => {
+        if (seq !== playSeq || inst !== hlsInst) return;
+        if (!data.fatal) return;
+        if (data.type === Hls.ErrorTypes.MEDIA_ERROR) { try { inst.recoverMediaError(); return; } catch {} }
+        if (core.state.id >= 0) core.onError(hlsFatal(data, Hls));
+      });
+      inst.on(Hls.Events.MANIFEST_PARSED, () => { if (seq === playSeq) start(); });
+      inst.loadSource(url); inst.attachMedia(audio); hlsInst = inst;
+    }).catch(() => { if (seq === playSeq && core.state.id >= 0) core.onError(ERR.UNSUPPORTED); });
+    return;
+  }
+  audio.src = url; start();
 }
 const hal = {
   url: i => urls[i],
@@ -1173,13 +1237,13 @@ const hal = {
   setTimer: (ms, fn) => setTimeout(fn, ms), clearTimer: h => clearTimeout(h),
   play(i, url) { const seq = ++playSeq; halStopping = false; sndEnd();
     const gf = !!(rg && rg.on()), key = UUID[i], el = snd ? snd.choose(key, url, gf) : elP;
-    useEl(el, el === elX ? snd.xurl(url) : url, seq);
+    useEl(el, el === elX ? snd.xurl(url) : url, seq, i);
     // unknown CORS: probe in the background; if it allows CORS and audio has not started yet, switch before the first sound
     if (snd && el === elP && snd.unknown(key, url, gf)) snd.probe(key, url).then(ok => {
-      if (ok && seq === playSeq && audio === elP && (core.state.state === 'loading' || (rg && rg.on())) && snd.running()) { console.debug('radiomap: CORS ok, analysing', names[i]); useEl(elX, snd.xurl(url), seq); }
+      if (ok && seq === playSeq && audio === elP && (core.state.state === 'loading' || (rg && rg.on())) && snd.running()) { console.debug('radiomap: CORS ok, analysing', names[i]); useEl(elX, snd.xurl(url), seq, i); }
       if (!ok && gf) rgNo.add(key); if (rg) rg.update(); });
   },
-  stop() { playSeq++; halStopping = true; sndEnd(); for (const el of [elP, elX]) { el.pause(); el.removeAttribute('src'); el.load(); } },
+  stop() { playSeq++; halStopping = true; sndEnd(); stopHls(); for (const el of [elP, elX]) { el.pause(); el.removeAttribute('src'); el.load(); } },
   persist(i, d) { const r = rec(i); if (r.s < SND.LONG_S && r.s + d.secs >= SND.LONG_S) askPersist('long listen'); r.s = Math.round((r.s + d.secs) * 10) / 10; r.n += d.plays; r.k += d.skips; r.t = d.t; if (document.hidden) saveNow(); else saveStats(); },
   nowPlaying(st) {
     playing = st.state === 'stopped' ? -1 : st.id;
@@ -1219,7 +1283,7 @@ onAudio('pause', () => { if (!halStopping && core.state.state === 'playing') cor
 onAudio('ended', () => { if (!halStopping && core.state.state === 'playing') core.onError(ERR.NETWORK); });   // a live stream ending = dropped connection
 onAudio('error', async () => { if (halStopping || !audio.getAttribute('src')) return; const seq = playSeq, id = core.state.id;
   if (audio === elX) {   // CORS element failed (e.g. CORS on the probe but not on the media request): never an error for the core,
-    console.debug('radiomap: CORS playback failed, plain element', names[id]); snd.fail(UUID[id]); sndEnd(); useEl(elP, hal.url(id), seq); return; }   // just play it plainly
+    console.debug('radiomap: CORS playback failed, plain element', names[id]); snd.fail(UUID[id]); sndEnd(); useEl(elP, hal.url(id), seq, id); return; }   // just play it plainly
   const code = await classify(hal.url(id), audio.error ? audio.error.code : 0);
   console.debug('radiomap: stream error', names[id], 'media', audio.error && audio.error.code, '->', Object.keys(ERR).find(k => ERR[k] === code), seq === playSeq ? '' : '(stale)');
   if (seq === playSeq && core.state.id === id) core.onError(code); });
@@ -1412,6 +1476,9 @@ function parseGeo(u8) {
     if (cc[i]) ccs.add(cc[i]);
   }
   geoCount = n; geoCountries = ccs.size;
+  geoList = [];
+  for (let i = 0; i < N; i++) if (hasGeo[i]) geoList.push(i);
+  geoList.sort((a, b) => clicks[b] - clicks[a]);
 }
 function parseWorld(u8) {
   const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
@@ -1461,7 +1528,8 @@ function drawMapToggle() {
   const a = $('#mm-sim'), b = $('#mm-geo');
   if (a) { a.classList.toggle('on', mapMode === 'sim'); a.setAttribute('aria-pressed', mapMode === 'sim' ? 'true' : 'false'); }
   if (b) { b.classList.toggle('on', mapMode === 'geo'); b.setAttribute('aria-pressed', mapMode === 'geo' ? 'true' : 'false');
-    b.disabled = !!(geoLoading && !geoReady); b.textContent = (geoLoading && !geoReady) ? 'Loading…' : 'Geography'; }
+    const loading = !!(geoLoading && !geoReady); b.disabled = loading; b.setAttribute('aria-busy', loading ? 'true' : 'false');
+    b.title = loading ? 'Loading geography…' : 'Geography'; b.setAttribute('aria-label', loading ? 'Loading geography' : 'Geography'); }
   layoutChrome();
 }
 async function loadGeo() {
@@ -1506,7 +1574,7 @@ $$('#loading').remove();
 // service worker is registered from index.html (scope './')
 try { if (localStorage.getItem('radiomap.cv') === '1') setCV(true); } catch {}   // restore the Clean voice chip
 function fitMap() { const c = defaultCam(mapMode); sc = c.sc; ox = c.ox; oy = c.oy; cams[mapMode] = c; draw(); }
-window.RM = { setMapMode, fitMap, mapMode: () => mapMode, geoReady: () => geoReady, geoCount: () => geoCount, geoCountries: () => geoCountries, hasGeo: i => !!(hasGeo && hasGeo[i]), gxOf: i => gx && gx[i], gyOf: i => gy && gy[i], world: () => world, rg: () => rg, isRu, isKo, isZh, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, setEZ, getEZ: () => EZ, easyScore, noteGlossUtt, EASY, isTalkSt, isGlossLang, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const next = k || ''; if (QF === next) return; QF = next; applyFilters(); }, getQF: () => QF, filtersOpen: () => searchOpen(), setFiltersOpen: v => { setSearchOpen(!!v); }, setSearchOpen, searchOpen, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
+window.RM = { setMapMode, fitMap, cam: () => ({ sc, ox, oy, W, H }), isHls, nativeHLS: () => nativeHLS, setForceHlsJs: v => { forceHlsJs = !!v; }, hls: () => HlsLib, HLS, mapMode: () => mapMode, geoReady: () => geoReady, geoCount: () => geoCount, geoCountries: () => geoCountries, hasGeo: i => !!(hasGeo && hasGeo[i]), gxOf: i => gx && gx[i], gyOf: i => gy && gy[i], world: () => world, rg: () => rg, isRu, isKo, isZh, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, setEZ, getEZ: () => EZ, easyScore, noteGlossUtt, EASY, isTalkSt, isGlossLang, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const next = k || ''; if (QF === next) return; QF = next; applyFilters(); }, getQF: () => QF, filtersOpen: () => searchOpen(), setFiltersOpen: v => { setSearchOpen(!!v); }, setSearchOpen, searchOpen, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
 })().catch(err => { console.error(err);
   let el = document.getElementById('loading'); if (!el) { el = document.createElement('div'); el.id = 'loading'; document.body.appendChild(el); }
   el.style.cssText += ';position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0e14;color:#cdd6e4;font:15px system-ui,sans-serif;text-align:center;padding:20px';

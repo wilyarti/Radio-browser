@@ -31,7 +31,10 @@ and the player says so when it happens.
 ## Data
 
 Station data comes from [Radio Browser](https://www.radio-browser.info/), a community-maintained
-directory released as public domain (CC0). Stream availability changes over time. Geography mode
+directory released as public domain (CC0). Stream availability changes over time. Stations that
+stream over HLS (for example ABC in Australia) are included and flagged in the data; the web
+player uses native HLS where the browser supports it, and otherwise loads hls.js only for those
+stations. Geography mode
 keeps a station only when it has a latitude and longitude (not just a country name), and drops
 any coordinate that is shared by five or more stations at ~100 m precision, which are almost
 always a country or city centre or a streaming-host default rather than a real studio.
@@ -46,6 +49,7 @@ admin-1 boundary lines), which is in the public domain.
 - `search_simd.wasm`, `search_scalar.wasm`: similarity search core (SIMD and fallback builds)
 - `stations.bin.gz`: precomputed station vectors, map positions and metadata
 - `geo.bin.gz`, `world.bin.gz`: optional Geography-mode coordinates and the world basemap (loaded only when you open that mode)
+- `hls.min.js`: [hls.js](https://github.com/video-dev/hls.js) (Apache-2.0), lazy-loaded only when you play an HLS station in a browser without native HLS
 - `sound.js`, `spw.js`, `soundprof_*.wasm`, `sound_seed.bin.gz`: sound profile (incl. clean voice score)
 - `rugloss.js`, `glw.js`: RU gloss (speech capture, timing, display)
 - `gloss.wasm`, `gloss_ru.bin.gz`, `gloss_ko.bin.gz`: word form -> lemma -> English gloss lookup (Russian, Korean)
@@ -91,3 +95,6 @@ BSD 2-Clause, see [LICENSE](LICENSE), except the third-party files below.
 - `world.bin.gz` is derived from [Natural Earth](https://www.naturalearthdata.com/) 1:50m
   cultural vector data (admin-0 countries and admin-1 states and provinces), public domain.
   https://www.naturalearthdata.com/about/terms-of-use/
+
+- `hls.min.js`: [hls.js](https://github.com/video-dev/hls.js) 1.6.13, Apache License 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0)

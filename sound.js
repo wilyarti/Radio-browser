@@ -45,7 +45,7 @@ window.RadioSound = function (o) {
       const ac = new AbortController(), to = setTimeout(() => ac.abort(), 5000);
       try {
         const r = await fetch(xurl(url), { mode: 'cors', cache: 'no-store', signal: ac.signal, credentials: 'omit' }); ac.abort();
-        const ct = (r.headers.get('content-type') || '').toLowerCase(), ok = r.ok && !/mpegurl|html/.test(ct);
+        const ct = (r.headers.get('content-type') || '').toLowerCase(), ok = r.ok && !/html/.test(ct);
         cache[key] = ok ? 1 : strike(key); save(); return ok;
       } catch (e) { if (!ac.signal.aborted) { cache[key] = strike(key); save(); } return false; }   // a timeout is not a verdict
       finally { clearTimeout(to); }

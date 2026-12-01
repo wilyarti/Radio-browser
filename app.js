@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=e7140c4ecb'.slice(3);
+const JS_BUILD = '?v=b37dced7cf'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -1034,9 +1034,9 @@ function tasteVector() {
 }
 const ib = (id, label, d) => `<button type="button" class="ib" id="${id}" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></button>`;
 const IB = {
-  bexp: ib('bexp', 'Export history', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/>'),
+  bexp: ib('bexp', 'Export backup', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/>'),
   blog: ib('blog', 'Export log', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M8 7h8M8 12h8M8 17h5"/><rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>'),
-  bimp: ib('bimp', 'Import history', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V3m0 0L8 7m4-4l4 4M5 21h14"/>'),
+  bimp: ib('bimp', 'Import backup', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V3m0 0L8 7m4-4l4 4M5 21h14"/>'),
   brst: ib('brst', 'Reset', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.2-5.5M4 4v5h5"/>'),
 };
 function forYou() { lastView = forYou; if (CTX) { setCtx(null); drawQF(); }
@@ -1064,18 +1064,67 @@ function history() { lastView = history; if (CTX) { setCtx(null); drawQF(); }
   $$('#list').innerHTML = L.length ? L.map(([i, r]) => rowHTML(i, `<span class="pill">${r.h ? '♥ ' : ''}${fmtT(r.s || 0)} · ${r.n}×${r.k ? ' · ' + r.k + ' skip' : ''}</span>`)).join('') : '<div class="sub" style="padding:14px">Nothing yet. Tap a station to play it.</div>';
   openSheet(); draw();
 }
+// ---------- backup / restore: one versioned JSON file with all user state (not the model caches) ----------
+// Contents: the listening stats (history, likes, sound profiles: stats.stations), every 'radiomap.*' preference in
+// localStorage (settings, filters, visualiser mode, gloss on/off, transcript auto-download, sound analysis...) and the
+// last transcript. Left out on purpose: speech models and their 'downloaded' flags (radiomap-models IndexedDB,
+// radiomap.rugloss.dl.*), the per-stream CORS cache (radiomap.cors.v1: it depends on browser vs app), the diagnostics
+// log, and one-off repair state. Old history-only files ({v:1, stations}) still import.
+const BACKUP_FORMAT = 'radiomap-backup', BACKUP_V = 2;
+const backupKey = k => k.startsWith('radiomap.') && k !== STORE_KEY && k !== 'radiomap.repair' && k !== 'radiomap.cors.v1' && !k.startsWith('radiomap.rugloss.dl.');
+function idbGetLast() { return new Promise(res => { try { const r = indexedDB.open('radiomap-transcript', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv');
+  r.onsuccess = () => { try { const q = r.result.transaction('kv', 'readonly').objectStore('kv').get('last'); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch { res(null); } };
+  r.onerror = () => res(null); } catch { res(null); } }); }
+function idbPutLast(rec) { return new Promise(res => { try { const r = indexedDB.open('radiomap-transcript', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv');
+  r.onsuccess = () => { try { const tx = r.result.transaction('kv', 'readwrite'); tx.objectStore('kv').put(rec, 'last'); tx.oncomplete = () => res(true); tx.onerror = () => res(false); } catch { res(false); } };
+  r.onerror = () => res(false); } catch { res(false); } }); }
+async function makeBackup() {
+  const settings = {}; try { for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (key && backupKey(key)) settings[key] = localStorage.getItem(key); } } catch {}
+  const tr = await idbGetLast();
+  return { format: BACKUP_FORMAT, v: BACKUP_V, created: new Date().toISOString(), build: window.RM_V || '', app: !!window.RMApp,
+    stats, settings, transcript: tr && typeof tr.text === 'string' ? { filename: tr.filename || '', text: tr.text, at: tr.at || 0 } : null };
+}
+function mergeStations(src) {   // union; per station: the larger counters, likes from either side, the sound profile with more audio behind it
+  let n = 0;
+  for (const [u, r] of Object.entries(src || {})) { if (!r || typeof r !== 'object') continue; n++;
+    const o = stats.stations[u]; const m = o ? { s: Math.max(o.s, r.s || 0), n: Math.max(o.n, r.n || 0), k: Math.max(o.k, r.k || 0), t: Math.max(o.t, r.t || 0), h: o.h || r.h || 0 } : { s: r.s || 0, n: r.n || 0, k: r.k || 0, t: r.t || 0, h: r.h || 0 };
+    const cst = (o && o.c) || r.c; if (cst && cst.u) m.c = cst;
+    if (m.h) { const ht = Math.max((o && o.ht) || 0, r.ht || 0); if (ht) m.ht = ht; }
+    const op = o && o.p ? o : null, rp = typeof r.p === 'string' && r.p.length === 44 ? r : null, best = !op ? rp : !rp ? op : (r.ps || 0) > (o.ps || 0) ? rp : op;
+    if (best) { m.p = best.p; m.ps = best.ps || 0; } const f = (r.f && r.f.length === 44 ? r.f : null) || (o && o.f); if (f) m.f = f;
+    const ez = [o && o.ez, r.ez].filter(x => Array.isArray(x) && x.length >= 4).sort((a, b) => (b[0] || 0) - (a[0] || 0))[0]; if (ez) m.ez = ez.slice(0, 4);
+    stats.stations[u] = m; }
+  return n;
+}
+// Restore: history merges with this device (nothing is lost on either side); settings in the backup replace the
+// ones here (keys the backup does not have are left alone); the transcript only fills an empty slot. Returns a summary.
+async function restoreBackup(j) {
+  if (!j || typeof j !== 'object') throw new Error('not a Radio Map file');
+  const isNew = j.format === BACKUP_FORMAT, st = isNew ? j.stats : j;
+  if (isNew && (+j.v || 0) > BACKUP_V) throw new Error('made by a newer version of Radio Map (format ' + j.v + ')');
+  if (!st || typeof st.stations !== 'object') throw new Error('not a Radio Map backup or history file');
+  const n = mergeStations(st.stations); let keys = 0, tr = false;
+  if (isNew && j.settings && typeof j.settings === 'object') for (const [k, v] of Object.entries(j.settings)) if (backupKey(k) && typeof v === 'string') { try { localStorage.setItem(k, v); keys++; } catch {} }
+  if (isNew && j.transcript && typeof j.transcript.text === 'string' && !(await idbGetLast())) tr = await idbPutLast({ filename: j.transcript.filename || 'radiomap-transcript.txt', text: j.transcript.text, at: j.transcript.at || Date.now(), mode: 'restored' });
+  await dbp.then(db => new Promise(res => { clearTimeout(saveT);   // written before any reload
+    if (!db) { try { localStorage.setItem(STORE_KEY, JSON.stringify(stats)); } catch {} return res(); }
+    try { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(stats, STORE_KEY); tx.oncomplete = res; tx.onerror = res; tx.onabort = res; } catch { res(); } }));
+  registerCustoms();
+  return { format: isNew ? 'backup v' + j.v : 'history (old format)', stations: n, settings: keys, transcript: tr };
+}
 function bindDataButtons() {   // Export / Import / Reset live in Settings
-  $('#bexp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(stats, null, 1)], { type: 'application/json' })); a.download = 'radiomap-history-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); };
+  $('#bexp').onclick = async () => { const b = await makeBackup(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(b, null, 1)], { type: 'application/json' })); a.download = 'radiomap-backup-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); };
   $('#blog').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([diag.dump()], { type: 'application/json' })); a.download = 'radiomap-log-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); };
-  $('#bimp').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'application/json,.json'; f.onchange = async () => { try { const j = JSON.parse(await f.files[0].text()); if (!j.stations) throw new Error('not a radiomap stats file');
-    for (const [u, r] of Object.entries(j.stations)) { const o = stats.stations[u]; const m = o ? { s: Math.max(o.s, r.s || 0), n: Math.max(o.n, r.n || 0), k: Math.max(o.k, r.k || 0), t: Math.max(o.t, r.t || 0), h: o.h || r.h || 0 } : { s: r.s || 0, n: r.n || 0, k: r.k || 0, t: r.t || 0, h: r.h || 0 };
-      const cst = (o && o.c) || r.c; if (cst && cst.u) m.c = cst;
-      if (m.h) { const ht = Math.max((o && o.ht) || 0, r.ht || 0); if (ht) m.ht = ht; }
-      const op = o && o.p ? o : null, rp = typeof r.p === 'string' && r.p.length === 44 ? r : null, best = !op ? rp : !rp ? op : (r.ps || 0) > (o.ps || 0) ? rp : op;   // sound profile: keep the one with more audio behind it
-      if (best) { m.p = best.p; m.ps = best.ps || 0; } const f = (r.f && r.f.length === 44 ? r.f : null) || (o && o.f); if (f) m.f = f;
-      const ez = [o && o.ez, r.ez].filter(x => Array.isArray(x) && x.length >= 4).sort((a, b) => (b[0] || 0) - (a[0] || 0))[0]; if (ez) m.ez = ez.slice(0, 4);
-      stats.stations[u] = m; }
-    saveStats(); registerCustoms(); settingsView(); draw(); } catch (e) { alert('Import failed: ' + e.message); } }; f.click(); };
+  $('#bimp').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'application/json,.json';
+    // kept in the document while the picker is open: a detached input can be garbage-collected and then never fires 'change'
+    f.style.display = 'none'; document.body.appendChild(f); const done = () => f.remove(); f.addEventListener('cancel', done); setTimeout(done, 600000);
+    f.onchange = async () => { done(); try {
+      if (!f.files || !f.files[0]) return;
+      const r = await restoreBackup(JSON.parse(await f.files[0].text()));
+      diag.push('backup', r);
+      if (r.settings) { alert(`Restored ${r.format}: ${r.stations} stations merged, ${r.settings} settings${r.transcript ? ', last transcript' : ''}. Reloading to apply the settings.`); await new Promise(res => setTimeout(res, 300)); location.reload(); }
+      else { settingsView(); draw(); alert(`Imported ${r.format}: ${r.stations} stations merged.`); }
+    } catch (e) { alert('Import failed: ' + e.message); } }; f.click(); };
   $('#brst').onclick = () => { if (confirm('Delete all listening history and hearts on this device?')) { stats = { v: 1, stations: {} }; saveStats(); registerCustoms(); settingsView(); draw(); } };
 }
 function toggleHeart(i) { if (i < 0) return; const r = rec(i); r.h = r.h ? 0 : 1; const now = Math.floor(Date.now() / 1000); if (!r.t) r.t = now; if (r.h) r.ht = now; else delete r.ht; saveStats();
@@ -1400,6 +1449,14 @@ function play(i) { core.playId(i); }
 function stop() { core.stop(); }
 onAudio('playing', () => { core.onPlaying(); sndBegin(); });
 for (const ev of ['waiting', 'stalled']) onAudio(ev, () => core.onStalled());
+// 'stalled' / 'waiting' can fire while audio keeps flowing (MSE / hls.js, slow segment fetches) and no new 'playing'
+// follows, which left the player on '… Connecting'. So the playing state also follows real progress of the active
+// element: currentTime moving forward while not paused = playing. Same rule for every path (plain, CORS, hls.js, native HLS).
+{ let lastT = -1;
+  onAudio('timeupdate', () => { const t = audio.currentTime;
+    if (!audio.paused && lastT >= 0 && t > lastT && core.state.id >= 0 && core.state.state === 'loading') core.onPlaying();
+    lastT = t; });
+  for (const ev of ['emptied', 'loadstart']) onAudio(ev, () => { lastT = -1; }); }
 onAudio('pause', () => { if (!halStopping && core.state.state === 'playing') core.pause(); });   // paused by the OS / another app
 onAudio('ended', () => { if (!halStopping && core.state.state === 'playing') core.onError(ERR.NETWORK); });   // a live stream ending = dropped connection
 onAudio('error', async () => { if (halStopping || !audio.getAttribute('src')) return; const seq = playSeq, id = core.state.id;
@@ -1499,6 +1556,7 @@ function drawSnd() {
 // persistent storage: ask on launch, again after the first favourite / first long listen (Chrome grants on engagement)
 let stoState = 'unknown';
 async function askPersist(why) {
+  if (window.RMApp) { stoState = 'app storage, kept until the app is uninstalled'; return drawSettingsExtra(); }   // a WebView never evicts it
   try { if (!navigator.storage || !navigator.storage.persisted) { stoState = 'unsupported'; return drawSettingsExtra(); }
     let p = await navigator.storage.persisted(); if (!p && navigator.storage.persist) p = await navigator.storage.persist();
     stoState = p ? 'persistent' : 'best-effort'; console.debug('radiomap: storage', stoState, '(' + why + ')'); } catch { stoState = 'unknown'; }
@@ -1516,7 +1574,7 @@ function settingsView() { lastView = settingsView; sel = -1; tagSel = []; hits =
     + `<div class="setsec"><h3>Sound</h3><div class="setrow"><div class="sl">Sound analysis<small id="setsnd"></small></div><button type="button" class="sw" id="setsndb" data-set="snd"></button></div></div>`
     + `<div class="setsec"><h3>Storage</h3><div class="setrow"><div class="sl">Persistent storage<small id="setsto"></small></div><button type="button" id="setstob" data-set="persist">Request</button></div></div>`
     + `<div class="setsec"><h3>Your data</h3><div class="sub" style="padding:0 0 4px">${n} station${n === 1 ? '' : 's'} in history · ${hearts} ♥ · stored only on this device</div><div class="setdata">`
-    + dbtn('bexp', 'Export history', 'bexp') + dbtn('bimp', 'Import history', 'bimp') + dbtn('blog', 'Export log', 'blog') + dbtn('brst', 'Reset history', 'brst', 'danger') + `</div></div>`
+    + dbtn('bexp', 'Export backup', 'bexp') + dbtn('bimp', 'Import backup', 'bimp') + dbtn('blog', 'Export log', 'blog') + dbtn('brst', 'Reset history', 'brst', 'danger') + `</div></div>`
     + `<div class="setsec"><h3>About</h3><div class="sub" style="padding:0 0 8px">Radio Map · build ${esc(window.RM_V || 'dev')} · ${N.toLocaleString()} stations · ${esc(backendName)}</div></div>`
     + `<div class="setcred">Speech gloss credits: ${CREDITS}</div>`;
   bindDataButtons(); drawSettingsExtra(); openSheet(); draw();
@@ -1524,7 +1582,7 @@ function settingsView() { lastView = settingsView; sel = -1; tagSel = []; hits =
 function drawSettingsExtra() { const a = $('#setsto'), b = $('#setsnd'), g = $('#setrg'); if (!a && !b && !g) return;
   { const t = $('#settx'), tb = $('#settxb'); if (t && tb) { const on = txAutoOn(); t.textContent = on ? 'Saves a UTF-8 text file when you turn glosses off' : 'Off: nothing is downloaded when you turn glosses off'; tb.textContent = on ? 'On' : 'Off'; tb.classList.toggle('on', on); tb.setAttribute('aria-pressed', on ? 'true' : 'false'); tb.disabled = !rg; } }
   if (g) { g.textContent = rg ? (rgAny() ? 'Every station' : 'Russian, Spanish, Korean and Chinese stations only') : 'Word glosses are not supported in this browser'; const gb = $('#setrgb'); gb.textContent = rg ? (rgAny() ? 'All' : 'RU/ES/KO/ZH') : 'n/a'; gb.disabled = !rg; gb.classList.toggle('on', !!rg && rgAny()); }
-  if (a) { a.textContent = stoState + (stoState === 'best-effort' ? ' (the browser may clear it; export your history to back it up)' : ''); const pb = $('#setstob'); pb.style.display = stoState === 'persistent' || stoState === 'unsupported' ? 'none' : ''; }
+  if (a) { a.textContent = stoState + (stoState === 'best-effort' ? ' (the browser may clear it; Export backup saves everything)' : ''); const pb = $('#setstob'); pb.style.display = stoState === 'persistent' || stoState === 'unsupported' || stoState.startsWith('app') ? 'none' : ''; }
   if (b) { const k = Object.values(stats.stations).filter(r => r.p).length, c = snd ? Object.values(snd.cache) : [], sb = $('#setsndb');
     b.textContent = snd && snd.supported ? `${k} stations profiled · ${c.filter(x => x === 1).length}/${c.length} streams allow it · also drives the visualiser` : 'Not supported in this browser';
     sb.textContent = snd && snd.enabled() ? 'On' : 'Off'; sb.disabled = !(snd && snd.supported); sb.classList.toggle('on', !!(snd && snd.enabled())); sb.setAttribute('aria-pressed', snd && snd.enabled() ? 'true' : 'false'); } }
@@ -1817,7 +1875,7 @@ $$('#loading').remove();
 // service worker is registered from index.html (scope './')
 try { if (localStorage.getItem('radiomap.cv') === '1') setCV(true); } catch {}   // restore the Clean voice chip
 function fitMap() { const c = defaultCam(mapMode); sc = c.sc; ox = c.ox; oy = c.oy; cams[mapMode] = c; draw(); }
-window.RM = { playCustomUrl, isUrlQuery, resolveStream, CUST, registerCustoms, urls, settings: settingsView, hideSheet, openSheet, peekSheet, sheetGone, vis: () => ({ frames: visFrames, level: visLevel, attached: !!visTap, why: visWhy, engine: VIZ && VIZ.ready() && !visJs ? 'wasm' : 'js', wasm: VIZ ? VIZ.state() : 'absent', style: visStyle, mode: VIZ ? VIZ.mode() : -1, ms: VIZ ? VIZ.stats : null, err: visMsg || (VIZ ? VIZ.error() : ''), setStyle: st => visSetStyle(st, false), forceJs: v => { visJs = !!v; } }), setMapMode, fitMap, cam: () => ({ sc, ox, oy, W, H }), isHls, nativeHLS: () => nativeHLS, setForceHlsJs: v => { forceHlsJs = !!v; }, hls: () => HlsLib, HLS, mapMode: () => mapMode, geoReady: () => geoReady, geoCount: () => geoCount, geoCountries: () => geoCountries, hasGeo: i => !!(hasGeo && hasGeo[i]), gxOf: i => gx && gx[i], gyOf: i => gy && gy[i], world: () => world, rg: () => rg, isRu, isKo, isZh, isEs, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, setEZ, getEZ: () => EZ, easyScore, noteGlossUtt, EASY, isTalkSt, isGlossLang, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const next = k || ''; if (QF === next) return; QF = next; applyFilters(); }, getQF: () => QF, filtersOpen: () => searchOpen(), setFiltersOpen: v => { setSearchOpen(!!v); }, setSearchOpen, searchOpen, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
+window.RM = { makeBackup, restoreBackup, backupKey, playCustomUrl, isUrlQuery, resolveStream, CUST, registerCustoms, urls, settings: settingsView, hideSheet, openSheet, peekSheet, sheetGone, vis: () => ({ frames: visFrames, level: visLevel, attached: !!visTap, why: visWhy, engine: VIZ && VIZ.ready() && !visJs ? 'wasm' : 'js', wasm: VIZ ? VIZ.state() : 'absent', style: visStyle, mode: VIZ ? VIZ.mode() : -1, ms: VIZ ? VIZ.stats : null, err: visMsg || (VIZ ? VIZ.error() : ''), setStyle: st => visSetStyle(st, false), forceJs: v => { visJs = !!v; } }), setMapMode, fitMap, cam: () => ({ sc, ox, oy, W, H }), isHls, nativeHLS: () => nativeHLS, setForceHlsJs: v => { forceHlsJs = !!v; }, hls: () => HlsLib, HLS, mapMode: () => mapMode, geoReady: () => geoReady, geoCount: () => geoCount, geoCountries: () => geoCountries, hasGeo: i => !!(hasGeo && hasGeo[i]), gxOf: i => gx && gx[i], gyOf: i => gy && gy[i], world: () => world, rg: () => rg, isRu, isKo, isZh, isEs, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, setEZ, getEZ: () => EZ, easyScore, noteGlossUtt, EASY, isTalkSt, isGlossLang, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const next = k || ''; if (QF === next) return; QF = next; applyFilters(); }, getQF: () => QF, filtersOpen: () => searchOpen(), setFiltersOpen: v => { setSearchOpen(!!v); }, setSearchOpen, searchOpen, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
 })().catch(err => { console.error(err);
   let el = document.getElementById('loading'); if (!el) { el = document.createElement('div'); el.id = 'loading'; document.body.appendChild(el); }
   el.style.cssText += ';position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0e14;color:#cdd6e4;font:15px system-ui,sans-serif;text-align:center;padding:20px';

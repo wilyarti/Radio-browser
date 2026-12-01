@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=224c3fe96e'.slice(3);
+const JS_BUILD = '?v=e7140c4ecb'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -60,6 +60,36 @@ function makeDiag() {
   return { push, all: () => buf, flush, dump: () => JSON.stringify({ v: 1, build: window.RM_V || '', t: new Date().toISOString(), entries: buf }, null, 1) };
 }
 const diag = makeDiag();
+// ---------- Android app (window.RMApp): cross-origin requests go through the app's local proxy on 127.0.0.1 ----------
+// The WebView's own path for streams does not work for live radio, so every absolute http(s) URL of another origin
+// (media src, fetch, XHR for hls.js) is rewritten to RMApp.proxyBase() + the encoded URL. Same rule for every station.
+// Downloads (<a download> with blob:/data:) are handed to RMApp.saveFile, since a WebView has no download manager.
+const APPX = (() => { try { return window.RMApp && RMApp.proxyBase ? String(RMApp.proxyBase() || '') : ''; } catch { return ''; } })();
+if (window.RMApp) {
+  window.__rmAppLog = o => diag.push('app', o && typeof o === 'object' ? o : { d: String(o) });
+  try { for (const o of JSON.parse(RMApp.drainLog ? RMApp.drainLog() : '[]')) window.__rmAppLog(o); } catch {}
+  diag.push('app', { ev: 'start', d: (RMApp.version ? RMApp.version() : '') + (APPX ? ' local proxy on' : ' no local proxy') });
+}
+if (APPX) {
+  const px = u => { try { const s = String(u); if (s.startsWith(APPX)) return s; const x = new URL(s, location.href);
+    return /^https?:$/.test(x.protocol) && x.origin !== location.origin ? APPX + encodeURIComponent(x.href) : s; } catch { return u; } };
+  const fx = orig => r => { try { Object.defineProperty(r, 'url', { value: r.headers.get('x-rm-url') || orig }); } catch {} return r; };   // r.url as without the proxy
+  const of = window.fetch.bind(window);
+  window.fetch = (input, init) => { if (typeof input === 'string' || input instanceof URL) { const n = px(input); return n === String(input) ? of(input, init) : of(n, init).then(fx(String(input))); }
+    return of(input, init); };
+  const xo = XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open = function (m, u, ...a) { return xo.call(this, m, px(u), ...a); };
+  const d = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src');
+  Object.defineProperty(HTMLMediaElement.prototype, 'src', { configurable: true, enumerable: d.enumerable, get() { return d.get.call(this); }, set(v) { d.set.call(this, px(v)); } });
+}
+if (window.RMApp && RMApp.saveFile) {
+  const save = async (name, href) => { try { const b = await (await fetch(href)).blob(), u8 = new Uint8Array(await b.arrayBuffer()); let s = '';
+    for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768));
+    RMApp.saveFile(name || 'download', b.type || 'application/octet-stream', btoa(s)); } catch (e) { diag.push('app', { ev: 'save-fail', d: String(e) }); } };
+  const dl = a => a && a.hasAttribute('download') && /^(blob|data):/.test(a.href);
+  const ac = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () { if (dl(this)) { save(this.getAttribute('download'), this.href); return; } return ac.call(this); };
+  document.addEventListener('click', e => { const a = e.target && e.target.closest && e.target.closest('a[download]'); if (dl(a)) { e.preventDefault(); save(a.getAttribute('download'), a.href); } }, true);
+}
 const MODEL_FILES = { 'sherpa-ru-small-int8.tar.gz': 22821186, 'sherpa-ko-72m-c64.tar.gz': 58512826, 'sherpa-onnx-wasm-combined.wasm.gz': 4274186, 'sherpa-zh-multi-int8.tar.gz': 59178724, 'sherpa-es-kroko-int8.tar.part1.gz': 60458470, 'sherpa-es-kroko-int8.tar.part2.gz': 58953840, 'gloss_ru.bin.gz': 3252444, 'gloss_ko.bin.gz': 1609156, 'gloss_zh.bin.gz': 1701582, 'gloss_es.bin.gz': 3848163 };
 let modelDB = null;
 const openModelDB = () => modelDB || (modelDB = new Promise((res, rej) => {

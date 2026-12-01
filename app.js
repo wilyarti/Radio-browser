@@ -1,8 +1,8 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=9f0de2bc48'.slice(3);
+const JS_BUILD = '?v=fbd5afafa9'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
-// (HTML/JS), keep the station data cache ('radiomap-assets'), Vosk models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
+// (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
   try { sessionStorage.setItem('radiomap.repair', JSON.stringify({ t: Date.now(), why })); } catch {}
   try { if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch {}
@@ -32,7 +32,7 @@ const DIM = 64, K = 20, CAND = 200, W_EXACT = 0.6;   // SIMD top-200 on SVD vect
 
 // ---------- load ----------
 
-// Diagnostics ring (in memory + IndexedDB), and the persistent store for the large Vosk model archives.
+// Diagnostics ring (in memory + IndexedDB), and the persistent store for the large speech-model archives.
 // Shell updates and rmRepair never touch these databases. Models are verified by sha256 prefix (RM_H) and size.
 const DIAG_CAP = 2000;
 function makeDiag() {
@@ -60,7 +60,7 @@ function makeDiag() {
   return { push, all: () => buf, flush, dump: () => JSON.stringify({ v: 1, build: window.RM_V || '', t: new Date().toISOString(), entries: buf }, null, 1) };
 }
 const diag = makeDiag();
-const MODEL_FILES = { 'vosk-model-small-ru-0.22.tar.gz': 46236623, 'vosk.js.gz': 2361385, 'sherpa-ko-72m-c64.tar.gz': 58512826, 'sherpa-onnx-wasm-combined.wasm.gz': 4274186, 'sherpa-zh-multi-int8.tar.gz': 59178724, 'gloss_ru.bin.gz': 3252444, 'gloss_ko.bin.gz': 1609156, 'gloss_zh.bin.gz': 1701582 };
+const MODEL_FILES = { 'sherpa-ru-small-int8.tar.gz': 22821186, 'sherpa-ko-72m-c64.tar.gz': 58512826, 'sherpa-onnx-wasm-combined.wasm.gz': 4274186, 'sherpa-zh-multi-int8.tar.gz': 59178724, 'gloss_ru.bin.gz': 3252444, 'gloss_ko.bin.gz': 1609156, 'gloss_zh.bin.gz': 1701582 };
 let modelDB = null;
 const openModelDB = () => modelDB || (modelDB = new Promise((res, rej) => {
   const r = indexedDB.open('radiomap-models', 1); r.onupgradeneeded = () => r.result.createObjectStore('blobs');
@@ -1560,7 +1560,7 @@ async function setMapMode(mode) {
 { const mm = $('#mmap'); if (mm) mm.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'mm-sim') setMapMode('sim'); if (b.id === 'mm-geo') setMapMode('geo'); }); }
 
 // legend
-$$('#legend').innerHTML = '<div id="lgt">Legend ▾</div>' + GROUPS.map((g, k) => `<div class="lg" data-g="${k}"><span class="dot" style="background:${PAL[k % PAL.length]}"></span>${esc(g)}</div>`).join('') + `<div class="lg" data-g="255"><span class="dot" style="background:${GREY}"></span>other</div><div class="lg lgx" id="lgsto">Storage: …</div><div class="lg lgx" id="lgsnd">Sound analysis</div><div class="lg lgx" id="lgrg">RU gloss</div><div class="lg lgx lgc">RU/KO gloss credits: speech recognition <a href="https://alphacephei.com/vosk/" target="_blank" rel="noopener">Vosk</a> small-ru + vosk-browser (Apache-2.0) for Russian; Korean: <a href="https://k2-fsa.github.io/sherpa/onnx/" target="_blank" rel="noopener">sherpa-onnx</a> WASM SIMD + <a href="https://huggingface.co/kangkyu/icefall-asr-ko-streaming-zipformer-72m" target="_blank" rel="noopener">icefall Korean Zipformer 72M</a> (Apache-2.0); Chinese: sherpa-onnx streaming Zipformer multi-zh-hans int8 (Apache-2.0); English glosses <a href="https://en.openrussian.org/" target="_blank" rel="noopener">OpenRussian.org</a> (CC BY-SA 4.0); word forms <a href="https://opencorpora.org/" target="_blank" rel="noopener">OpenCorpora</a> via pymorphy (CC BY-SA); word frequency <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (CC BY-SA 4.0); Korean glosses <a href="https://kaikki.org/" target="_blank" rel="noopener">kaikki.org</a> / Wiktionary (CC BY-SA 4.0); Chinese glosses and pinyin <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener">CC-CEDICT</a> (CC BY-SA 4.0).</div>`; drawLegendExtra();
+$$('#legend').innerHTML = '<div id="lgt">Legend ▾</div>' + GROUPS.map((g, k) => `<div class="lg" data-g="${k}"><span class="dot" style="background:${PAL[k % PAL.length]}"></span>${esc(g)}</div>`).join('') + `<div class="lg" data-g="255"><span class="dot" style="background:${GREY}"></span>other</div><div class="lg lgx" id="lgsto">Storage: …</div><div class="lg lgx" id="lgsnd">Sound analysis</div><div class="lg lgx" id="lgrg">RU gloss</div><div class="lg lgx lgc">RU/KO/ZH gloss credits: speech recognition <a href="https://k2-fsa.github.io/sherpa/onnx/" target="_blank" rel="noopener">sherpa-onnx</a> WASM SIMD for Russian, Korean and Chinese; Russian: <a href="https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16" target="_blank" rel="noopener">streaming Zipformer small-ru int8</a> from <a href="https://huggingface.co/alphacep/vosk-model-small-streaming-ru" target="_blank" rel="noopener">Alpha Cephei vosk-model-small-streaming-ru</a> (Apache-2.0); Korean: <a href="https://huggingface.co/kangkyu/icefall-asr-ko-streaming-zipformer-72m" target="_blank" rel="noopener">icefall Korean Zipformer 72M</a> (Apache-2.0); Chinese: sherpa-onnx streaming Zipformer multi-zh-hans int8 (Apache-2.0); English glosses <a href="https://en.openrussian.org/" target="_blank" rel="noopener">OpenRussian.org</a> (CC BY-SA 4.0); word forms <a href="https://opencorpora.org/" target="_blank" rel="noopener">OpenCorpora</a> via pymorphy (CC BY-SA); word frequency <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (CC BY-SA 4.0); Korean glosses <a href="https://kaikki.org/" target="_blank" rel="noopener">kaikki.org</a> / Wiktionary (CC BY-SA 4.0); Chinese glosses and pinyin <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener">CC-CEDICT</a> (CC BY-SA 4.0).</div>`; drawLegendExtra();
 $$('#legend').classList.add('hide');
 $$('#legend').addEventListener('click', e => {
   if (e.target.id === 'lgt') { $$('#legend').classList.toggle('hide'); return; }

@@ -440,7 +440,7 @@ window.RuGloss = function (o) {
     if (state === 'run' || state === 'loading') state = 'off';
   }
   // ---------- display ----------
-  function loop() { raf = 0; if (state !== 'run' || document.hidden) return; render(); raf = requestAnimationFrame(loop); }
+  function loop() { raf = 0; if (state !== 'run' || (typeof pageHidden === 'function' ? pageHidden() : document.hidden)) return; render(); raf = requestAnimationFrame(loop); }
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function renderSent(g) {
     const now = g.ctx.currentTime - L.delay;
@@ -476,7 +476,7 @@ window.RuGloss = function (o) {
   }
   // ---------- policy ----------
   let ctxOK = () => false;
-  function want() { return on && !document.hidden && ctxOK(); }
+  function want() { return on && !(typeof pageHidden === 'function' ? pageHidden() : document.hidden) && ctxOK(); }
   function update() {
     const st = o.station();
     const lg = LANGS[st.lang] ? st.lang : 'ru';
@@ -484,7 +484,7 @@ window.RuGloss = function (o) {
     lang = lg; L = LANGS[lg];
     ctxOK = () => !!st.playing && st.cors === 'yes';
     if (!on || !st.playing) { stop(!on ? 'toggled off' : 'not playing'); msg = ''; draw(); return; }
-    if (document.hidden) { stop('hidden'); return; }
+    if ((typeof pageHidden === 'function' ? pageHidden() : document.hidden)) { stop('hidden'); return; }
     if (st.cors === 'no') { stop('no CORS'); state = 'na'; msg = `${L.code} gloss is not available for this station (${st.name}): its stream does not allow audio analysis.`; draw(); return; }
     if (st.cors === 'unknown') { stop('checking'); msg = L.code + ' gloss: checking whether this station can be analysed…'; draw(); return; }
     if (state !== 'run' && !loading) start(lg);

@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=b37dced7cf'.slice(3);
+const JS_BUILD = '?v=d08578a286'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -65,6 +65,13 @@ const diag = makeDiag();
 // (media src, fetch, XHR for hls.js) is rewritten to RMApp.proxyBase() + the encoded URL. Same rule for every station.
 // Downloads (<a download> with blob:/data:) are handed to RMApp.saveFile, since a WebView has no download manager.
 const APPX = (() => { try { return window.RMApp && RMApp.proxyBase ? String(RMApp.proxyBase() || '') : ''; } catch { return ''; } })();
+// Native may keep the WebView unpaused so audio can play in the background; document.hidden then stays
+// false. The app calls __rmAppVisible(false) when the activity is no longer on screen so analysis stops.
+let appBg = false;
+const pageHidden = () => document.hidden || appBg;
+window.pageHidden = pageHidden;
+window.__rmAppVisible = vis => { vis = !!vis; if (appBg === !vis) return; appBg = !vis; document.dispatchEvent(new Event('visibilitychange')); };
+
 if (window.RMApp) {
   window.__rmAppLog = o => diag.push('app', o && typeof o === 'object' ? o : { d: String(o) });
   try { for (const o of JSON.parse(RMApp.drainLog ? RMApp.drainLog() : '[]')) window.__rmAppLog(o); } catch {}
@@ -249,6 +256,17 @@ const cv = $$('#map'), ctx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1, sc = 1, ox = 0, oy = 0;
 const wx = new Float32Array(N), wy = new Float32Array(N);
 for (let i = 0; i < N; i++) { wx[i] = xy[2 * i] / 65535; wy[i] = xy[2 * i + 1] / 65535; }
+const simBox = (() => {   // similarity-map station bounds + a small margin, used to clamp pan
+  let minx = 1, miny = 1, maxx = 0, maxy = 0, n = 0;
+  for (let i = 0; i < NV; i++) {
+    if (xy[2 * i] === 65535) continue;
+    const x = wx[i], y = wy[i];
+    if (x < minx) minx = x; if (y < miny) miny = y; if (x > maxx) maxx = x; if (y > maxy) maxy = y; n++;
+  }
+  if (!n) return { minx: -0.05, miny: -0.05, maxx: 1.05, maxy: 1.05 };
+  const mx = Math.max(0.03, (maxx - minx) * 0.05), my = Math.max(0.03, (maxy - miny) * 0.05);
+  return { minx: minx - mx, miny: miny - my, maxx: maxx + mx, maxy: maxy + my };
+})();
 let mapMode = 'sim';   // 'sim' (star map, similarity layout) | 'geo' (earth map) | 'vis' (visualiser)
 let hasGeo = null, gx = null, gy = null, geoList = [], geoCount = 0, geoCountries = 0, geoReady = false, geoLoading = null, world = null;
 const cams = { sim: null, geo: null };
@@ -286,13 +304,31 @@ function geoBand() {
   const bot = sheet && !sheet.classList.contains('gone') ? Math.round(sheet.getBoundingClientRect().top) - 4 : Math.round(H - 40);
   return { top, bot: Math.max(top + 160, bot) };
 }
+function simBand() { return { top: 30, bot: 30 + H * 0.85 }; }   // same vertical band the default star-map camera uses
 function defaultCam(mode) {
   if (mode === 'geo') {   // fill the visible height; the 2:1 world is wider than a portrait phone, and pans sideways
     const { top, bot } = geoBand(), s = (bot - top) / 0.5;
     return { sc: s, ox: W / 2 - 0.5 * s, oy: top };
   }
-  const s = Math.min(W, H * 0.85) * 0.92;
-  return { sc: s, ox: (W - s) / 2, oy: (H * 0.85 - s) / 2 + 30 };
+  const { top, bot } = simBand(), s = Math.min(W, bot - top) * 0.92;
+  return { sc: s, ox: (W - s) / 2, oy: top + (bot - top - s) / 2 };
+}
+// clamp one axis so [min,max] in world units stays inside [view0,view1] in CSS pixels; centre when the content is smaller
+function clampAxis(off, scale, min, max, view0, view1) {
+  const size = (max - min) * scale, view = view1 - view0;
+  if (size <= view) return view0 + (view - size) / 2 - min * scale;
+  return Math.min(view0 - min * scale, Math.max(view1 - max * scale, off));
+}
+function clampCam() {
+  if (mapMode === 'vis') return;
+  if (mapMode === 'geo') {
+    const { top, bot } = geoBand();
+    oy = clampAxis(oy, sc, 0, 0.5, top, bot);   // poles / world bounds; horizontal wrapping is unchanged
+  } else {
+    const b = simBox, { top, bot } = simBand();
+    ox = clampAxis(ox, sc, b.minx, b.maxx, 0, W);
+    oy = clampAxis(oy, sc, b.miny, b.maxy, top, bot);
+  }
 }
 function fit() {
   applyCanvas();
@@ -301,7 +337,7 @@ function fit() {
 }
 const px = i => mapMode === 'geo' ? gx[i] : wx[i], py = i => mapMode === 'geo' ? gy[i] : wy[i];
 const sx = i => px(i) * sc + ox, sy = i => py(i) * sc + oy;
-let raf = 0; function draw() { if (document.hidden) return; if (!raf) raf = requestAnimationFrame(render); }   // no map rendering while hidden; redrawn on visibilitychange
+let raf = 0; function draw() { if (mapMode !== 'vis') clampCam(); if (pageHidden()) return; if (!raf) raf = requestAnimationFrame(render); }   // clamp after every camera change; no map rendering while hidden; redrawn on visibilitychange
 let coreRef = null, pendingSrc = null, curSrc = [[], ''], lastView = null; function setSource(list, label, raw) { if (!raw && filtersActive()) list = list.filter(i => passQF(i) || i === sel); curSrc = [list, label]; if (coreRef) { if (coreRef.state.id < 0) coreRef.setSource(list, label); } else pendingSrc = [list, label]; }
 function render() {
   raf = 0; if (mapMode === 'vis' && visSkip()) return draw();   // wasm visualiser runs at the clock's 30 fps: skip this vsync without touching the canvas
@@ -370,7 +406,7 @@ cv.addEventListener('pointermove', e => {
   else if (ptrs.size === 2) {
     p.x = e.clientX; p.y = e.clientY; const [a, b] = [...ptrs.values()];
     const d = Math.hypot(a.x - b.x, a.y - b.y), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
-    if (pinch0) { const f = d / pinch0.d; zoomAt(pinch0.cx, pinch0.cy, f); ox += cx - pinch0.cx; oy += cy - pinch0.cy; }
+    if (pinch0) { const f = d / pinch0.d; zoomAt(pinch0.cx, pinch0.cy, f); ox += cx - pinch0.cx; oy += cy - pinch0.cy; draw(); }
     pinch0 = { d, cx, cy }; moved = true;
   }
 });
@@ -384,7 +420,7 @@ function tap(x, y) {
   for (const i of pool) { if (!onmap(i) || hidden.has(grp[i])) continue; const dx = sx(i) - x, dy = sy(i) - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
   if (best >= 0) { if (coreRef && coreRef.state.id >= 0 && coreRef.inQueue(best)) play(best); else { selectStation(best, false); playFromList(best); } }
 }
-function centerOn(i, zoom) { if (!onmap(i)) return; if (zoom && sc < zoom) { sc = zoom; } ox = W / 2 - wx[i] * sc; oy = H * 0.32 - wy[i] * sc; draw(); }
+function centerOn(i, zoom) { if (!onmap(i)) return; if (zoom && sc < zoom) { sc = zoom; } ox = W / 2 - px(i) * sc; oy = H * 0.32 - py(i) * sc; draw(); }
 
 // ---------- UI ----------
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -529,6 +565,7 @@ function layoutChrome() {
   if (lg) lg.style.top = (y + mmH) + 'px';
   const nvH = nv ? Math.round(nv.getBoundingClientRect().height) + 6 : 46;
   if (st) { st.style.top = (y + nvH) + 'px'; st.style.maxWidth = innerWidth < 720 ? Math.max(120, innerWidth - 120) + 'px' : ''; }
+  if (W) draw();   // search/legend moved: re-clamp the geo map to the new visible band
 }
 let chromeRaf = 0, chromeUntil = 0;
 function layoutChromeSoon(ms = 240) {
@@ -560,7 +597,7 @@ function bindSheet(el, opts) {
   };
   // bottom sheet only: how far the drag has pulled it below its collapsed height (that part moves the whole sheet down)
   const pulled = dy => top ? 0 : Math.max(0, dy - (startH - closeH()));
-  const finish = on => { el.style.transition = ''; el.style.maxHeight = ''; el.style.transform = ''; if (top) setSearchOpen(on); else { el.classList.toggle('min', !on); } if (top) layoutChrome(); };
+  const finish = on => { el.style.transition = ''; el.style.maxHeight = ''; el.style.transform = ''; if (top) setSearchOpen(on); else { el.classList.toggle('min', !on); } if (top) layoutChrome(); else draw(); };
   const down = e => {
     if (e.button) return;
     if (e.target.closest && e.target.closest(ignore)) return;
@@ -595,7 +632,7 @@ function setSheetGone(on) {
   layoutChrome(); layoutChromeSoon(); draw();
 }
 function hideSheet() { $$('#sheet').classList.add('min'); setSheetGone(true); }
-function openSheet() { $$('#sheet').classList.remove('min'); if (sheetGone()) setSheetGone(false); }   // views that show a list open it fully
+function openSheet() { $$('#sheet').classList.remove('min'); if (sheetGone()) setSheetGone(false); else draw(); }   // views that show a list open it fully
 function peekSheet() { if (sheetGone()) setSheetGone(false); }                                         // handle: back to the collapsed player
 { const pk = $('#peek'); if (pk) { let y0 = null;
     pk.addEventListener('pointerdown', e => { y0 = e.clientY; try { pk.setPointerCapture(e.pointerId); } catch {} });
@@ -1134,7 +1171,11 @@ function toggleHeart(i) { if (i < 0) return; const r = rec(i); r.h = r.h ? 0 : 1
   if (lastView === history) for (const p of document.querySelectorAll(`#list .row[data-i="${i}"] .pill`)) p.textContent = (r.h ? '♥ ' : '') + p.textContent.replace(/^♥ /, '');
   if (lastView === history) $$('#meta').textContent = $$('#meta').textContent.replace(/\d+ ♥/, Object.values(stats.stations).filter(x => x.h).length + ' ♥');
   if (lastView === liked) liked(true);
-  drawNpHeart(); draw(); }
+  drawNpHeart();
+  if (core && core.state && core.state.id === i && window.RMApp && RMApp.setPlayback) {
+    try { const st = core.state; RMApp.setPlayback(JSON.stringify({ state: st.state, title: names[i] || '', artist: '', liked: !!r.h, id: i, pos: st.pos, len: st.len })); } catch {}
+  }
+  draw(); }
 // media-player header: artwork tile (genre colour + flag), station, details; transport sits under it
 function drawPlayer(st) {
   const i = st.state === 'stopped' ? -1 : st.id, art = $$('#art');
@@ -1413,7 +1454,7 @@ const hal = {
       if (!ok && gf) rgNo.add(key); if (rg) rg.update(); });
   },
   stop() { playSeq++; halStopping = true; sndEnd(); stopHls(); for (const el of [elP, elX]) { el.pause(); el.removeAttribute('src'); el.load(); } },
-  persist(i, d) { const r = rec(i); if (r.s < SND.LONG_S && r.s + d.secs >= SND.LONG_S) askPersist('long listen'); r.s = Math.round((r.s + d.secs) * 10) / 10; r.n += d.plays; r.k += d.skips; r.t = d.t; if (document.hidden) saveNow(); else saveStats(); },
+  persist(i, d) { const r = rec(i); if (r.s < SND.LONG_S && r.s + d.secs >= SND.LONG_S) askPersist('long listen'); r.s = Math.round((r.s + d.secs) * 10) / 10; r.n += d.plays; r.k += d.skips; r.t = d.t; if (pageHidden()) saveNow(); else saveStats(); },
   nowPlaying(st) {
     playing = st.state === 'stopped' ? -1 : st.id;
     const i = st.id, q = st.len > 1 && st.pos >= 0 ? ` · ${st.pos + 1}/${st.len}${st.label ? ' ' + st.label : ''}` : '';
@@ -1434,6 +1475,13 @@ const hal = {
         artwork: [{ src: ICON192, sizes: '192x192', type: 'image/png' }, { src: ICON, sizes: '512x512', type: 'image/png' }] });
       if (st.state === 'stopped') ms.metadata = null;
       ms.playbackState = st.state === 'playing' || st.state === 'loading' ? 'playing' : st.state === 'stopped' ? 'none' : 'paused';
+    }
+    if (window.RMApp && RMApp.setPlayback) {
+      try {
+        const liked = i >= 0 && !!(stats.stations[UUID[i]] || {}).h;
+        const artist = i >= 0 ? [CNAME[cc[i]] || cc[i], ...stationTags(i).slice(0, 2).map(t => TAGS[t])].filter(Boolean).join(' · ') : '';
+        RMApp.setPlayback(JSON.stringify({ state: st.state, title: i >= 0 ? (names[i] || '') : '', artist, liked, id: i, pos: st.pos, len: st.len }));
+      } catch (e) { try { diag.push('app', { ev: 'playback-push-fail', d: String(e) }); } catch {} }
     }
     document.querySelectorAll('#list .row.playing').forEach(r => r.classList.remove('playing'));
     if (playing >= 0) document.querySelectorAll(`#list .row[data-i="${playing}"]`).forEach(r => r.classList.add('playing'));
@@ -1466,7 +1514,7 @@ onAudio('error', async () => { if (halStopping || !audio.getAttribute('src')) re
   console.debug('radiomap: stream error', names[id], 'media', audio.error && audio.error.code, '->', Object.keys(ERR).find(k => ERR[k] === code), seq === playSeq ? '' : '(stale)');
   if (seq === playSeq && core.state.id === id) core.onError(code); });
 addEventListener('online', () => core.onOnline());
-document.addEventListener('visibilitychange', () => { if (document.hidden) { core.onHidden(); saveNow(); } else { core.onVisible(); draw(); } });
+document.addEventListener('visibilitychange', () => { if (pageHidden()) { core.onHidden(); saveNow(); } else { core.onVisible(); draw(); } });
 addEventListener('pagehide', () => { core.onHidden(); saveNow(); });
 setInterval(() => core.tick(), 15000);
 if ('mediaSession' in navigator) {
@@ -1475,9 +1523,21 @@ if ('mediaSession' in navigator) {
   for (const a of ['seekbackward', 'seekforward', 'seekto']) try { navigator.mediaSession.setActionHandler(a, null); } catch {}
 }
 
+window.__rmAppMedia = a => { try {
+  if (a === 'play' || a === 'resume') core.resume();
+  else if (a === 'pause') core.pause();
+  else if (a === 'toggle') core.toggle();
+  else if (a === 'next') core.next();
+  else if (a === 'prev') core.prev();
+  else if (a === 'like' || a === 'heart') toggleHeart(core.state.id);
+  else if (a === 'stop') core.stop();
+} catch (e) { try { diag.push('app', { ev: 'media', d: String(e) }); } catch {} } };
+window.__rmAppDuck = on => { try { const v = on ? 0.3 : 1; elP.volume = v; elX.volume = v; } catch {} };
+
+
 
 function sndBegin() {
-  if (!snd || audio !== elX || document.hidden) return;
+  if (!snd || audio !== elX || pageHidden()) return;
   const id = core.state.id; if (id < 0) return; const key = UUID[id];
   if (sess && sess.key === key && snd.active() === key) return;
   const r = rec(id); if ((r.ps || 0) >= SND.MAX_STATION_S) { sess = { i: id, key, done: true }; drawSnd(); return; }
@@ -1632,7 +1692,7 @@ function drawRgBtn() { const b = $('#nprg'); if (!b) return; const i = core.stat
   b.style.display = rg && (rg.on() || rgAny() || isRu(i) || isKo(i) || isZh(i) || isEs(i)) ? '' : 'none'; if (rg) b.textContent = rg.code(glLang(i));
   b.classList.toggle('on', !!(rg && rg.on())); b.setAttribute('aria-pressed', rg && rg.on() ? 'true' : 'false'); }
 $$('#nprg').addEventListener('click', () => { if (rg) { rg.toggle(); if (!rg.on()) $$('#gl').innerHTML = ''; } });
-document.addEventListener('visibilitychange', () => { if (document.hidden) sndEnd(); else if (audio === elX && core.state.state === 'playing') sndBegin(); });
+document.addEventListener('visibilitychange', () => { if (pageHidden()) sndEnd(); else if (audio === elX && core.state.state === 'playing') sndBegin(); });
 askPersist('launch');
 // ---------- update check (version.json): never reloads while audio is playing ----------
 // Checked on launch, when the app becomes visible again (visibilitychange / pageshow), and right after the user
@@ -1651,7 +1711,7 @@ async function checkVersion(why) {
       verReady = j.v;
     }
     if (audioBusy()) { verDeferred = true; return; }
-    if (document.hidden) { verDeferred = true; return; }   // e.g. paused from the lock screen: wait until the app is opened
+    if (pageHidden()) { verDeferred = true; return; }   // e.g. paused from the lock screen: wait until the app is opened
     console.info('radiomap: update', BUILD, '->', verReady, '(' + why + ')');
     sessionStorage.setItem('radiomap.reloadedFor', verReady);
     const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
@@ -1662,7 +1722,7 @@ async function checkVersion(why) {
     location.reload();
   } catch (e) { console.warn('radiomap: version check failed', e); } finally { verBusy = false; }
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion('visible'); });
+document.addEventListener('visibilitychange', () => { if (!pageHidden()) checkVersion('visible'); });
 addEventListener('pageshow', e => { if (e.persisted) checkVersion('pageshow'); });
 { const np = hal.nowPlaying; hal.nowPlaying = st => { np(st); if (verDeferred && !audioBusy()) setTimeout(() => checkVersion('stopped'), 300); }; }
 setTimeout(() => checkVersion('launch'), 1500);
@@ -1816,7 +1876,7 @@ function renderVis() {
   const x0 = 16, x1 = W - 16, ah = Math.max(80, bot - top), base = top + ah;
   const key = playingNow ? UUID[i] + ':' + playSeq : '';
   if (playingNow && audio !== elX && key !== visTried) { visTried = key; visWhy = ''; visCors(); }
-  const live = !document.hidden && playingNow && visAttach();
+  const live = !pageHidden() && playingNow && visAttach();
   const useWasm = !!VIZ && VIZ.ready() && !visJs, waiting = !!VIZ && VIZ.state() === 'loading';
   ctx.textAlign = 'center';
   if (live && waiting) {
@@ -1857,9 +1917,9 @@ function renderVis() {
   }
   if (playingNow) { ctx.font = '600 17px system-ui,sans-serif'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(names[i], W / 2, bot - 6); ctx.fillStyle = '#3cdcff'; ctx.fillText(names[i], W / 2, bot - 6); }   // the clock's title line: cyan, outlined, along the bottom
   ctx.textAlign = 'start';
-  if (!document.hidden && mapMode === 'vis') draw();   // next frame; stops by itself when the mode changes or the page hides
+  if (!pageHidden() && mapMode === 'vis') draw();   // next frame; stops by itself when the mode changes or the page hides
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) visDetach(); });
+document.addEventListener('visibilitychange', () => { if (pageHidden()) visDetach(); });
 { const mm = $('#mmap'); if (mm) mm.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'mm-sim') setMapMode('sim'); if (b.id === 'mm-geo') setMapMode('geo'); if (b.id === 'mm-vis') { if (mapMode === 'vis') visSetStyle(visStyle === 'fft' ? 'ring' : 'fft', true); else setMapMode('vis'); } }); }
 
 // legend
@@ -1875,7 +1935,7 @@ $$('#loading').remove();
 // service worker is registered from index.html (scope './')
 try { if (localStorage.getItem('radiomap.cv') === '1') setCV(true); } catch {}   // restore the Clean voice chip
 function fitMap() { const c = defaultCam(mapMode); sc = c.sc; ox = c.ox; oy = c.oy; cams[mapMode] = c; draw(); }
-window.RM = { makeBackup, restoreBackup, backupKey, playCustomUrl, isUrlQuery, resolveStream, CUST, registerCustoms, urls, settings: settingsView, hideSheet, openSheet, peekSheet, sheetGone, vis: () => ({ frames: visFrames, level: visLevel, attached: !!visTap, why: visWhy, engine: VIZ && VIZ.ready() && !visJs ? 'wasm' : 'js', wasm: VIZ ? VIZ.state() : 'absent', style: visStyle, mode: VIZ ? VIZ.mode() : -1, ms: VIZ ? VIZ.stats : null, err: visMsg || (VIZ ? VIZ.error() : ''), setStyle: st => visSetStyle(st, false), forceJs: v => { visJs = !!v; } }), setMapMode, fitMap, cam: () => ({ sc, ox, oy, W, H }), isHls, nativeHLS: () => nativeHLS, setForceHlsJs: v => { forceHlsJs = !!v; }, hls: () => HlsLib, HLS, mapMode: () => mapMode, geoReady: () => geoReady, geoCount: () => geoCount, geoCountries: () => geoCountries, hasGeo: i => !!(hasGeo && hasGeo[i]), gxOf: i => gx && gx[i], gyOf: i => gy && gy[i], world: () => world, rg: () => rg, isRu, isKo, isZh, isEs, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, setEZ, getEZ: () => EZ, easyScore, noteGlossUtt, EASY, isTalkSt, isGlossLang, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const next = k || ''; if (QF === next) return; QF = next; applyFilters(); }, getQF: () => QF, filtersOpen: () => searchOpen(), setFiltersOpen: v => { setSearchOpen(!!v); }, setSearchOpen, searchOpen, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
+window.RM = { makeBackup, restoreBackup, backupKey, playCustomUrl, isUrlQuery, resolveStream, CUST, registerCustoms, urls, settings: settingsView, hideSheet, openSheet, peekSheet, sheetGone, clampCam, vis: () => ({ frames: visFrames, level: visLevel, attached: !!visTap, why: visWhy, engine: VIZ && VIZ.ready() && !visJs ? 'wasm' : 'js', wasm: VIZ ? VIZ.state() : 'absent', style: visStyle, mode: VIZ ? VIZ.mode() : -1, ms: VIZ ? VIZ.stats : null, err: visMsg || (VIZ ? VIZ.error() : ''), setStyle: st => visSetStyle(st, false), forceJs: v => { visJs = !!v; } }), setMapMode, fitMap, cam: () => ({ sc, ox, oy, W, H, box: mapMode === 'geo' ? { minx: 0, miny: 0, maxx: 1, maxy: 0.5 } : { ...simBox }, band: mapMode === 'geo' ? geoBand() : simBand() }), isHls, nativeHLS: () => nativeHLS, setForceHlsJs: v => { forceHlsJs = !!v; }, hls: () => HlsLib, HLS, mapMode: () => mapMode, geoReady: () => geoReady, geoCount: () => geoCount, geoCountries: () => geoCountries, hasGeo: i => !!(hasGeo && hasGeo[i]), gxOf: i => gx && gx[i], gyOf: i => gy && gy[i], world: () => world, rg: () => rg, isRu, isKo, isZh, isEs, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, setEZ, getEZ: () => EZ, easyScore, noteGlossUtt, EASY, isTalkSt, isGlossLang, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const next = k || ''; if (QF === next) return; QF = next; applyFilters(); }, getQF: () => QF, filtersOpen: () => searchOpen(), setFiltersOpen: v => { setSearchOpen(!!v); }, setSearchOpen, searchOpen, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
 })().catch(err => { console.error(err);
   let el = document.getElementById('loading'); if (!el) { el = document.createElement('div'); el.id = 'loading'; document.body.appendChild(el); }
   el.style.cssText += ';position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0e14;color:#cdd6e4;font:15px system-ui,sans-serif;text-align:center;padding:20px';

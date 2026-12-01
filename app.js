@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=976f8d7b12'.slice(3);
+const JS_BUILD = '?v=33ff330d60'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), Vosk models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -291,7 +291,7 @@ function render() {
 }
 // pan / pinch / wheel / tap
 const ptrs = new Map(); let moved = false, pinch0 = null;
-cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false; pinch0 = null; $$('#sugg').style.display = 'none'; $$('#q').blur(); });
+cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch {} ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false; pinch0 = null; $$('#sugg').style.display = 'none'; $$('#q').blur(); setSearchOpen(false); });
 cv.addEventListener('pointermove', e => {
   if (!ptrs.has(e.pointerId)) return; const p = ptrs.get(e.pointerId);
   if (ptrs.size === 1) { const dx = e.clientX - p.x, dy = e.clientY - p.y; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; if (moved) { ox += dx; oy += dy; p.x = e.clientX; p.y = e.clientY; draw(); } }
@@ -435,7 +435,68 @@ function playFromList(i) { if (curSrc[0].includes(i) && coreRef) coreRef.setSour
 function startMix(i) { selectStation(i, true); if (coreRef) coreRef.setSource(curSrc[0], 'mix: ' + names[i]); play(i); }
 $$('#chips').addEventListener('click', e => { const c = e.target.closest('.chip[data-code]'); if (!c) return; const k = c.dataset.code;
   NARROW[k] = (NARROW[k] || 'lang') === 'lang' ? 'cc' : 'lang'; if (lastFacetText) runFacet(lastFacetText); });
-$$('#grab').onclick = $$('#head').onclick = e => { if (e.target.closest('button,.chip')) return; $$('#sheet').classList.toggle('min'); };
+function layoutChrome() {
+  const el = $('#search'); if (!el) return;
+  const y = Math.round(el.getBoundingClientRect().bottom + 8);
+  const lg = $('#legend'), st = $('#status'), nv = $('#nav');
+  if (lg) lg.style.top = y + 'px'; if (st) st.style.top = y + 'px'; if (nv) nv.style.top = (y + 22) + 'px';
+}
+let chromeRaf = 0, chromeUntil = 0;
+function layoutChromeSoon(ms = 240) {
+  chromeUntil = performance.now() + ms;
+  const tick = () => { layoutChrome(); chromeRaf = performance.now() < chromeUntil ? requestAnimationFrame(tick) : 0; };
+  if (!chromeRaf) chromeRaf = requestAnimationFrame(tick);
+}
+function setSearchOpen(on) {
+  const el = $$('#search'); el.classList.toggle('min', !on);
+  const bar = $('#sbar'); if (bar) bar.setAttribute('aria-expanded', on ? 'true' : 'false');
+  if (!on) { const s = $('#sugg'); if (s) s.style.display = 'none'; const qel = $('#q'); if (qel) qel.blur(); }
+  el.style.maxHeight = '';
+  layoutChrome(); layoutChromeSoon();
+}
+function searchOpen() { return !$$('#search').classList.contains('min'); }
+function drawSearchBar() {
+  const s = $('#ssum'); if (!s) return;
+  const n = typeof filCount === 'function' ? filCount() : 0;
+  const qv = (($('#q') || {}).value || '').trim();
+  s.textContent = (qv || 'Search') + (n ? ' · Filters (' + n + ')' : '');
+}
+function bindSheet(el, opts) {
+  const top = !!opts.top, handles = opts.handles, ignore = opts.ignore || 'button,.chip,input,a,.qfc,.qfx,.row,.tab';
+  let dragging = false, startY = 0, startH = 0, pid = 0, moved = false;
+  const openH = () => Math.round(innerHeight * 0.62);
+  const closeH = () => {
+    if (top) { const cs = getComputedStyle(el), bar = ($('#sbar') && $('#sbar').getBoundingClientRect().height) || 40; return Math.round((parseFloat(cs.paddingTop) || 0) + bar); }
+    return ($('#gl') && $('#gl').innerHTML) ? 232 : 116;
+  };
+  const finish = on => { el.style.transition = ''; el.style.maxHeight = ''; if (top) setSearchOpen(on); else { el.classList.toggle('min', !on); } if (top) layoutChrome(); };
+  const down = e => {
+    if (e.button) return;
+    if (e.target.closest && e.target.closest(ignore)) return;
+    dragging = true; moved = false; pid = e.pointerId; startY = e.clientY; startH = el.getBoundingClientRect().height;
+    el.style.transition = 'none';
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+  };
+  const move = e => {
+    if (!dragging || e.pointerId !== pid) return;
+    const dy = e.clientY - startY; if (Math.abs(dy) > 6) moved = true;
+    const h = Math.max(closeH(), Math.min(openH(), startH + (top ? dy : -dy)));
+    el.style.maxHeight = h + 'px'; if (top) layoutChrome();
+  };
+  const up = e => {
+    if (!dragging || (e.pointerId !== pid && e.type !== 'pointercancel')) return;
+    const dy = e.clientY - startY; dragging = false;
+    if (!moved) { const opening = el.classList.contains('min'); finish(opening); if (top && opening) { const qel = $('#q'); if (qel) qel.focus(); } }
+    else if (Math.abs(dy) >= 40) finish(top ? dy > 0 : dy < 0);
+    else finish(!el.classList.contains('min'));
+  };
+  for (const h of handles) { h.addEventListener('pointerdown', down); h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); }
+  el.addEventListener('transitionend', e => { if (e.propertyName === 'max-height' && top) layoutChrome(); });
+}
+bindSheet($$('#sheet'), { handles: [$$('#grab'), $$('#head')], ignore: 'button,.chip,input,a,.row,.tab,#gl,#npw,#chips,#btns,#snd' });
+bindSheet($$('#search'), { top: true, handles: [$$('#sbar')], ignore: 'button,.chip,input,a,.qfc,.qfx,.row,#q,#sugg,#qf,#qfa' });
+addEventListener('resize', layoutChrome);
+layoutChrome();
 
 // ---------- exhaustive name search, paged lists, tabs ----------
 // every station whose folded name (or one of its tags) contains the query, sorted: name-prefix, then popularity
@@ -486,13 +547,14 @@ function showAllNames(text) { lastView = () => showAllNames(text); if (CTX) { se
 
 // search box
 const q = $$('#q'), sugg = $$('#sugg'); let st = 0;
-q.addEventListener('input', () => { clearTimeout(st); st = setTimeout(suggest, 80); });
-q.addEventListener('focus', suggest);
+q.addEventListener('input', () => { clearTimeout(st); st = setTimeout(suggest, 80); drawSearchBar(); });
+q.addEventListener('focus', () => { setSearchOpen(true); suggest(); });
 q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitQuery(); } });
 function submitQuery() {
   const text = q.value.trim(); if (!text) return; sugg.style.display = 'none'; q.blur();
   const pq = parseQuery(text), facet = pq.groups.length || pq.boost || pq.tags.length;
   if (facet && !(pq.tags.length === 0 && pq.groups.length === 0)) runFacet(text); else showAllNames(text);
+  setSearchOpen(false);
 }
 function suggest() {
   const s = fold(q.value.trim()); if (!s) { sugg.style.display = 'none'; return; }
@@ -511,9 +573,10 @@ function suggest() {
   sugg.style.display = 'block';
 }
 sugg.addEventListener('click', e => {
-  if (e.target.closest('[data-all]')) { sugg.style.display = 'none'; q.blur(); showAllNames(q.value); return; }
+  if (e.target.closest('[data-all]')) { sugg.style.display = 'none'; q.blur(); showAllNames(q.value); setSearchOpen(false); return; }
   const r = e.target.closest('.row'); if (!r) return; sugg.style.display = 'none'; q.blur();
   if (r.dataset.f !== undefined) runFacet(q.value); else if (r.dataset.a !== undefined) selectArtist(+r.dataset.a); else if (r.dataset.t !== undefined) selectTags([+r.dataset.t]); else if (r.dataset.i !== undefined) selectStation(+r.dataset.i, true);
+  setSearchOpen(false);
 });
 
 
@@ -884,14 +947,9 @@ function liked(keep) { lastView = liked; if (CTX && !keep) { setCtx(null); drawQ
 const QFS = [['talk', 'Talk only'], ['news', 'News'], ['sport', 'Sport'], ['music', 'Music']];
 const RGN = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; } })();
 const ccName = c => { try { if (RGN && /^[A-Z]{2}$/.test(c)) { const n = RGN.of(c); if (n && n !== c) return n; } } catch {} return CNAME[c] || c || '?'; };
-let QFOPEN = false;
 const filCount = () => FIL.cc.length + FIL.lang.length + (QF ? 1 : 0) + (CV ? 1 : 0) + (EZ ? 1 : 0) + (CTX ? 1 : 0);
 function drawQF() {
-  const n = filCount();
-  $$('#qf').classList.toggle('open', QFOPEN);
-  $$('#qfa').classList.toggle('open', QFOPEN);
-  $$('#qf').innerHTML = `<button class="qfc qftog${n ? ' on' : ''}" data-tog="1" aria-expanded="${QFOPEN ? 'true' : 'false'}" aria-label="Filters${n ? ' (' + n + ' active)' : ''}" title="Filters">Filters${n ? ' (' + n + ')' : ''}</button>`
-    + `<div class="qfrow"><button class="qfc${FIL.cc.length ? ' on' : ''}" data-pick="cc">🌍 Country${FIL.cc.length ? ' (' + FIL.cc.length + ')' : ''} ▾</button>`
+  $$('#qf').innerHTML = `<div class="qfrow"><button class="qfc${FIL.cc.length ? ' on' : ''}" data-pick="cc">🌍 Country${FIL.cc.length ? ' (' + FIL.cc.length + ')' : ''} ▾</button>`
     + `<button class="qfc${FIL.lang.length ? ' on' : ''}" data-pick="lang">🗣 Language${FIL.lang.length ? ' (' + FIL.lang.length + ')' : ''} ▾</button>`
     + QFS.map(([k, l]) => `<button class="qfc${QF === k ? ' on' : ''}" data-k="${k}">${l}</button>`).join('')
     + `<button class="qfc${CV ? ' on' : ''}" data-cv="1" title="clear, isolated voice (measured sound profile)">🎙 Clean voice</button>`
@@ -902,6 +960,7 @@ function drawQF() {
     + (CV ? `<button class="qfx" data-rcv="1">🎙 Clean voice ✕</button>` : '')
     + (EZ ? `<button class="qfx" data-rez="1">Easy ✕</button>` : '')
     + (CTX ? `<button class="qfx" data-rx="1" title="filters from your search, also used for Start mix and similar stations">🔎 ${esc(CTX.text)} ✕</button>` : '');
+  drawSearchBar();
 }
 function applyFilters() {
   try { localStorage.setItem('radiomap.qf', QF); localStorage.setItem('radiomap.fil', JSON.stringify(FIL)); } catch {}
@@ -910,8 +969,7 @@ function applyFilters() {
   if (coreRef) { const st = coreRef.state; if (st.label !== LIKED) coreRef.setSource(coreRef.list().filter(i => passQF(i) || i === st.id), st.label); } draw();
 }
 $$('#qf').addEventListener('click', e => { const b = e.target.closest('.qfc'); if (!b) return;
-  if (b.dataset.tog) { QFOPEN = !QFOPEN; drawQF(); return; }
-  if (b.dataset.pick) { QFOPEN = true; return openPicker(b.dataset.pick); }
+  if (b.dataset.pick) { setSearchOpen(true); return openPicker(b.dataset.pick); }
   if (b.dataset.cv) return setCV(!CV);
   if (b.dataset.ez) return setEZ(!EZ);
   QF = QF === b.dataset.k ? '' : b.dataset.k; applyFilters(); });
@@ -1224,7 +1282,7 @@ async function askPersist(why) {
   drawLegendExtra();
 }
 function drawLegendExtra() { const a = $('#lgsto'), b = $('#lgsnd'), g = $('#lgrg');
-  if (g) g.textContent = rg ? `RU/KO/ZH gloss button: ${rgAny() ? 'every station' : 'Russian / Korean / Chinese stations on mobile'} · tap to change` : 'RU/KO/ZH gloss: not supported in this browser'; if (a) a.textContent = 'Storage: ' + stoState + (stoState === 'best-effort' ? ' (browser may clear it; export history to back up)' : '');
+  if (g) g.textContent = rg ? `RU/KO/ZH gloss button: ${rgAny() ? 'every station' : 'Russian / Korean / Chinese stations'} · tap to change` : 'RU/KO/ZH gloss: not supported in this browser'; if (a) a.textContent = 'Storage: ' + stoState + (stoState === 'best-effort' ? ' (browser may clear it; export history to back up)' : '');
   if (b) { const n = Object.values(stats.stations).filter(r => r.p).length, c = snd ? Object.values(snd.cache) : [];
     b.textContent = snd && snd.supported ? `Sound analysis: ${snd.enabled() ? 'on' : 'off'} · ${n} profiled · ${c.filter(x => x === 1).length}/${c.length} streams allow it · tap to turn ${snd.enabled() ? 'off' : 'on'}` : 'Sound analysis: not supported in this browser'; } }
 snd = window.RadioSound ? RadioSound({ plain: elP, cors: elX, worklet: 'spw.js?v=' + (window.RM_V || 'dev'),
@@ -1261,7 +1319,7 @@ rg = snd && snd.supported && window.RuGloss ? RuGloss({ snd, el: $$('#gl'), work
   onEnable: () => { const g = snd.graph(true); if (g && g.ctx.state === 'suspended') g.ctx.resume().catch(() => {}); rgCorsPlayer(); },
   onState: () => drawRgBtn(), log: (...a) => console.debug('radiomap:', ...a) }) : null;
 function drawRgBtn() { const b = $('#nprg'); if (!b) return; const i = core.state.id;
-  b.style.display = rg && (rg.on() || rgAny() || (mobile() && (isRu(i) || isKo(i) || isZh(i)))) ? '' : 'none'; if (rg) b.textContent = rg.code(glLang(i));
+  b.style.display = rg && (rg.on() || rgAny() || isRu(i) || isKo(i) || isZh(i)) ? '' : 'none'; if (rg) b.textContent = rg.code(glLang(i));
   b.classList.toggle('on', !!(rg && rg.on())); b.setAttribute('aria-pressed', rg && rg.on() ? 'true' : 'false'); }
 $$('#nprg').addEventListener('click', () => { if (rg) { rg.toggle(); if (!rg.on()) $$('#gl').innerHTML = ''; } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) sndEnd(); else if (audio === elX && core.state.state === 'playing') sndBegin(); });
@@ -1314,7 +1372,7 @@ addEventListener('resize', fit); fit(); status();
 $$('#loading').remove();
 // service worker is registered from index.html (scope './')
 try { if (localStorage.getItem('radiomap.cv') === '1') setCV(true); } catch {}   // restore the Clean voice chip
-window.RM = { rg: () => rg, isRu, isKo, isZh, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, setEZ, getEZ: () => EZ, easyScore, noteGlossUtt, EASY, isTalkSt, isGlossLang, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const next = k || ''; if (QF === next) return; QF = next; applyFilters(); }, getQF: () => QF, filtersOpen: () => QFOPEN, setFiltersOpen: v => { QFOPEN = !!v; drawQF(); }, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
+window.RM = { rg: () => rg, isRu, isKo, isZh, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, setEZ, getEZ: () => EZ, easyScore, noteGlossUtt, EASY, isTalkSt, isGlossLang, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const next = k || ''; if (QF === next) return; QF = next; applyFilters(); }, getQF: () => QF, filtersOpen: () => searchOpen(), setFiltersOpen: v => { setSearchOpen(!!v); }, setSearchOpen, searchOpen, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
 })().catch(err => { console.error(err);
   let el = document.getElementById('loading'); if (!el) { el = document.createElement('div'); el.id = 'loading'; document.body.appendChild(el); }
   el.style.cssText += ';position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0e14;color:#cdd6e4;font:15px system-ui,sans-serif;text-align:center;padding:20px';

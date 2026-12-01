@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d0f14">
-<link rel="manifest" href="manifest.webmanifest?v=976f8d7b12">
+<link rel="manifest" href="manifest.webmanifest?v=33ff330d60">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=6d72ab37ca">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1a35f1f652">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,10 +19,20 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
 #map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 6px;z-index:5}
+#search{position:fixed;left:0;right:0;top:0;z-index:5;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);border-radius:0 0 16px 16px;padding:calc(env(safe-area-inset-top) + 4px) 0 0;max-height:62vh;display:flex;flex-direction:column;overflow:hidden;transition:max-height .2s}
+#search.min{max-height:calc(env(safe-area-inset-top) + 52px)}
+#sbody{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 10px 6px}
+#search.min #sbody{display:none}
 #q{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#11141bf2;color:var(--fg);font-size:16px;outline:none}
 #q:focus{border-color:var(--acc)}
-#sugg{margin-top:6px;max-height:60vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:none}
+#sugg{margin-top:6px;max-height:40vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:none}
+#sbar{flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;min-height:40px;cursor:pointer;touch-action:none;position:relative}
+#sico{flex:none;font-size:16px;line-height:1}
+#ssum{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim);font-size:14px}
+#sgrab{width:44px;height:5px;border-radius:3px;background:#3a4150;flex:none;position:absolute;left:50%;bottom:6px;transform:translateX(-50%)}
+#search:not(.min) #sico,#search:not(.min) #ssum{display:none}
+#search:not(.min) #sbar{min-height:22px;padding:4px 0 8px;justify-content:center}
+#search:not(.min) #sgrab{position:static;transform:none;margin:0 auto}
 .row{display:flex;align-items:center;gap:9px;padding:9px 12px;border-bottom:1px solid #20252f;cursor:pointer}
 .row:last-child{border-bottom:0}.row:active{background:#232836}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
@@ -37,7 +47,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.
 .pill.artp{background:#3b2a57;color:#e2d4ff}.art{color:#d6c2ff}.achip{background:#2e2540;border-color:#4a3a66}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:6px 0 calc(env(safe-area-inset-bottom) + 4px);max-height:62vh;display:flex;flex-direction:column;transition:max-height .2s}
 #sheet.min{max-height:116px}#sheet.min:has(#gl:not(:empty)){max-height:232px}
-#grab{width:44px;height:5px;border-radius:3px;background:#3a4150;margin:2px auto 6px;flex:none}
+#grab{width:44px;height:5px;border-radius:3px;background:#3a4150;margin:2px auto 6px;flex:none;touch-action:none}
 #head{padding:0 14px 8px;flex:none}
 #title{font-weight:650;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #meta{color:var(--dim);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -61,16 +71,14 @@ button.play{background:var(--acc);color:#1b1404;border-color:var(--acc);font-wei
 #status{position:fixed;right:10px;z-index:3;top:calc(env(safe-area-inset-top) + 62px);font-size:11.5px;color:var(--dim);background:#0d0f14b0;padding:3px 7px;border-radius:8px;pointer-events:none}
 #nav{position:fixed;z-index:3;right:10px;top:calc(env(safe-area-inset-top) + 84px);display:flex;gap:6px}
 #qf::-webkit-scrollbar,#qfa::-webkit-scrollbar{display:none}
-#qf{scrollbar-width:none;position:fixed;z-index:3;left:auto;right:10px;max-width:calc(54vw - 16px);top:calc(env(safe-area-inset-top) + 118px);display:flex;gap:6px;align-items:center;pointer-events:none;justify-content:flex-end}
-#qf .qfc{pointer-events:auto;font-size:12.5px;padding:5px 11px;border-radius:14px;background:#161a22e0;flex:none}
+#qf{scrollbar-width:none;display:flex;gap:6px;align-items:center;margin-top:8px}
+#qf .qfc{font-size:12.5px;padding:5px 11px;border-radius:14px;background:#161a22e0;flex:none}
 #qf .qfc.on{background:#e8ebf1;color:#11141b;border-color:#e8ebf1}
-#qf .qfrow{display:none;gap:6px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:none;pointer-events:none}
+#qf .qfrow{display:flex;flex-wrap:wrap;gap:6px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:none}
 #qf .qfrow::-webkit-scrollbar{display:none}
-#qf.open .qfrow{display:flex}
-#qf .qfrow .qfc{pointer-events:auto}
-#qfa{scrollbar-width:none;position:fixed;z-index:3;left:auto;right:10px;max-width:calc(54vw - 16px);top:calc(env(safe-area-inset-top) + 150px);display:flex;gap:6px;overflow-x:auto;pointer-events:none;justify-content:flex-end}
-#qfa .qfx{pointer-events:auto;font-size:12px;padding:4px 9px;border-radius:12px;background:#2a3446;flex:none;white-space:nowrap}
-#qfa:not(.open){display:none}
+#qfa{scrollbar-width:none;display:flex;flex-wrap:wrap;gap:6px;overflow-x:auto;margin-top:6px}
+#qfa .qfx{font-size:12px;padding:4px 9px;border-radius:12px;background:#2a3446;flex:none;white-space:nowrap}
+#qfa:empty{display:none}
 #picker{display:none;position:fixed;inset:0;z-index:20;background:#0008;align-items:flex-end;justify-content:center}
 #picker .pk{background:#161a22;width:100%;max-width:560px;height:80vh;max-height:80vh;min-height:80vh;border-radius:14px 14px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
 #picker .pkh{display:flex;gap:6px;align-items:center;padding:10px 12px;border-bottom:1px solid #2a303c;flex:none}
@@ -95,12 +103,22 @@ button.play{background:var(--acc);color:#1b1404;border-color:var(--acc);font-wei
 </head>
 <body>
 <canvas id="map"></canvas>
-<div id="top"><input id="q" type="search" placeholder="Station, genre or tag… (e.g. metal, hip-hop, jazz)" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="sugg"></div></div>
+<div id="search" class="min">
+  <div id="sbody">
+    <input id="q" type="search" placeholder="Station, genre or tag… (e.g. metal, hip-hop, jazz)" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div id="sugg"></div>
+    <div id="qf"></div>
+    <div id="qfa"></div>
+  </div>
+  <div id="sbar" role="button" aria-expanded="false" aria-controls="sbody" aria-label="Search and filters">
+    <span id="sico" aria-hidden="true">🔍</span>
+    <span id="ssum">Search</span>
+    <div id="sgrab"></div>
+  </div>
+</div>
 <div id="legend"><div id="lgt">Legend ▾</div></div>
 <div id="status"></div>
 <div id="nav"></div>
-<div id="qf"></div>
-<div id="qfa"></div>
 <div id="picker"></div>
 <div id="sheet" class="min">
   <div id="grab"></div>
@@ -120,13 +138,13 @@ button.play{background:var(--acc);color:#1b1404;border-color:var(--acc);font-wei
 <audio id="audiox" preload="none" crossorigin="anonymous"></audio>
 <div id="loading"><div>Loading stations…</div><div id="lprog" style="font-size:12px"></div></div>
 <script>
-window.RM_V = "976f8d7b12"; window.RM_H = {"search_simd.wasm":"2977b115e5","search_scalar.wasm":"a70da6ca4b","stations.bin.gz":"898df435cb","soundprof_simd.wasm":"30deb7fba7","soundprof_scalar.wasm":"c492535a29","sound_seed.bin.gz":"e51cb8f313","gloss.wasm":"2c73ff308e","gloss_ru.bin.gz":"618780c5b4","vosk.js.gz":"ca86c34946","vosk-model-small-ru-0.22.tar.gz":"39409a432c","gloss_ko.bin.gz":"568ffb59c6","sherpa-asr.js":"ecdf18bd9c","sherpa-onnx-wasm-combined.js":"6fc0d68e01","sherpa-onnx-wasm-combined.wasm.gz":"1226f38c5b","sherpa-ko-72m-c64.tar.gz":"ea5af3276e","gloss_zh.bin.gz":"404a6f4bfc","sherpa-zh-multi-int8.tar.gz":"e97bbe5767","icons/icon-192.png":"6d72ab37ca","icons/icon-512.png":"45186ddd4b","icons/icon-maskable-512.png":"dfe7c7f551","icons/apple-touch-icon.png":"1a35f1f652"};   // asset version, stamped on every deploy
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=976f8d7b12', { scope: './', updateViaCache: 'none' })
+window.RM_V = "33ff330d60"; window.RM_H = {"search_simd.wasm":"2977b115e5","search_scalar.wasm":"a70da6ca4b","stations.bin.gz":"898df435cb","soundprof_simd.wasm":"30deb7fba7","soundprof_scalar.wasm":"c492535a29","sound_seed.bin.gz":"e51cb8f313","gloss.wasm":"2c73ff308e","gloss_ru.bin.gz":"618780c5b4","vosk.js.gz":"ca86c34946","vosk-model-small-ru-0.22.tar.gz":"39409a432c","gloss_ko.bin.gz":"568ffb59c6","sherpa-asr.js":"ecdf18bd9c","sherpa-onnx-wasm-combined.js":"6fc0d68e01","sherpa-onnx-wasm-combined.wasm.gz":"1226f38c5b","sherpa-ko-72m-c64.tar.gz":"ea5af3276e","gloss_zh.bin.gz":"404a6f4bfc","sherpa-zh-multi-int8.tar.gz":"e97bbe5767","icons/icon-192.png":"6d72ab37ca","icons/icon-512.png":"45186ddd4b","icons/icon-maskable-512.png":"dfe7c7f551","icons/apple-touch-icon.png":"1a35f1f652"};   // asset version, stamped on every deploy
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=33ff330d60', { scope: './', updateViaCache: 'none' })
   .then(r => r.update()).catch(e => console.warn('sw', e));
 </script>
-<script src="radiocore.js?v=976f8d7b12" defer></script>
-<script src="sound.js?v=976f8d7b12" defer></script>
-<script src="rugloss.js?v=976f8d7b12" defer></script>
-<script src="app.js?v=976f8d7b12" defer></script>
+<script src="radiocore.js?v=33ff330d60" defer></script>
+<script src="sound.js?v=33ff330d60" defer></script>
+<script src="rugloss.js?v=33ff330d60" defer></script>
+<script src="app.js?v=33ff330d60" defer></script>
 </body>
 </html>

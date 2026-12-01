@@ -1,10 +1,11 @@
 # Radio Map
 
 A map of ~47,000 internet radio stations, laid out by similarity (tags, and artists heard on air),
-in the spirit of Literature-Map. Tap a station to see and play its neighbours, or search by name,
-genre, country or language, e.g. `caprice`, `Argentina talk`, `German metal`, `ข่าว`, `разговорное`.
-Similarity search runs in the browser with WebAssembly (SIMD where supported). Listening history and
-"For you" picks are stored only on your device.
+in the spirit of Literature-Map, with a Geography mode that plots stations that have a real town or
+city coordinate on a world map (country and state or province borders). Tap a station to see and play
+its neighbours, or search by name, genre, country or language, e.g. `caprice`, `Argentina talk`,
+`German metal`, `ข่าว`, `разговорное`. Similarity search runs in the browser with WebAssembly
+(SIMD where supported). Listening history and "For you" picks are stored only on your device.
 
 **Open it:** https://wilyarti.github.io/Radio-browser/ , or serve this folder locally
 (`python3 -m http.server`, then open http://localhost:8000/). Opening `index.html` straight from
@@ -30,13 +31,21 @@ and the player says so when it happens.
 ## Data
 
 Station data comes from [Radio Browser](https://www.radio-browser.info/), a community-maintained
-directory released as public domain (CC0). Stream availability changes over time.
+directory released as public domain (CC0). Stream availability changes over time. Geography mode
+keeps a station only when it has a latitude and longitude (not just a country name), and drops
+any coordinate that is shared by five or more stations at ~100 m precision, which are almost
+always a country or city centre or a streaming-host default rather than a real studio.
+
+The world outline and state or province borders in `world.bin.gz` are derived from
+[Natural Earth](https://www.naturalearthdata.com/) 1:50m cultural data (admin-0 countries and
+admin-1 boundary lines), which is in the public domain.
 
 ## Files
 
 - `index.html`, `app.js`: the page
 - `search_simd.wasm`, `search_scalar.wasm`: similarity search core (SIMD and fallback builds)
 - `stations.bin.gz`: precomputed station vectors, map positions and metadata
+- `geo.bin.gz`, `world.bin.gz`: optional Geography-mode coordinates and the world basemap (loaded only when you open that mode)
 - `sound.js`, `spw.js`, `soundprof_*.wasm`, `sound_seed.bin.gz`: sound profile (incl. clean voice score)
 - `rugloss.js`, `glw.js`: RU gloss (speech capture, timing, display)
 - `gloss.wasm`, `gloss_ru.bin.gz`, `gloss_ko.bin.gz`: word form -> lemma -> English gloss lookup (Russian, Korean)
@@ -78,3 +87,7 @@ BSD 2-Clause, see [LICENSE](LICENSE), except the third-party files below.
   - [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) (MDBG), CC BY-SA 4.0
   - word frequencies from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) zh_cn_50k
     (OpenSubtitles 2018), CC BY-SA 4.0
+
+- `world.bin.gz` is derived from [Natural Earth](https://www.naturalearthdata.com/) 1:50m
+  cultural vector data (admin-0 countries and admin-1 states and provinces), public domain.
+  https://www.naturalearthdata.com/about/terms-of-use/

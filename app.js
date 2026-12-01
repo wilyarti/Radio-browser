@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=33ff330d60'.slice(3);
+const JS_BUILD = '?v=243c8f6803'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), Vosk models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -216,7 +216,11 @@ const cv = $$('#map'), ctx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1, sc = 1, ox = 0, oy = 0;
 const wx = new Float32Array(N), wy = new Float32Array(N);
 for (let i = 0; i < N; i++) { wx[i] = xy[2 * i] / 65535; wy[i] = xy[2 * i + 1] / 65535; }
-const onmap = i => i < NV && xy[2 * i] !== 65535;
+let mapMode = 'sim';   // 'sim' (similarity layout) | 'geo' (world map)
+let hasGeo = null, gx = null, gy = null, geoCount = 0, geoCountries = 0, geoReady = false, geoLoading = null, world = null;
+const cams = { sim: null, geo: null };
+const onmapSim = i => i < NV && xy[2 * i] !== 65535;
+const onmap = i => mapMode === 'geo' ? !!(hasGeo && hasGeo[i]) : onmapSim(i);
 const byClicks = Array.from({ length: N }, (_, i) => i).filter(onmap).sort((a, b) => clicks[b] - clicks[a]);
 // popularity: v3 ships a clamped log score; v2 derives one from clicks
 const POP = POPB || (() => { const l = Array.from(clicks, c => Math.log1p(c)), sorted = [...l].sort((a, b) => a - b);
@@ -239,30 +243,48 @@ function sprite(col) {   // pre-rendered radial glow per colour; drawImage is ch
 const color = i => grp[i] === 255 ? GREY : PAL[grp[i] % PAL.length];
 const hidden = new Set();
 let sel = -1, hits = [], hitSet = new Set(), tagSel = [], playing = -1;
-function fit() {
+function applyCanvas() {
   W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2.5);
   cv.width = W * DPR; cv.height = H * DPR;
-  const s = Math.min(W, H * 0.85) * 0.92; if (!sc || sc === 1) { sc = s; ox = (W - s) / 2; oy = (H * 0.85 - s) / 2 + 30; }
+}
+function defaultCam(mode) {
+  if (mode === 'geo') {   // world is 1 x 0.5 in map units (equirectangular, true aspect)
+    const s = Math.min(W / 1, (H * 0.85) / 0.5) * 0.92;
+    return { sc: s, ox: (W - s) / 2, oy: ((H * 0.85) - s * 0.5) / 2 + 30 };
+  }
+  const s = Math.min(W, H * 0.85) * 0.92;
+  return { sc: s, ox: (W - s) / 2, oy: (H * 0.85 - s) / 2 + 30 };
+}
+function fit() {
+  applyCanvas();
+  if (!sc || sc === 1) { const c = defaultCam(mapMode); sc = c.sc; ox = c.ox; oy = c.oy; }
   draw();
 }
-const sx = i => wx[i] * sc + ox, sy = i => wy[i] * sc + oy;
+const px = i => mapMode === 'geo' ? gx[i] : wx[i], py = i => mapMode === 'geo' ? gy[i] : wy[i];
+const sx = i => px(i) * sc + ox, sy = i => py(i) * sc + oy;
 let raf = 0; function draw() { if (document.hidden) return; if (!raf) raf = requestAnimationFrame(render); }   // no map rendering while hidden; redrawn on visibilitychange
 let coreRef = null, pendingSrc = null, curSrc = [[], ''], lastView = null; function setSource(list, label, raw) { if (!raw && filtersActive()) list = list.filter(i => passQF(i) || i === sel); curSrc = [list, label]; if (coreRef) { if (coreRef.state.id < 0) coreRef.setSource(list, label); } else pendingSrc = [list, label]; }
 function render() {
   raf = 0; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#0d0f14'; ctx.fillRect(0, 0, W, H);
+  if (mapMode === 'geo') drawWorld();
+  if (mapMode === 'geo' && !geoReady) {
+    ctx.fillStyle = '#8a93a6'; ctx.font = '14px system-ui,sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(geoLoading ? 'Loading map…' : 'Geography failed to load', W / 2, H * 0.42); ctx.textAlign = 'start'; return;
+  }
   const r0 = Math.max(1.6, Math.min(4, sc / 700)), focus = sel >= 0 || tagSel.length;
   if (PM) { ctx.fillStyle = GREY; ctx.globalAlpha = 0.12; const r = r0 * 0.8;   // filters active: non-matching stations as faint grey dust
-    for (let i = 0; i < NV; i++) { if (PM[i]) continue; const x = wx[i] * sc + ox, y = wy[i] * sc + oy; if (x < -6 || y < -6 || x > W + 6 || y > H + 6) continue; ctx.fillRect(x - r / 2, y - r / 2, r, r); } }
+    const lim = mapMode === 'geo' ? N : NV;
+    for (let i = 0; i < lim; i++) { if (!onmap(i) || PM[i]) continue; const x = sx(i), y = sy(i); if (x < -6 || y < -6 || x > W + 6 || y > H + 6) continue; ctx.fillRect(x - r / 2, y - r / 2, r, r); } }
   for (let L = 0; L < LEVELS; L++) {          // radius and brightness grow with popularity band
     const f = L / (LEVELS - 1), r = r0 * (0.7 + 1.5 * f), a = (focus ? 0.25 : 0.45) + (focus ? 0.35 : 0.55) * f;
     for (const [gc, idx] of buckets[L]) {
       if (hidden.has(gc)) continue; ctx.fillStyle = gc === 255 ? GREY : PAL[gc % PAL.length]; ctx.globalAlpha = a;
-      for (let k = 0; k < idx.length; k++) { const i = idx[k]; if (PM && !PM[i]) continue; const x = wx[i] * sc + ox, y = wy[i] * sc + oy;
+      for (let k = 0; k < idx.length; k++) { const i = idx[k]; if (!onmap(i) || (PM && !PM[i])) continue; const x = sx(i), y = sy(i);
         if (x < -6 || y < -6 || x > W + 6 || y > H + 6) continue; ctx.fillRect(x - r / 2, y - r / 2, r, r); }
     }
   }
   ctx.globalAlpha = focus ? 0.5 : 0.9;
-  { const gs = r0 * 6; for (let k = 0; k < glowers.length; k++) { const i = glowers[k]; if (hidden.has(grp[i]) || (PM && !PM[i])) continue; const x = sx(i), y = sy(i);
+  { const gs = r0 * 6; for (let k = 0; k < glowers.length; k++) { const i = glowers[k]; if (!onmap(i) || hidden.has(grp[i]) || (PM && !PM[i])) continue; const x = sx(i), y = sy(i);
       if (x < -gs || y < -gs || x > W + gs || y > H + gs) continue; ctx.drawImage(sprite(color(i)), x - gs / 2, y - gs / 2, gs, gs); } }
   ctx.globalAlpha = 1;
   // listened stations: ring sized by listen time
@@ -308,7 +330,7 @@ cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clie
 function zoomAt(x, y, f) { const ns = Math.max(150, Math.min(sc * f, 400000)); f = ns / sc; ox = x - (x - ox) * f; oy = y - (y - oy) * f; sc = ns; draw(); }
 function tap(x, y) {
   let best = -1, bd = 22 * 22;
-  for (const i of byClicks) { if (hidden.has(grp[i])) continue; const dx = sx(i) - x, dy = sy(i) - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
+  for (const i of byClicks) { if (!onmap(i) || hidden.has(grp[i])) continue; const dx = sx(i) - x, dy = sy(i) - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
   if (best >= 0) { if (coreRef && coreRef.state.id >= 0 && coreRef.inQueue(best)) play(best); else { selectStation(best, false); playFromList(best); } }
 }
 function centerOn(i, zoom) { if (!onmap(i)) return; if (zoom && sc < zoom) { sc = zoom; } ox = W / 2 - wx[i] * sc; oy = H * 0.32 - wy[i] * sc; draw(); }
@@ -368,7 +390,15 @@ function runQuery(q, excl, qtags, qstation = -1) {
   cand.sort((a, b) => b.s - a.s || a.i - b.i);
   lastMs = performance.now() - t0; status(); return cand.slice(0, K);
 }
-function status() { $$('#status').textContent = `${N.toLocaleString()} stations · ${backendName}` + (lastMs ? ` · query ${lastMs.toFixed(2)} ms` : ''); }
+function status() {
+  if (mapMode === 'geo') {
+    $$('#status').textContent = geoReady
+      ? `${geoCount.toLocaleString()} with a location · ${geoCountries} countries` + (lastMs ? ` · query ${lastMs.toFixed(2)} ms` : '')
+      : (geoLoading ? 'Loading geography…' : 'Geography failed to load');
+    return;
+  }
+  $$('#status').textContent = `${N.toLocaleString()} stations · ${backendName}` + (lastMs ? ` · query ${lastMs.toFixed(2)} ms` : '');
+}
 function showList(title) { $$('#tabs').innerHTML = ''; tabState = null; setSource((sel >= 0 && !hitSet.has(sel) ? [sel] : []).concat(hits.map(h => h.i)), $$('#title').textContent);
   $$('#list').innerHTML = `<div class="sub" style="padding:8px 14px 2px">${title}</div>` + hits.map(h => rowHTML(h.i, `<span class="pill${h.art ? ' artp' : ''}">${h.art ? 'artist ' : ''}${Math.min(100, Math.max(0, Math.round(h.s * 100)))}%</span>`, h.shared)).join('');
   $$('#sheet').classList.remove('min');
@@ -438,8 +468,17 @@ $$('#chips').addEventListener('click', e => { const c = e.target.closest('.chip[
 function layoutChrome() {
   const el = $('#search'); if (!el) return;
   const y = Math.round(el.getBoundingClientRect().bottom + 8);
-  const lg = $('#legend'), st = $('#status'), nv = $('#nav');
-  if (lg) lg.style.top = y + 'px'; if (st) st.style.top = y + 'px'; if (nv) nv.style.top = (y + 22) + 'px';
+  const lg = $('#legend'), st = $('#status'), nv = $('#nav'), mm = $('#mmap');
+  if (mm) mm.style.top = y + 'px';
+  const mmH = mm ? Math.round(mm.getBoundingClientRect().height) + 6 : 0;
+  if (lg) lg.style.top = (y + mmH) + 'px';
+  if (innerWidth < 720) {
+    if (nv) nv.style.top = y + 'px';
+    if (st) { st.style.top = (y + 34) + 'px'; st.style.maxWidth = Math.max(120, innerWidth - 110) + 'px'; }
+  } else {
+    if (st) { st.style.top = y + 'px'; st.style.maxWidth = ''; }
+    if (nv) nv.style.top = (y + 22) + 'px';
+  }
 }
 let chromeRaf = 0, chromeUntil = 0;
 function layoutChromeSoon(ms = 240) {
@@ -1358,6 +1397,100 @@ addEventListener('pageshow', e => { if (e.persisted) checkVersion('pageshow'); }
 setTimeout(() => checkVersion('launch'), 1500);
 $$('#npprev').onclick = () => core.prev(); $$('#npnext').onclick = () => core.next(); $$('#nptog').onclick = () => core.toggle(); $$('#npheart').onclick = () => toggleHeart(core.state.id);
 
+
+// ---------- geography mode (lazy: coords + world basemap load on first open) ----------
+function parseGeo(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  if (String.fromCharCode(u8[0], u8[1], u8[2], u8[3]) !== 'RGEO' || u8[4] !== 1) throw new Error('bad geo.bin');
+  const n = dv.getUint32(5, true);
+  hasGeo = new Uint8Array(N); gx = new Float32Array(N); gy = new Float32Array(N);
+  const ccs = new Set();
+  for (let k = 0, o = 9; k < n; k++, o += 12) {
+    const i = dv.getUint32(o, true); if (i >= N) continue;
+    const lat = dv.getInt32(o + 4, true) / 1000, lon = dv.getInt32(o + 8, true) / 1000;
+    hasGeo[i] = 1; gx[i] = (lon + 180) / 360; gy[i] = (90 - lat) / 360;
+    if (cc[i]) ccs.add(cc[i]);
+  }
+  geoCount = n; geoCountries = ccs.size;
+}
+function parseWorld(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  if (String.fromCharCode(u8[0], u8[1], u8[2], u8[3]) !== 'RWLD' || u8[4] !== 1) throw new Error('bad world.bin');
+  let o = 5;
+  const readRing = (closed) => {
+    const npts = dv.getUint16(o, true); o += 2;
+    const xy = new Float32Array(npts * 2 + (closed ? 2 : 0));
+    let minx = 1, miny = 1, maxx = 0, maxy = 0;
+    for (let i = 0; i < npts; i++) {
+      const x = dv.getUint16(o, true) / 65535, y = dv.getUint16(o + 2, true) / 65535 * 0.5; o += 4;
+      xy[i * 2] = x; xy[i * 2 + 1] = y;
+      if (x < minx) minx = x; if (y < miny) miny = y; if (x > maxx) maxx = x; if (y > maxy) maxy = y;
+    }
+    if (closed && npts) { xy[npts * 2] = xy[0]; xy[npts * 2 + 1] = xy[1]; }
+    return { xy, bbox: [minx, miny, maxx, maxy] };
+  };
+  const nC = dv.getUint32(o, true); o += 4;
+  const countries = [];
+  for (let c = 0; c < nC; c++) {
+    const nr = dv.getUint16(o, true); o += 2; const rings = [];
+    let minx = 1, miny = 1, maxx = 0, maxy = 0;
+    for (let r = 0; r < nr; r++) {
+      const ring = readRing(true); rings.push(ring);
+      const b = ring.bbox; if (b[0] < minx) minx = b[0]; if (b[1] < miny) miny = b[1]; if (b[2] > maxx) maxx = b[2]; if (b[3] > maxy) maxy = b[3];
+    }
+    if (rings.length) countries.push({ rings, bbox: [minx, miny, maxx, maxy] });
+  }
+  const nA = dv.getUint32(o, true); o += 4; const admin = [];
+  for (let i = 0; i < nA; i++) admin.push(readRing(false));
+  world = { countries, admin };
+}
+function drawWorld() {
+  if (!world) return;
+  const vis = b => { const x0 = b[0] * sc + ox, y0 = b[1] * sc + oy, x1 = b[2] * sc + ox, y1 = b[3] * sc + oy; return x1 >= -4 && y1 >= -4 && x0 <= W + 4 && y0 <= H + 4; };
+  const path = xy => { ctx.moveTo(xy[0] * sc + ox, xy[1] * sc + oy); for (let i = 2; i < xy.length; i += 2) ctx.lineTo(xy[i] * sc + ox, xy[i + 1] * sc + oy); };
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.fillStyle = '#151922';
+  for (const c of world.countries) { if (!vis(c.bbox)) continue; ctx.beginPath(); for (const r of c.rings) path(r.xy); ctx.fill('evenodd'); }
+  ctx.strokeStyle = '#3a4458'; ctx.lineWidth = Math.max(0.4, Math.min(1.15, sc / 900)); ctx.globalAlpha = 0.85;
+  ctx.beginPath(); for (const c of world.countries) { if (!vis(c.bbox)) continue; for (const r of c.rings) path(r.xy); } ctx.stroke();
+  ctx.strokeStyle = '#4a566c'; ctx.lineWidth = Math.max(0.35, Math.min(0.9, sc / 1200)); ctx.globalAlpha = 0.8;
+  ctx.beginPath(); for (const r of world.admin) { if (!vis(r.bbox)) continue; path(r.xy); } ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+function drawMapToggle() {
+  const a = $('#mm-sim'), b = $('#mm-geo');
+  if (a) { a.classList.toggle('on', mapMode === 'sim'); a.setAttribute('aria-pressed', mapMode === 'sim' ? 'true' : 'false'); }
+  if (b) { b.classList.toggle('on', mapMode === 'geo'); b.setAttribute('aria-pressed', mapMode === 'geo' ? 'true' : 'false');
+    b.disabled = !!(geoLoading && !geoReady); b.textContent = (geoLoading && !geoReady) ? 'Loading…' : 'Geography'; }
+  layoutChrome();
+}
+async function loadGeo() {
+  if (geoReady) return;
+  if (geoLoading) return geoLoading;
+  const once = async () => {
+    const [g8, w8] = await Promise.all([
+      gunzip(await bytesFrom('geo.bin.gz', 'geo')),
+      gunzip(await bytesFrom('world.bin.gz', 'world')),
+    ]);
+    parseGeo(g8); parseWorld(w8); geoReady = true;
+  };
+  const job = (async () => { try { await once(); } catch (e) { console.warn('radiomap: geography load retry', e); await once(); } })();
+  geoLoading = job; drawMapToggle(); status(); draw();
+  try { await job; } catch (e) { geoLoading = null; drawMapToggle(); status(); draw(); throw e; }
+  geoLoading = null; drawMapToggle(); status();
+}
+async function setMapMode(mode) {
+  if (mode !== 'sim' && mode !== 'geo') return;
+  if (mode === 'geo' && !geoReady) {
+    try { await loadGeo(); } catch (e) { console.warn('radiomap: geography failed', e); return; }
+  }
+  if (mode === mapMode) { draw(); return; }
+  cams[mapMode] = { sc, ox, oy }; mapMode = mode;
+  const c = cams[mode] || defaultCam(mode); sc = c.sc; ox = c.ox; oy = c.oy;
+  drawMapToggle(); status(); draw();
+}
+{ const mm = $('#mmap'); if (mm) mm.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'mm-sim') setMapMode('sim'); if (b.id === 'mm-geo') setMapMode('geo'); }); }
+
 // legend
 $$('#legend').innerHTML = '<div id="lgt">Legend ▾</div>' + GROUPS.map((g, k) => `<div class="lg" data-g="${k}"><span class="dot" style="background:${PAL[k % PAL.length]}"></span>${esc(g)}</div>`).join('') + `<div class="lg" data-g="255"><span class="dot" style="background:${GREY}"></span>other</div><div class="lg lgx" id="lgsto">Storage: …</div><div class="lg lgx" id="lgsnd">Sound analysis</div><div class="lg lgx" id="lgrg">RU gloss</div><div class="lg lgx lgc">RU/KO gloss credits: speech recognition <a href="https://alphacephei.com/vosk/" target="_blank" rel="noopener">Vosk</a> small-ru + vosk-browser (Apache-2.0) for Russian; Korean: <a href="https://k2-fsa.github.io/sherpa/onnx/" target="_blank" rel="noopener">sherpa-onnx</a> WASM SIMD + <a href="https://huggingface.co/kangkyu/icefall-asr-ko-streaming-zipformer-72m" target="_blank" rel="noopener">icefall Korean Zipformer 72M</a> (Apache-2.0); Chinese: sherpa-onnx streaming Zipformer multi-zh-hans int8 (Apache-2.0); English glosses <a href="https://en.openrussian.org/" target="_blank" rel="noopener">OpenRussian.org</a> (CC BY-SA 4.0); word forms <a href="https://opencorpora.org/" target="_blank" rel="noopener">OpenCorpora</a> via pymorphy (CC BY-SA); word frequency <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (CC BY-SA 4.0); Korean glosses <a href="https://kaikki.org/" target="_blank" rel="noopener">kaikki.org</a> / Wiktionary (CC BY-SA 4.0); Chinese glosses and pinyin <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener">CC-CEDICT</a> (CC BY-SA 4.0).</div>`; drawLegendExtra();
 $$('#legend').classList.add('hide');
@@ -1372,7 +1505,8 @@ addEventListener('resize', fit); fit(); status();
 $$('#loading').remove();
 // service worker is registered from index.html (scope './')
 try { if (localStorage.getItem('radiomap.cv') === '1') setCV(true); } catch {}   // restore the Clean voice chip
-window.RM = { rg: () => rg, isRu, isKo, isZh, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, setEZ, getEZ: () => EZ, easyScore, noteGlossUtt, EASY, isTalkSt, isGlossLang, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const next = k || ''; if (QF === next) return; QF = next; applyFilters(); }, getQF: () => QF, filtersOpen: () => searchOpen(), setFiltersOpen: v => { setSearchOpen(!!v); }, setSearchOpen, searchOpen, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
+function fitMap() { const c = defaultCam(mapMode); sc = c.sc; ox = c.ox; oy = c.oy; cams[mapMode] = c; draw(); }
+window.RM = { setMapMode, fitMap, mapMode: () => mapMode, geoReady: () => geoReady, geoCount: () => geoCount, geoCountries: () => geoCountries, hasGeo: i => !!(hasGeo && hasGeo[i]), gxOf: i => gx && gx[i], gyOf: i => gy && gy[i], world: () => world, rg: () => rg, isRu, isKo, isZh, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, setEZ, getEZ: () => EZ, easyScore, noteGlossUtt, EASY, isTalkSt, isGlossLang, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const next = k || ''; if (QF === next) return; QF = next; applyFilters(); }, getQF: () => QF, filtersOpen: () => searchOpen(), setFiltersOpen: v => { setSearchOpen(!!v); }, setSearchOpen, searchOpen, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
 })().catch(err => { console.error(err);
   let el = document.getElementById('loading'); if (!el) { el = document.createElement('div'); el.id = 'loading'; document.body.appendChild(el); }
   el.style.cssText += ';position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0e14;color:#cdd6e4;font:15px system-ui,sans-serif;text-align:center;padding:20px';

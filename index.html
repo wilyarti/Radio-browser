@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d0f14">
-<link rel="manifest" href="manifest.webmanifest?v=d08578a286">
+<link rel="manifest" href="manifest.webmanifest?v=a8dc9bf0c2">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=6d72ab37ca">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1a35f1f652">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -45,7 +45,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.
 .note{color:#7d8698}
 .pill{font-size:11px;padding:2px 7px;border-radius:9px;background:#262c38;color:#cfd5e1;flex:none}
 .pill.artp{background:#3b2a57;color:#e2d4ff}.art{color:#d6c2ff}.achip{background:#2e2540;border-color:#4a3a66}
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:6px 0 calc(env(safe-area-inset-bottom) + 4px);max-height:70vh;display:flex;flex-direction:column;transition:max-height .2s,transform .2s,visibility 0s}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:6px 0 calc(env(safe-area-inset-bottom) + 4px);max-height:calc(100vh - var(--sheet-top,112px));max-height:calc(100dvh - var(--sheet-top,112px));display:flex;flex-direction:column;transition:max-height .2s,transform .2s,visibility 0s}
+/* expanded: from just below the search bar to the bottom of the screen (the map / visualiser canvases are hidden underneath) */
+#sheet:not(.min):not(.gone){height:calc(100vh - var(--sheet-top,112px));height:calc(100dvh - var(--sheet-top,112px))}
+#sheet:not(.min) #gl{max-height:min(46vh,24em);overflow-y:auto}
 #sheet.gone{transform:translateY(calc(100% + 16px));visibility:hidden;pointer-events:none;transition:max-height .2s,transform .2s,visibility 0s .2s}
 #sheet.min{max-height:152px}#sheet.min:has(#gl:not(:empty)){max-height:268px}
 #grab{width:44px;height:5px;border-radius:3px;background:#3a4150;margin:2px auto 6px;flex:none;touch-action:none;position:relative}#grab::after{content:'';position:absolute;inset:-12px -40px}
@@ -172,15 +175,83 @@ body.vis #legend{display:none}
 <audio id="audio" preload="none"></audio>
 <audio id="audiox" preload="none" crossorigin="anonymous"></audio>
 <div id="loading"><div>Loading stations…</div><div id="lprog" style="font-size:12px"></div></div>
+<script src="sentry.min.js?v=74ae02e015"></script>
 <script>
-window.RM_V = "d08578a286"; window.RM_H = {"search_simd.wasm":"2977b115e5","search_scalar.wasm":"a70da6ca4b","stations.bin.gz":"493859bb66","geo.bin.gz":"54b1fb0234","world.bin.gz":"dd79e69305","hls.min.js":"7c47cd97d7","soundprof_simd.wasm":"30deb7fba7","soundprof_scalar.wasm":"c492535a29","sound_seed.bin.gz":"e51cb8f313","gloss.wasm":"2c73ff308e","gloss_ru.bin.gz":"618780c5b4","gloss_ko.bin.gz":"568ffb59c6","clockvis.wasm":"ac1b002ad5","sherpa-asr.js":"ecdf18bd9c","sherpa-onnx-wasm-combined.js":"6fc0d68e01","sherpa-onnx-wasm-combined.wasm.gz":"1226f38c5b","sherpa-ru-small-int8.tar.gz":"ff5ef0b6c9","sherpa-ko-72m-c64.tar.gz":"ea5af3276e","gloss_zh.bin.gz":"404a6f4bfc","sherpa-zh-multi-int8.tar.gz":"e97bbe5767","gloss_es.bin.gz":"ae72794704","sherpa-es-kroko-int8.tar.part1.gz":"7bbc1e89ac","sherpa-es-kroko-int8.tar.part2.gz":"9aac7333c4","icons/icon-192.png":"6d72ab37ca","icons/icon-512.png":"45186ddd4b","icons/icon-maskable-512.png":"dfe7c7f551","icons/apple-touch-icon.png":"1a35f1f652"};   // asset version, stamped on every deploy
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=d08578a286', { scope: './', updateViaCache: 'none' })
+window.RM_V = "a8dc9bf0c2"; window.RM_H = {"search_simd.wasm":"2977b115e5","search_scalar.wasm":"a70da6ca4b","stations.bin.gz":"493859bb66","geo.bin.gz":"54b1fb0234","world.bin.gz":"dd79e69305","hls.min.js":"7c47cd97d7","sentry.min.js":"74ae02e015","soundprof_simd.wasm":"30deb7fba7","soundprof_scalar.wasm":"c492535a29","sound_seed.bin.gz":"e51cb8f313","gloss.wasm":"2c73ff308e","gloss_ru.bin.gz":"618780c5b4","gloss_ko.bin.gz":"568ffb59c6","clockvis.wasm":"ac1b002ad5","sherpa-asr.js":"ecdf18bd9c","sherpa-onnx-wasm-combined.js":"6fc0d68e01","sherpa-onnx-wasm-combined.wasm.gz":"1226f38c5b","sherpa-ru-small-int8.tar.gz":"ff5ef0b6c9","sherpa-ko-72m-c64.tar.gz":"ea5af3276e","gloss_zh.bin.gz":"404a6f4bfc","sherpa-zh-multi-int8.tar.gz":"e97bbe5767","gloss_es.bin.gz":"ae72794704","sherpa-es-kroko-int8.tar.part1.gz":"7bbc1e89ac","sherpa-es-kroko-int8.tar.part2.gz":"9aac7333c4","icons/icon-192.png":"6d72ab37ca","icons/icon-512.png":"45186ddd4b","icons/icon-maskable-512.png":"dfe7c7f551","icons/apple-touch-icon.png":"1a35f1f652"};   // asset version, stamped on every deploy
+(function(){
+  if (!window.Sentry) return;
+  function scrubUrl(u){
+    if (typeof u !== 'string') return u;
+    try {
+      const x = new URL(u, location.href);
+      if (x.searchParams.has('t') && (x.hostname === '127.0.0.1' || x.hostname === 'localhost' || /\/p$/.test(x.pathname))) {
+        x.searchParams.set('t', 'REDACTED');
+        return x.toString();
+      }
+    } catch (e) {}
+    return u.replace(/([?&])t=([^&]*)/g, function(_, sep){ return sep + 't=REDACTED'; });
+  }
+  function walk(v, seen){
+    if (typeof v === 'string') return scrubUrl(v);
+    if (!v || typeof v !== 'object' || seen.has(v)) return v;
+    seen.add(v);
+    if (Array.isArray(v)) { for (let i = 0; i < v.length; i++) v[i] = walk(v[i], seen); return v; }
+    for (const k of Object.keys(v)) v[k] = walk(v[k], seen);
+    return v;
+  }
+  function noisyMedia(ev){
+    const vals = (ev && ev.exception && ev.exception.values) || [];
+    const typ = (vals[0] && vals[0].type) || '';
+    const msg = vals.map(function(v){ return (v.type || '') + ' ' + (v.value || ''); }).join(' ')
+      + ' ' + (typeof ev.message === 'string' ? ev.message : ((ev.message && ev.message.formatted) || ''));
+    if (/^(DOMException|MediaError|NotSupportedError|AbortError|NotAllowedError|NetworkError|EncodingError)$/i.test(typ)
+        && /media|audio|source|cors|fetch|network|demuxer|renderer|play\(\)|pipe is being closed/i.test(msg)) return true;
+    if (/MEDIA_ERR|no supported source|Failed to load because no supported source|The element has no supported sources|CHUNK_DEMUXER|DEMUXER_ERROR|AUDIO_RENDERER|media resource was not suitable/i.test(msg)) return true;
+    if (/(CORS|Failed to fetch|net::ERR_)/i.test(msg) && /(127\.0\.0\.1|localhost|\/p\?|audio|stream|icecast|shoutcast|media)/i.test(msg)) return true;
+    return false;
+  }
+  Sentry.init({
+    dsn: 'https://ddef726f5d098db93394283ac4ef2464@o813514.ingest.us.sentry.io/4512528898785280',
+    release: window.RM_V,
+    environment: window.RMApp ? 'android-app' : 'web',
+    tracesSampleRate: 0.05,
+    integrations: [Sentry.browserTracingIntegration({
+      enableLongTask: true,
+      enableLongAnimationFrame: true,
+      shouldCreateSpanForRequest: function(url){
+        try {
+          const u = new URL(url, location.href);
+          if (/ingest\.sentry\.io$/i.test(u.hostname) || u.hostname === '127.0.0.1' || u.hostname === 'localhost') return false;
+        } catch (e) {}
+        return true;
+      }
+    })],
+    sendDefaultPii: false,
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: { request: false, response: false },
+      httpBodies: [],
+      urlQueryParams: { deny: ['t', 'token', 'auth', 'password'] },
+      genAI: { inputs: false, outputs: false },
+      databaseQueryData: false
+    },
+    beforeSend: function(event){
+      if (noisyMedia(event)) return null;
+      return walk(event, new Set());
+    }
+  });
+  if (/(?:^|[?&])sentry_test=1(?:&|$)/.test(location.search)) {
+    Sentry.captureException(new Error('Sentry setup test'));
+  }
+})();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=a8dc9bf0c2', { scope: './', updateViaCache: 'none' })
   .then(r => r.update()).catch(e => console.warn('sw', e));
 </script>
-<script src="radiocore.js?v=d08578a286" defer></script>
-<script src="sound.js?v=d08578a286" defer></script>
-<script src="clockvis.js?v=d08578a286" defer></script>
-<script src="rugloss.js?v=d08578a286" defer></script>
-<script src="app.js?v=d08578a286" defer></script>
+<script src="radiocore.js?v=a8dc9bf0c2" defer></script>
+<script src="sound.js?v=a8dc9bf0c2" defer></script>
+<script src="clockvis.js?v=a8dc9bf0c2" defer></script>
+<script src="rugloss.js?v=a8dc9bf0c2" defer></script>
+<script src="app.js?v=a8dc9bf0c2" defer></script>
 </body>
 </html>

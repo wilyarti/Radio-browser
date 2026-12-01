@@ -132,8 +132,12 @@ window.RuGloss = function (o) {
     return txDownload(txLast.filename, txLast.text, mode);
   }
 
+  const rmSpan = (name, op, attrs, fn) => (window.Sentry && Sentry.startSpan)
+    ? Sentry.startSpan({ name, op, attributes: attrs || {} }, fn) : fn();
+
   // ---------- assets (IDB + content-hash Cache Storage; fetched only when missing or hash/size mismatch) ----------
   async function loadAssets(progress, lg) {
+    return rmSpan('gloss.model.load', 'resource.load', { lang: lg }, async () => {
     const X = LANGS[lg];
     if (dictLang !== lg || !gls[lg]) {
       const tab = await o.gunzip(await o.fetchBig(X.dict, p => progress('dictionary', p)));
@@ -156,6 +160,7 @@ window.RuGloss = function (o) {
     } else {
       throw new Error('unsupported engine ' + X.engine);
     }
+    });
   }
 
   const assetUrl = n => n + '?v=' + ((window.RM_H && RM_H[n]) || window.RM_V || 'dev');
@@ -411,10 +416,13 @@ window.RuGloss = function (o) {
       } else if (sherpa) {
         if (!utt0) utt0 = fed;
         const t0 = performance.now();
-        try {
-          sherpaStream.acceptWaveform(16000, m.pcm);
-          while (sherpaRec.isReady(sherpaStream)) sherpaRec.decode(sherpaStream);
-        } catch (err) { diag('err', { msg: 'sherpa: ' + (err.message || err), stack: err.stack || '' }); }
+        const decodeChunk = () => {
+          try {
+            sherpaStream.acceptWaveform(16000, m.pcm);
+            while (sherpaRec.isReady(sherpaStream)) sherpaRec.decode(sherpaStream);
+          } catch (err) { diag('err', { msg: 'sherpa: ' + (err.message || err), stack: err.stack || '' }); }
+        };
+        rmSpan('gloss.asr.decode', 'speech.decode', { lang: lg }, decodeChunk);
         recMs += performance.now() - t0; recAud += sec; lastAsr = fed; fed += sec;
         if (sherpaRec.isEndpoint(sherpaStream) || (L.chunk && utt0 && fed - utt0 >= L.chunk)) sherpaFlush();
         else if (L.mode === 'word') sherpaPartial();
@@ -447,10 +455,13 @@ window.RuGloss = function (o) {
     let cur = null;
     for (const s of sents) { if (ctxTime(s.s) <= now) cur = s; }
     if (cur && !cur.shownAt) { cur.shownAt = g.ctx.currentTime; sync.push(cur.shownAt - (ctxTime(cur.s) + L.delay)); }
-    const key = cur ? cur.id : '';
+    const nl = o.lines ? o.lines() : 2, shownS = []; for (const s of sents) if (ctxTime(s.s) <= now) shownS.push(s);
+    const show = nl > 2 ? shownS.slice(-Math.ceil(nl / 2)) : (cur ? [cur] : []);   // expanded sheet: the last few sentences, current one last
+    const key = nl + ':' + show.map(s => s.id).join(',');
     if (key === lastKey) return; lastKey = key;
     if (!cur) { el.innerHTML = `<div class="glm">${L.code} gloss: listening…</div>`; return; }
-    el.innerHTML = `<div class="gll sent">${cur.words.map(w => `<span class="gw${w.g ? '' : ' unk'}${w.rank >= 2000 ? ' rare' : ''}"><b>${esc(w.w)}</b>${w.py ? `<i class="py">${esc(w.py)}</i>` : ''}<i>${w.g ? esc(w.g) : '&nbsp;'}</i></span>`).join('')}</div>`;
+    const sentHtml = s => `<div class="gll sent">${s.words.map(w => `<span class="gw${w.g ? '' : ' unk'}${w.rank >= 2000 ? ' rare' : ''}"><b>${esc(w.w)}</b>${w.py ? `<i class="py">${esc(w.py)}</i>` : ''}<i>${w.g ? esc(w.g) : '&nbsp;'}</i></span>`).join('')}</div>`;
+    el.innerHTML = show.map(sentHtml).join('');
   }
   function render() {
     const g = o.snd.graph(true); if (!g) return;
@@ -464,8 +475,8 @@ window.RuGloss = function (o) {
       line.push(w); len += w.w.length + 1;
     }
     if (line.length) lines.push(line);
-    const last = lines.slice(-2), cur = shown.filter(w => !w.brk).pop(), curOn = cur && now < ctxTime(cur.e) + 0.25;
-    const key = last.map(l => l.map(w => w.w + '|' + w.g).join(' ')).join('/') + (curOn ? cur.id : '');
+    const nl = o.lines ? o.lines() : 2, last = lines.slice(-nl), cur = shown.filter(w => !w.brk).pop(), curOn = cur && now < ctxTime(cur.e) + 0.25;
+    const key = nl + ':' + last.map(l => l.map(w => w.w + '|' + w.g).join(' ')).join('/') + (curOn ? cur.id : '');
     if (key === lastKey) return; lastKey = key;
     el.innerHTML = last.length ? last.map(l => `<div class="gll">${l.map(w => `<span class="gw${w === cur && curOn ? ' cur' : ''}${w.g ? '' : ' unk'}${w.rank >= 2000 ? ' rare' : ''}"><b>${esc(w.w)}</b>${w.py ? `<i class="py">${esc(w.py)}</i>` : ''}<i>${w.g ? esc(w.g) : '&nbsp;'}</i></span>`).join('')}</div>`).join('')
       : `<div class="glm">${L.code} gloss: listening…</div>`;

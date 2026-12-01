@@ -1,12 +1,14 @@
-// Radio Map: RU / KO / ZH gloss (BSD-2). English glosses under the player for Russian, Korean or Mandarin speech.
-// RU is word-by-word. KO and ZH are sentence mode: nothing until an utterance ends (final / silence / 4 s chunk),
+// Radio Map: RU / ES / KO / ZH gloss (BSD-2). English glosses under the player for Russian, Spanish, Korean or Mandarin speech.
+// RU and ES are word-by-word. KO and ZH are sentence mode: nothing until an utterance ends (final / silence / 4 s chunk),
 // then the line with per-word glosses is held until the next sentence. Audio is delayed per language so the
-// line appears as that sentence is heard (KO/ZH 5.0 s, cap 6 s; RU 1.8 s).
+// line appears as that sentence is heard (KO/ZH 5.0 s, cap 6 s; RU/ES 1.8 s).
 // Russian: sherpa-onnx streaming Zipformer small-ru int8 (word mode, 1.8 s delay, natural endpoint, 20 s safety cap).
+// Spanish: sherpa-onnx streaming Zipformer Kroko es int8 (same word mode), gloss_es.bin.gz (kaikki.org Wiktionary, CC BY-SA;
+//   inflected forms -> lemma; case and edge punctuation folded before lookup via the per-language 'fold' option).
 // Korean: sherpa-onnx 72M Zipformer, gloss_ko.bin.gz (kaikki.org Wiktionary, CC BY-SA; endings stripped in gloss.wasm).
 // Chinese: sherpa-onnx multi-zh-hans int8 Zipformer, gloss_zh.bin.gz (CC-CEDICT, CC BY-SA; max-match + pinyin).
-// Speech recognition: sherpa-onnx WASM SIMD for Russian, Korean and Chinese.
-// Lemma lookup: gloss.wasm over gloss_{ru,ko,zh}.bin.gz. Top ~2k words render bright; rarer lemmas are dimmer.
+// Speech recognition: sherpa-onnx WASM SIMD for Russian, Spanish, Korean and Chinese.
+// Lemma lookup: gloss.wasm over gloss_{ru,es,ko,zh}.bin.gz. Top ~2k words render bright; rarer lemmas are dimmer.
 // Only runs while the page is visible, glosses are on, and the station is on the CORS player. Hidden / off ->
 // recogniser stopped, audio back to live. Mode is per-language config, not per station.
 window.RuGloss = function (o) {
@@ -15,6 +17,9 @@ window.RuGloss = function (o) {
   const LANGS = {
     ru: { code: 'RU', name: 'Russian', engine: 'sherpa', model: 'sherpa-ru-small-int8.tar.gz', wasm: 'sherpa-onnx-wasm-combined.wasm.gz', dict: 'gloss_ru.bin.gz', mode: 'word', delay: 1.8, lag: 0.45, chars: 34, chunk: 20, dl: KEY + '.dl.ru.sherpa', modelType: 'zipformer2',
       sizes: 'about 31 MB once (Russian speech model 22.8 MB, sherpa-onnx WASM 4.3 MB, dictionary 3.3 MB)' },
+    // model in two .gz parts (each under the 100 MB per-file hosting limit); fetched, gunzipped and joined into one tar
+    es: { code: 'ES', name: 'Spanish', engine: 'sherpa', model: ['sherpa-es-kroko-int8.tar.part1.gz', 'sherpa-es-kroko-int8.tar.part2.gz'], wasm: 'sherpa-onnx-wasm-combined.wasm.gz', dict: 'gloss_es.bin.gz', mode: 'word', delay: 1.8, lag: 0.45, chars: 34, chunk: 20, dl: KEY + '.dl.es.sherpa', modelType: 'zipformer2', fold: true,
+      sizes: 'about 128 MB once (Spanish speech model 119.4 MB in two parts, sherpa-onnx WASM 4.3 MB, dictionary 3.8 MB; about 250 MB of memory while on, up to about 850 MB while loading)' },
     ko: { code: 'KO', name: 'Korean', engine: 'sherpa', model: 'sherpa-ko-72m-c64.tar.gz', wasm: 'sherpa-onnx-wasm-combined.wasm.gz', dict: 'gloss_ko.bin.gz', mode: 'sent', delay: 5.0, lag: 0.8, chars: 40, chunk: 4.0, dl: KEY + '.dl.ko', modelType: 'zipformer2',
       sizes: 'about 64 MB once (Korean speech model 58.5 MB, sherpa-onnx WASM 4.3 MB, dictionary 1.6 MB; about 190 MB of memory while on)' },
     zh: { code: 'ZH', name: 'Chinese', engine: 'sherpa', model: 'sherpa-zh-multi-int8.tar.gz', wasm: 'sherpa-onnx-wasm-combined.wasm.gz', dict: 'gloss_zh.bin.gz', mode: 'sent', delay: 5.0, lag: 0.8, chars: 40, chunk: 4.0, dl: KEY + '.dl.zh', modelType: 'zipformer2', seg: 'maxmatch',
@@ -142,7 +147,8 @@ window.RuGloss = function (o) {
       new Uint8Array(e.memory.buffer, e.tab(), tab.length).set(tab); if (e.init(tab.length) !== 0) throw new Error('gloss table');
       const te = new TextEncoder(), td = new TextDecoder(), cstr = p => { const m = new Uint8Array(e.memory.buffer); let q = p; while (m[q]) q++; return td.decode(m.subarray(p, q)); };
       for (const k of Object.keys(gls)) delete gls[k];
-      gls[lg] = { n: e.count(), maxw: 12, find(w) { const b = te.encode(w); if (b.length > 250) return null; new Uint8Array(e.memory.buffer, e.word(), b.length).set(b); const id = e.lookup(b.length); return id < 0 ? null : { id, lemma: cstr(e.lemma(id)), gloss: cstr(e.gloss(id)), pinyin: e.pinyin ? cstr(e.pinyin(id)) : '' }; } };
+      const norm = X.fold ? w => String(w).toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '') : w => w;
+      gls[lg] = { n: e.count(), maxw: 12, find(w0) { const w = norm(w0); if (!w) return null; const b = te.encode(w); if (b.length > 250) return null; new Uint8Array(e.memory.buffer, e.word(), b.length).set(b); const id = e.lookup(b.length); return id < 0 ? null : { id, lemma: cstr(e.lemma(id)), gloss: cstr(e.gloss(id)), pinyin: e.pinyin ? cstr(e.pinyin(id)) : '' }; } };
       dictLang = lg;
     }
     if (X.engine === 'sherpa') {
@@ -164,7 +170,7 @@ window.RuGloss = function (o) {
       if (type === 'L') { longName = dec.decode(data).replace(/\0.*$/, ''); o += 512 + ((size + 511) & ~511); continue; }
       if (type === 'K' || type === 'x' || type === 'g') { o += 512 + ((size + 511) & ~511); continue; }
       const name = longName || dec.decode(u8.subarray(o, o + 100)).replace(/\0.*$/, ''); longName = '';
-      if (name && !name.endsWith('/') && type !== '5') files[name.replace(/^.*\//, '')] = data.slice();
+      if (name && !name.endsWith('/') && type !== '5') files[name.replace(/^.*\//, '')] = data;   // views into the tar (FS.writeFile copies)
       o += 512 + ((size + 511) & ~511);
     }
     return files;
@@ -196,7 +202,10 @@ window.RuGloss = function (o) {
     if (sherpaRec && sherpaLang === lg) return;
     if (sherpaRec) { try { sherpaRec.free(); } catch {} sherpaRec = null; sherpaLang = ''; }
     const t0 = performance.now();
-    const tar = await o.gunzip(await o.fetchBig(X.model, p => progress(X.name + ' model', p)));
+    const parts = Array.isArray(X.model) ? X.model : [X.model], tars = [];
+    for (let k = 0; k < parts.length; k++) tars.push(await o.gunzip(await o.fetchBig(parts[k], p => progress(X.name + ' model' + (parts.length > 1 ? ` ${k + 1}/${parts.length}` : ''), p))));
+    let tar = tars[0];
+    if (tars.length > 1) { tar = new Uint8Array(tars.reduce((n, t) => n + t.length, 0)); let at = 0; for (const t of tars) { tar.set(t, at); at += t.length; } tars.length = 0; }
     const files = untar(tar);
     const enc = sherpaPick(files, /encoder.*\.onnx$/, true);
     const dec = sherpaPick(files, /decoder.*\.onnx$/, false);   // fp32 decoder if both exist
@@ -218,6 +227,8 @@ window.RuGloss = function (o) {
       rule1MinTrailingSilence: 2.4, rule2MinTrailingSilence: 1.2, rule3MinUtteranceLength: 20,
       hotwordsFile: '', hotwordsScore: 1.5, ctcFstDecoderConfig: { graph: '', maxActive: 3000 }, ruleFsts: '', ruleFars: '',
     });
+    // The recogniser has read the files into its own memory: drop the MEMFS copies (the model is large for ES).
+    for (const f of ['/encoder.onnx', '/decoder.onnx', '/joiner.onnx', '/tokens.txt']) { try { sherpaMod.FS.unlink(f); } catch {} }
     if (!sherpaRec || !sherpaRec.handle) throw new Error('sherpa recogniser failed');
     sherpaLang = lg;
     diag('unpack', { lang: lg, ms: Math.round(performance.now() - t0), bytes: tar.length, ...stInfo() });

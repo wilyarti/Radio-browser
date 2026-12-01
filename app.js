@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=b5f04e125c'.slice(3);
+const JS_BUILD = '?v=224c3fe96e'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -1165,7 +1165,7 @@ function saveNow() { clearTimeout(saveT); dbp.then(db => { if (db) db.transactio
 // classify a media error: the <audio> element hides the HTTP status, so probe the URL ourselves.
 async function classify(url, mediaCode) {
   if (!navigator.onLine) return ERR.OFFLINE;
-  if (location.protocol === 'https:' && url.startsWith('http:')) return ERR.INSECURE;   // mixed content: browser will never play it here
+  if (location.protocol === 'https:' && !window.RMApp && url.startsWith('http:')) return ERR.INSECURE;   // mixed content: browser will never play it here (the Android app proxies it)
   const ac = new AbortController(), to = setTimeout(() => ac.abort(), 6000);
   try {
     const r = await fetch(url, { mode: 'cors', cache: 'no-store', signal: ac.signal });   // readable status only if the station sends CORS headers

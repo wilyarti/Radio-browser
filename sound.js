@@ -26,8 +26,10 @@ window.RadioSound = function (o) {
     return ctx;
   }
   // http streams: Chrome auto-upgrades them to https on an https page; the CORS element is given the https URL explicitly
-  const xurl = url => location.protocol === 'https:' && /^http:/i.test(url) ? 'https:' + url.slice(5) : url;
-  const httpsOK = url => /^https:/i.test(xurl(url)) || location.protocol !== 'https:';
+  // Android app (window.RMApp): its native proxy fetches http streams itself, so an https page may play and analyse them as is
+  const pageHttps = location.protocol === 'https:' && !window.RMApp;
+  const xurl = url => pageHttps && /^http:/i.test(url) ? 'https:' + url.slice(5) : url;
+  const httpsOK = url => /^https:/i.test(xurl(url)) || !pageHttps;
   const api = {
     supported, cache, xurl,
     enabled: () => enabled,

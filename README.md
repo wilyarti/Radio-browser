@@ -11,6 +11,11 @@ its neighbours, or search by name, genre, country or language, e.g. `caprice`, `
 (`python3 -m http.server`, then open http://localhost:8000/). Opening `index.html` straight from
 disk will not work, because the page fetches its data files.
 
+**Android app:** download the APK from [Releases](https://github.com/wilyarti/Radio-browser/releases/latest)
+(Android 7.0 or newer). It bundles the whole page, the data and all four speech models, so everything but the
+station streams works offline from the first launch. The app fetches streams itself, so `http://` stations play
+and every station can be analysed (visualiser, sound profile, gloss), not only those that allow CORS.
+
 **RU / ES / KO / ZH gloss (optional, off by default):** on Russian, Spanish, Korean or Chinese stations (on phones, or anywhere via the legend
 setting), the **RU** / **ES** / **KO** / **ZH** button shows what is being said, with a short English gloss under each
 of the common words (rarer lemmas are dimmer; Korean particles and endings are stripped; Russian and Spanish
@@ -28,7 +33,7 @@ verified by hash). Turning gloss off downloads a UTF-8 transcript of the recogni
 profile: speech share, signal-to-noise, low noise floor, no music bed, no hum, full bandwidth, pauses).
 
 Note: some stations only stream over plain `http://`; browsers block those on an `https://` page,
-and the player says so when it happens.
+and the player says so when it happens. The Android app plays them.
 
 ## Data
 

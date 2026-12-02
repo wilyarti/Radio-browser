@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=808fe85408'.slice(3);
+const JS_BUILD = '?v=487e8e3f82'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -64,6 +64,11 @@ const diag = makeDiag();
 // The WebView's own path for streams does not work for live radio, so every absolute http(s) URL of another origin
 // (media src, fetch, XHR for hls.js) is rewritten to RMApp.proxyBase() + the encoded URL. Same rule for every station.
 // Downloads (<a download> with blob:/data:) are handed to RMApp.saveFile, since a WebView has no download manager.
+// ---------- Support link: the one place to set it. Empty = no link anywhere. ----------
+// Shown as a small dim text link at the bottom of Settings on the website and in the sideloaded/GitHub APK.
+// Hidden in the Google Play build (the app reports RMApp.channel() === 'play'): Play's Payments policy.
+const DONATE_URL = 'https://dingbat.app/donate';   // single place to change; temporary URL
+const DONATE_SHOWN = (() => { try { return !!DONATE_URL && !(window.RMApp && RMApp.channel && String(RMApp.channel()) === 'play'); } catch { return false; } })();
 const APPX = (() => { try { return window.RMApp && RMApp.proxyBase ? String(RMApp.proxyBase() || '') : ''; } catch { return ''; } })();
 // Native may keep the WebView unpaused so audio can play in the background; document.hidden then stays
 // false. The app calls __rmAppVisible(false) when the activity is no longer on screen so analysis stops.
@@ -1876,7 +1881,8 @@ function settingsView() { lastView = settingsView; sel = -1; tagSel = []; hits =
     + `<div class="setsec"><h3>Your data</h3><div class="sub" style="padding:0 0 4px">${n} station${n === 1 ? '' : 's'} in history · ${hearts} ♥ · stored only on this device</div><div class="setdata">`
     + dbtn('bexp', 'Export backup', 'bexp') + dbtn('bimp', 'Import backup', 'bimp') + dbtn('blog', 'Export log', 'blog') + dbtn('brst', 'Reset history', 'brst', 'danger') + `</div></div>`
     + `<div class="setsec"><h3>About</h3><div class="sub" style="padding:0 0 8px">Radio Map · build ${esc(window.RM_V || 'dev')} · ${N.toLocaleString()} stations · ${esc(backendName)}</div></div>`
-    + `<div class="setcred">Speech gloss credits: ${CREDITS}</div>`;
+    + `<div class="setcred">Speech gloss credits: ${CREDITS}</div>`
+    + (DONATE_SHOWN ? `<div class="setsupport"><a href="${esc(DONATE_URL)}" target="_blank" rel="noopener noreferrer">Support this project</a></div>` : '');
   bindDataButtons(); drawSettingsExtra(); openSheet(); draw();
 }
 function drawSettingsExtra() { const a = $('#setsto'), b = $('#setsnd'), g = $('#setrg'); if (!a && !b && !g) return;

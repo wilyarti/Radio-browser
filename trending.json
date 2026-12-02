@@ -1,8 +1,26 @@
 {
- "generated": null,
- "since": null,
+ "generated": "2026-12-02T04:33:17Z",
+ "since": "2026-12-02T04:18:00Z",
  "windows": {
-  "24h": [],
-  "7d": []
+  "24h": [
+   {
+    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
+    "name": "Sunshine Live - Drum 'N' Bass",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 290,
+    "sessions": 1
+   }
+  ],
+  "7d": [
+   {
+    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
+    "name": "Sunshine Live - Drum 'N' Bass",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 290,
+    "sessions": 1
+   }
+  ]
  }
 }

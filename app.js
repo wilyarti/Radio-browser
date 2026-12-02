@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 Zero Ultra Pty Ltd. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=6501987f7f'.slice(3);
+const JS_BUILD = '?v=7787136fc9'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -73,6 +73,8 @@ const DONATE_URL = 'https://dingbat.app/donate';   // single place to change; te
 const PLAY = (() => { try { return !!(window.RMApp && RMApp.channel && String(RMApp.channel()) === 'play'); } catch { return false; } })();
 const GL_CODES = PLAY ? 'RU/KO/ZH' : 'RU/ES/KO/ZH', GL_NAMES = PLAY ? 'Russian, Korean and Chinese' : 'Russian, Spanish, Korean and Chinese';
 const DONATE_SHOWN = (() => { try { return !!DONATE_URL && !(window.RMApp && RMApp.channel && String(RMApp.channel()) === 'play'); } catch { return false; } })();
+// Where the app got this page from (the app loads the site live): 'live', 'cached' (last-known-good copy) or 'bundled' (offline first run). '' on the web.
+const appSite = () => { try { return window.RMApp && RMApp.siteSource ? String(RMApp.siteSource() || '') : ''; } catch { return ''; } };
 const APPX = (() => { try { return window.RMApp && RMApp.proxyBase ? String(RMApp.proxyBase() || '') : ''; } catch { return ''; } })();
 // Native may keep the WebView unpaused so audio can play in the background; document.hidden then stays
 // false. The app calls __rmAppVisible(false) when the activity is no longer on screen so analysis stops.
@@ -84,7 +86,7 @@ window.__rmAppVisible = vis => { vis = !!vis; if (appBg === !vis) return; appBg 
 if (window.RMApp) {
   window.__rmAppLog = o => diag.push('app', o && typeof o === 'object' ? o : { d: String(o) });
   try { for (const o of JSON.parse(RMApp.drainLog ? RMApp.drainLog() : '[]')) window.__rmAppLog(o); } catch {}
-  diag.push('app', { ev: 'start', d: (RMApp.version ? RMApp.version() : '') + (APPX ? ' local proxy on' : ' no local proxy') });
+  diag.push('app', { ev: 'start', d: (RMApp.version ? RMApp.version() : '') + ' · site build ' + (window.RM_V || 'dev') + (appSite() ? ' (' + appSite() + ')' : '') + (APPX ? ' · local proxy on' : ' · no local proxy') });
 }
 if (APPX) {
   const px = u => { try { const s = String(u); if (s.startsWith(APPX)) return s; const x = new URL(s, location.href);
@@ -1943,7 +1945,7 @@ function settingsView() { lastView = settingsView; sel = -1; tagSel = []; hits =
     + `<div class="setsec"><h3>Storage</h3><div class="setrow"><div class="sl">Persistent storage<small id="setsto"></small></div><button type="button" id="setstob" data-set="persist">Request</button></div></div>`
     + `<div class="setsec"><h3>Your data</h3><div class="sub" style="padding:0 0 4px">${n} station${n === 1 ? '' : 's'} in history · ${hearts} ♥ · stored only on this device</div><div class="setdata">`
     + dbtn('bexp', 'Export backup', 'bexp') + dbtn('bimp', 'Import backup', 'bimp') + dbtn('blog', 'Export log', 'blog') + dbtn('brst', 'Reset history', 'brst', 'danger') + `</div></div>`
-    + `<div class="setsec"><h3>About &amp; Legal</h3><div class="sub" style="padding:0 0 8px">Radio Map · build ${esc(window.RM_V || 'dev')} · ${N.toLocaleString()} stations · ${esc(backendName)}<br>Made by Zero Ultra Pty Ltd (zeroultra.io) · BSD 2-Clause</div>`
+    + `<div class="setsec"><h3>About &amp; Legal</h3><div class="sub" style="padding:0 0 8px">Radio Map · ${window.RMApp && RMApp.version ? 'app ' + esc(String(RMApp.version())) + ' · site build ' : 'build '}${esc(window.RM_V || 'dev')}${appSite() ? ' (' + esc(appSite()) + ')' : ''} · ${N.toLocaleString()} stations · ${esc(backendName)}<br>Made by Zero Ultra Pty Ltd (zeroultra.io) · BSD 2-Clause</div>`
     + `<div class="setlegal">${LEGAL_PAGES.map(p => `<a href="${p[0]}" data-legal="${p[0]}" data-title="${esc(p[1])}">${esc(p[1])}</a>`).join('')}</div></div>`
     + `<div class="setcred">Speech gloss credits: ${CREDITS}</div>`
     + (DONATE_SHOWN ? `<div class="setsupport"><a href="${esc(DONATE_URL)}" target="_blank" rel="noopener noreferrer">Support this project</a></div>` : '');

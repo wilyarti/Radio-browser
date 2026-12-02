@@ -252,12 +252,13 @@ window.RuGloss = function (o) {
     return out;
   }
   function sherpaToWords(r, tBase) {
+    if (!r || typeof r !== 'object') r = { text: resText(r) };   // a bare string is text; null / numbers are nothing
     const tokens = Array.isArray(r.tokens) ? r.tokens : [];
     const ts = Array.isArray(r.timestamps) ? r.timestamps : [];
     const raw = [];
     for (let i = 0; i < tokens.length; i++) {
       const tok = tokens[i];
-      if (!tok || tok === ' ') continue;
+      if (typeof tok !== 'string' || !tok || tok === ' ') continue;
       const sp = /^\s/.test(tok), piece = tok.replace(/^\s+/, '');
       if (!piece) continue;
       const t = i < ts.length ? ts[i] : (raw.length ? raw[raw.length - 1].e : 0);
@@ -278,7 +279,7 @@ window.RuGloss = function (o) {
         return { word: x.w, start: s, end: Math.max(s + 0.08, e) };
       });
     }
-    const text = String((r && r.text) || r || '').trim();
+    const text = resText(r);
     const parts = joinRu(text.split(/\s+/).filter(Boolean));
     if (!parts.length) return [];
     const dur = Math.max(0.4, parts.length * 0.2);
@@ -288,7 +289,7 @@ window.RuGloss = function (o) {
     if (!sherpaRec || !sherpaStream || L.mode !== 'word') return;
     const r = sherpaRec.getResult(sherpaStream) || {};
     const tBase = utt0 || Math.max(0, fed - 0.25);
-    const res = sherpaToWords(r, tBase), out = [];
+    const res = sherpaToWords(r, tBase).filter(goodWord), out = [];
     for (let k = 0; k < res.length; k++) {
       const x = res[k], w = mkWord(x.word, x.start, x.end, true), old = utt[k];
       if (old && old.shownAt) w.shownAt = old.shownAt;
@@ -296,6 +297,7 @@ window.RuGloss = function (o) {
     }
     utt = out;
   }
+  function sherpaPartialWith(r) { const sr = sherpaRec, ss = sherpaStream; sherpaRec = { getResult: () => r }; sherpaStream = sherpaStream || {}; try { sherpaPartial(); } finally { sherpaRec = sr; sherpaStream = ss; } }
   function sherpaFlush() {
     if (!sherpaRec || !sherpaStream || !gl) return;
     const r = sherpaRec.getResult(sherpaStream) || {};
@@ -305,7 +307,7 @@ window.RuGloss = function (o) {
       try { sherpaRec.reset(sherpaStream); } catch {}
       utt0 = 0; lastAsr = fed; return;
     }
-    const text = String((r && r.text) || r || '').trim();
+    const text = resText(r);
     const ts = Array.isArray(r.timestamps) ? r.timestamps : [];
     // Space-separated tokens (KO) or character-string max-match (ZH). Timestamps
     // restart after reset(), so map them onto the fed timeline starting at utt0.
@@ -346,9 +348,13 @@ window.RuGloss = function (o) {
     }
     return out;
   }
+  // ASR results are only ever used as text if they ARE text: an empty result object ({text:'', tokens:[]}) used to fall through
+  // `r.text || r` and be stringified into '[object Object]' lines. Anything that is not a non-empty string is ignored.
+  function resText(r) { return typeof r === 'string' ? r.trim() : (r && typeof r.text === 'string' ? r.text.trim() : ''); }
+  const goodWord = x => !!x && typeof x.word === 'string' && x.word.trim() !== '' && isFinite(x.start) && isFinite(x.end);
   function mkWord(w, s, e, exact) { const g = gl.find(w); return { w, s, e, exact, g: g ? g.gloss : '', py: g && g.pinyin || '', rank: g ? g.id : -1, shownAt: 0, id: Math.random() }; }
   function onPartial(text) {
-    lastAsr = fed;
+    lastAsr = fed; text = resText(text);
     if (L.mode === 'sent') { if (text && !utt0) utt0 = Math.max(0, fed - 0.25); return; }
     const p = text.split(/\s+/).filter(Boolean), now = fed;
     for (let k = 0; k < p.length; k++) {
@@ -359,7 +365,7 @@ window.RuGloss = function (o) {
     if (p.length < utt.length) utt.length = p.length;
   }
   function onResult(r) {
-    const res = r.result || [], tWall = performance.now();
+    const res = (Array.isArray(r && r.result) ? r.result : []).filter(goodWord), tWall = performance.now();
     lastAsr = fed; forcing = false;
     const out = [];
     for (let k = 0; k < res.length; k++) {
@@ -512,6 +518,11 @@ window.RuGloss = function (o) {
     lookup: (w, lg) => { const g = gls[lg || lang]; return g ? g.find(w) : null; }, ready: () => !!(sherpaRec && gl), lang: () => lang, engine: () => L.engine,
     code: lg => (LANGS[lg] || LANGS[lang]).code, mode: () => L.mode, delay: () => (state === 'run' ? L.delay : 0),
     words: () => L.mode === 'sent' ? sents.flatMap(s => s.words) : words.concat(utt), sents: () => sents, fed: () => fed, dropped: () => dropped,
+    _t: {   // test hooks: feed ASR results straight into the pipeline
+      resText, words: (r, t) => sherpaToWords(r, t || 0),
+      flushSherpa(r) { const sr = sherpaRec, ss = sherpaStream; sherpaRec = { getResult: () => r, reset() {} }; sherpaStream = sherpaStream || {}; try { sherpaFlush(); } finally { sherpaRec = sr; sherpaStream = ss; } },
+      partial: t => sherpaPartialWith(t),
+    },
     terminate() { stop('terminated'); if (sherpaRec) { try { sherpaRec.free(); } catch {} sherpaRec = null; sherpaLang = ''; } },
   };
   return api;

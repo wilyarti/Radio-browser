@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 Zero Ultra Pty Ltd. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=f12fe9f7aa'.slice(3);
+const JS_BUILD = '?v=6501987f7f'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -565,7 +565,7 @@ function selectArtist(a) {   // stations that played this artist, most plays the
   showList('Stations that played ' + esc(ARTISTS[a])); if (hits.length) centerOn(hits[0].i, Math.max(sc, 1500)); draw();
 }
 $$('#chips').addEventListener('click', e => {
-  const c = e.target.closest('.chip'); if (!c) return;
+  const c = e.target.closest('.chip'); if (!c || c.dataset.win !== undefined) return;   // data-win: the Trending window chips (own handler)
   if (c.dataset.a !== undefined) { selectArtist(+c.dataset.a); return; }
   const t = +c.dataset.t;
   if (tagSel.includes(t)) { const r = tagSel.filter(x => x !== t); r.length ? selectTags(r) : selectTags([t]); }
@@ -1128,6 +1128,48 @@ function history() { lastView = history; if (CTX) { setCtx(null); drawQF(); }
   $$('#list').innerHTML = L.length ? L.map(([i, r]) => rowHTML(i, `<span class="pill">${r.h ? '♥ ' : ''}${fmtT(r.s || 0)} · ${r.n}×${r.k ? ' · ' + r.k + ' skip' : ''}</span>`)).join('') : '<div class="sub" style="padding:14px">Nothing yet. Tap a station to play it.</div>';
   openSheet(); draw();
 }
+// ---------- Trending: static trending.json, rebuilt hourly by a GitHub Action from Sentry's listen_s metric ----------
+// Shape: { generated, since, windows: { '24h': [{uuid, name, language, country, listen_s, sessions}], '7d': [...] } }, best first.
+// A missing, empty or malformed file just shows a friendly note. Rows play like any list; flagged stations keep their ⚠️.
+let TREND = null, trendWin = '24h';
+const TREND_WINS = [['24h', 'Last 24 h'], ['7d', 'Last 7 days']];
+const trendHours = s => s >= 360 ? (s / 3600).toFixed(1) + ' h' : Math.max(1, Math.round(s / 60)) + ' min';
+function trendRows(j, win) {   // -> [{i, s, n}] for stations this build knows; tolerant of any junk in the file
+  const w = j && typeof j === 'object' && j.windows && Array.isArray(j.windows[win]) ? j.windows[win] : [], out = [], seen = new Set();
+  for (const r of w) {
+    const i = r && typeof r.uuid === 'string' ? uidx.get(r.uuid) : undefined, s = r ? +r.listen_s : 0;
+    if (i === undefined || seen.has(i) || !(s > 0)) continue;
+    seen.add(i); out.push({ i, s, n: Math.max(0, Math.round(+r.sessions || 0)) });
+  }
+  return out.sort((a, b) => b.s - a.s).slice(0, 50);
+}
+function setTrending(j) { TREND = j && typeof j === 'object' ? j : null; if (lastView === trending) trending(true); }
+function loadTrending() {
+  const u = new URL('trending.json', location.href); u.searchParams.set('t', Math.floor(Date.now() / 600000));   // hourly file: a 10-minute cache bucket is plenty
+  return fetch(u.href, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+}
+function trending(again) { lastView = trending; if (CTX) { setCtx(null); drawQF(); }
+  sel = -1; tagSel = [];
+  const paint = () => {
+    const L = trendRows(TREND, trendWin);
+    hits = L.map(x => ({ i: x.i, s: 1 })); hitSet = new Set(hits.map(h => h.i)); setSource(hits.map(h => h.i), 'trending', true);
+    $$('#title').textContent = '🔥 Trending';
+    $$('#chips').innerHTML = TREND_WINS.map(([k, t]) => `<span class="chip tap${k === trendWin ? ' on' : ''}" data-win="${k}">${t}</span>`).join('');
+    $$('#btns').innerHTML = '';
+    const since = TREND && TREND.since ? ' · counted since ' + String(TREND.since).slice(0, 10) : '';
+    $$('#meta').textContent = L.length ? `${L.length} station${L.length === 1 ? '' : 's'} by listening time · updated hourly${since}` : 'Ranked by listening time across all listeners · updated hourly';
+    $$('#list').innerHTML = !TREND ? '<div class="sub" style="padding:14px">Trending isn\'t available right now. Check back soon.</div>'
+      : L.length ? L.map((x, k) => rowHTML(x.i, `<span class="pill">#${k + 1} · ${trendHours(x.s)}</span>`, null, false)).join('')
+      : '<div class="sub" style="padding:14px">Nothing trending yet. It fills in as people listen.</div>';
+    for (const n of $$('#list').querySelectorAll('.row .note')) n.remove();   // rowHTML repeats the pill text as a subtitle note; the pill alone is cleaner
+    openSheet(); draw();
+  };
+  if (again) { paint(); return; }
+  if (TREND) paint();   // show the last copy at once, then refresh it (the file changes hourly)
+  else { $$('#title').textContent = '🔥 Trending'; $$('#chips').innerHTML = ''; $$('#btns').innerHTML = ''; $$('#meta').textContent = 'Loading…'; $$('#list').innerHTML = ''; openSheet(); }
+  loadTrending().then(j => { if (j && typeof j === 'object') TREND = j; if (lastView === trending && (j || !TREND)) paint(); });
+}
+$$('#chips').addEventListener('click', e => { const c = e.target.closest('.chip[data-win]'); if (!c || lastView !== trending) return; trendWin = c.dataset.win; trending(true); });
 // ---------- backup / restore: one versioned JSON file with all user state (not the model caches) ----------
 // Contents: the listening stats (history, likes, sound profiles: stats.stations), every 'radiomap.*' preference in
 // localStorage (settings, filters, visualiser mode, gloss on/off, transcript auto-download, sound analysis...) and the
@@ -1215,9 +1257,9 @@ function drawPlayer(st) {
 }
 function drawNpHeart() { const b = $$('#npheart'); if (!b) return; const i = coreRef ? coreRef.state.id : -1, r = i >= 0 ? stats.stations[UUID[i]] : null, on = !!(r && r.h);
   b.textContent = on ? '♥' : '♡'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Remove from favourites' : 'Add to favourites'); }
-$$('#nlk').onclick = () => liked(); $$('#nsnd').onclick = soundView; $$('#nfy').onclick = forYou; $$('#nhist').onclick = history; $$('#nset').onclick = settingsView;   // $$: a stale cached page may lack these buttons
+$$('#nlk').onclick = () => liked(); $$('#nsnd').onclick = soundView; $$('#nfy').onclick = forYou; $$('#nhist').onclick = history; $$('#ntr') && ($$('#ntr').onclick = () => trending()); $$('#nset').onclick = settingsView;   // $$: a stale cached page may lack these buttons
 // the top-right panel buttons light up for the panel that is showing (the sheet title says which)
-{ const NAVT = { nfy: /^✨/, nsnd: /^🎧/, nlk: /^♥ Liked/, nhist: /^🕘/, nset: /^⚙/ };
+{ const NAVT = { nfy: /^✨/, nsnd: /^🎧/, nlk: /^♥ Liked/, nhist: /^🕘/, ntr: /^🔥/, nset: /^⚙/ };
   const mark = () => { const t = $$('#title').textContent; for (const [id, re] of Object.entries(NAVT)) { const b = $('#' + id); if (!b) continue; const on = re.test(t); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); } };
   new MutationObserver(mark).observe($$('#title'), { childList: true, characterData: true, subtree: true }); mark(); }
 // Liked: only hearted stations, most recently liked first (ht = when hearted; older hearts fall back to last play).
@@ -1512,7 +1554,8 @@ function streamNote(outcome, i, reason) {
         stream_outcome: outcome === 'success' ? 'success' : 'failure',
         station_uuid: String(uuid),
         stream_reason: String(reason || (outcome === 'success' ? 'sound' : 'failed')),
-        stream_session: streamSession()
+        stream_session: streamSession(),
+        ...testAttr()
       }
     });
   } catch (e) {}
@@ -1524,6 +1567,9 @@ function streamNote(outcome, i, reason) {
 let listenAcc = null, lastListen = null, listenSent = [];
 const LISTEN_BATCH_S = 30;
 function listenFg() { return !pageHidden(); }
+// Automated runs (headless Chrome, webdriver, loopback dev server, ?test=1) are tagged test=1 (index.html sets window.RM_TEST);
+// the hourly trending job filters them out. Real visitors send no test attribute at all.
+const testAttr = () => (window.RM_TEST ? { test: '1' } : {});
 function listenTags(i, fg) {
   const custom = !(i >= 0) || !UUID[i] || String(UUID[i]).indexOf('custom:') === 0;
   const lang = (i >= 0 && i < N && LI[i] && LI[i].length) ? (LANGV[LI[i][0]] || '') : '';
@@ -1563,15 +1609,15 @@ function listenFlush(end) {
     try { diag.push('listen', rec); } catch (e) {}
     try {
       if (window.Sentry && Sentry.metrics && Sentry.metrics.distribution)
-        Sentry.metrics.distribution('listen_s', rec.s, { unit: 'second', attributes: {
+        Sentry.metrics.distribution('listen_s', rec.s, { unit: 'second', attributes: Object.assign({
           station_uuid: rec.station_uuid, station_name: rec.station_name, language: rec.language,
           country: rec.country, codec: rec.codec, env: rec.env, fgbg: rec.fgbg
-        } });
+        }, testAttr()) });
       else if (window.Sentry && Sentry.metrics && Sentry.metrics.count)
-        Sentry.metrics.count('listen_s', rec.s, { attributes: {
+        Sentry.metrics.count('listen_s', rec.s, { attributes: Object.assign({
           station_uuid: rec.station_uuid, station_name: rec.station_name, language: rec.language,
           country: rec.country, codec: rec.codec, env: rec.env, fgbg: rec.fgbg
-        } });
+        }, testAttr()) });
     } catch (e) {}
   }
   if (end) listenAcc = null;
@@ -1628,7 +1674,7 @@ function ttfsFinish(outcome) {
   lastTtfs = rec;
   try { diag.push('ttfs', rec); } catch (e) {}
   try {
-    const attrs = { outcome, env: rec.env, transport: rec.transport, proxied: rec.proxied, codec: rec.codec };
+    const attrs = Object.assign({ outcome, env: rec.env, transport: rec.transport, proxied: rec.proxied, codec: rec.codec }, testAttr());
     if (window.Sentry && Sentry.metrics && Sentry.metrics.distribution)
       Sentry.metrics.distribution('ttfs_ms', ms, { unit: 'millisecond', attributes: attrs });
     else if (window.Sentry && Sentry.captureEvent)
@@ -2215,7 +2261,7 @@ loadFlagged();
 // service worker is registered from index.html (scope './')
 try { if (localStorage.getItem('radiomap.cv') === '1') setCV(true); } catch {}   // restore the Clean voice chip
 function fitMap() { const c = defaultCam(mapMode); sc = c.sc; ox = c.ox; oy = c.oy; cams[mapMode] = c; draw(); }
-window.RM = { ttfs: () => lastTtfs, listenS: () => lastListen, listenLog: () => listenSent.slice(), flagged: () => FLAGGED, setFlagged, flagTip, flagLabel, flagInfo, flagMark, loadFlagged, makeBackup, restoreBackup, backupKey, playCustomUrl, isUrlQuery, resolveStream, CUST, registerCustoms, urls, settings: settingsView, hideSheet, openSheet, peekSheet, sheetGone, clampCam, mapBlank: () => mapBlank, sheetExpanded, renders: () => renders, vis: () => ({ rect: visRect, frames: visFrames, level: visLevel, attached: !!visTap, why: visWhy, engine: VIZ && VIZ.ready() && !visJs ? 'wasm' : 'js', wasm: VIZ ? VIZ.state() : 'absent', style: visStyle, mode: VIZ ? VIZ.mode() : -1, ms: VIZ ? VIZ.stats : null, err: visMsg || (VIZ ? VIZ.error() : ''), setStyle: st => visSetStyle(st, false), forceJs: v => { visJs = !!v; } }), setMapMode, fitMap, cam: () => ({ sc, ox, oy, W, H, box: mapMode === 'geo' ? { minx: 0, miny: 0, maxx: 1, maxy: 0.5 } : { ...simBox }, band: mapMode === 'geo' ? geoBand() : simBand() }), isHls, nativeHLS: () => nativeHLS, setForceHlsJs: v => { forceHlsJs = !!v; }, hls: () => HlsLib, HLS, mapMode: () => mapMode, geoReady: () => geoReady, geoCount: () => geoCount, geoCountries: () => geoCountries, hasGeo: i => !!(hasGeo && hasGeo[i]), gxOf: i => gx && gx[i], gyOf: i => gy && gy[i], world: () => world, rg: () => rg, isRu, isKo, isZh, isEs, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, setEZ, getEZ: () => EZ, easyScore, noteGlossUtt, EASY, isTalkSt, isGlossLang, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const next = k || ''; if (QF === next) return; QF = next; applyFilters(); }, getQF: () => QF, filtersOpen: () => searchOpen(), setFiltersOpen: v => { setSearchOpen(!!v); }, setSearchOpen, searchOpen, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
+window.RM = { trending, trendRows, setTrending, loadTrending, trendHours, testAttr, ttfs: () => lastTtfs, listenS: () => lastListen, listenLog: () => listenSent.slice(), flagged: () => FLAGGED, setFlagged, flagTip, flagLabel, flagInfo, flagMark, loadFlagged, makeBackup, restoreBackup, backupKey, playCustomUrl, isUrlQuery, resolveStream, CUST, registerCustoms, urls, settings: settingsView, hideSheet, openSheet, peekSheet, sheetGone, clampCam, mapBlank: () => mapBlank, sheetExpanded, renders: () => renders, vis: () => ({ rect: visRect, frames: visFrames, level: visLevel, attached: !!visTap, why: visWhy, engine: VIZ && VIZ.ready() && !visJs ? 'wasm' : 'js', wasm: VIZ ? VIZ.state() : 'absent', style: visStyle, mode: VIZ ? VIZ.mode() : -1, ms: VIZ ? VIZ.stats : null, err: visMsg || (VIZ ? VIZ.error() : ''), setStyle: st => visSetStyle(st, false), forceJs: v => { visJs = !!v; } }), setMapMode, fitMap, cam: () => ({ sc, ox, oy, W, H, box: mapMode === 'geo' ? { minx: 0, miny: 0, maxx: 1, maxy: 0.5 } : { ...simBox }, band: mapMode === 'geo' ? geoBand() : simBand() }), isHls, nativeHLS: () => nativeHLS, setForceHlsJs: v => { forceHlsJs = !!v; }, hls: () => HlsLib, HLS, mapMode: () => mapMode, geoReady: () => geoReady, geoCount: () => geoCount, geoCountries: () => geoCountries, hasGeo: i => !!(hasGeo && hasGeo[i]), gxOf: i => gx && gx[i], gyOf: i => gy && gy[i], world: () => world, rg: () => rg, isRu, isKo, isZh, isEs, diag, bytesFrom, liked, likedList, LIKED, cleanOf, cleanView, setCV, getCV: () => CV, CLEAN, profiledCount, setEZ, getEZ: () => EZ, easyScore, noteGlossUtt, EASY, isTalkSt, isGlossLang, snd: () => snd, sess: () => sess, soundTaste, soundView, stationProfile, loadSeed, toggleHeart, askPersist, stoState: () => stoState, SND, b64d, elP, elX, curEl: () => audio, passFilters, setCtx, getCtx: () => CTX, playFromList, startMix, checkVersion, BUILD, FIL: () => FIL, setFIL: (f) => { FIL = { cc: f.cc || [], lang: f.lang || [] }; applyFilters(); }, LGROUP, openPicker, cls, purity, isPure, passQF, setQF: k => { const next = k || ''; if (QF === next) return; QF = next; applyFilters(); }, getQF: () => QF, filtersOpen: () => searchOpen(), setFiltersOpen: v => { setSearchOpen(!!v); }, setSearchOpen, searchOpen, core, hal, classify, ERR, nameMatches, showAllNames, submitQuery, render, parseQuery, facetSearch, runFacet, forYou, history, tasteVector, getStats: () => stats, setStats: x => { stats = x; }, onmap, NV, cc, LI, LANGV, POP, play, stop, UUID, N, T, A, eng, runQuery, stationTags, stationArts, ARTISTS, selectArtist, VER, names, TAGS, stationVec, tagQuery, selectStation, selectTags, backend: () => backendName };
 })().catch(err => { console.error(err);
   let el = document.getElementById('loading'); if (!el) { el = document.createElement('div'); el.id = 'loading'; document.body.appendChild(el); }
   el.style.cssText += ';position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0e14;color:#cdd6e4;font:15px system-ui,sans-serif;text-align:center;padding:20px';

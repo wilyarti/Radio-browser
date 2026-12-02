@@ -1,0 +1,29 @@
+name: trending
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: trending
+  cancel-in-progress: false
+jobs:
+  trending:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build trending.json from Sentry
+        env:
+          SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN }}
+        run: python3 .github/scripts/trending.py trending.json
+      - name: Commit if changed
+        run: |
+          git add trending.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "trending: update"
+          git pull --rebase -q
+          git push

@@ -6,6 +6,7 @@
 //    and versioned scripts (?v=<build>, same build as the HTML that asked for them) are only ever answered offline by
 //    that exact build's copy, so a stale shell is never paired with newer JS (or the reverse). The install step stores
 //    one consistent set (page + scripts of this worker's build). app.js also checks its build against the page's.
+//  - trending.json (hourly, from the GitHub Action): network first; the last copy lives in 'radiomap-assets' for offline.
 //  - version.json is never cached. Radio streams (cross-origin, audio, Range requests) are never touched.
 const V = new URL(self.location.href).searchParams.get('v') || 'dev';
 const SHELL = 'radiomap-' + V, ASSETS = 'radiomap-assets';
@@ -24,6 +25,7 @@ self.addEventListener('install', e => {
       if (V !== 'dev' && !html.includes(`window.RM_V = "${V}"`)) return;   // the page is from another deploy: don't store a mixed set
       await c.put('./', page);
       await Promise.all(CODE.map(f => fetch(`${f}?v=${V}`, { cache: 'no-store' }).then(r => r.ok && c.put(`${f}?v=${V}`, r))));
+      fetch('trending.json', { cache: 'no-store' }).then(async r => { if (r.ok) (await caches.open(ASSETS)).put(new URL('trending.json', self.location.href).href, r); }).catch(() => {});   // so Trending opens offline too
       await Promise.all(LEGAL.concat(LICENSE_TXT).map(f => fetch(f, { cache: 'no-store' }).then(r => r.ok && c.put(new URL(f, self.location.href).href, r)).catch(() => {})));
     } catch {}
   }));
@@ -49,6 +51,14 @@ self.addEventListener('fetch', e => {
       }
       return r;
     }).catch(async () => (await caches.match(req, { ignoreSearch: true, ignoreVary: true })) || fetch(req, { cache: 'no-store' })));
+    return;
+  }
+  if (u.pathname.endsWith('/trending.json')) {   // hourly Trending file: network first, the last copy (kept across deploys) when offline
+    const key = new URL(u.pathname, u.origin).href;
+    e.respondWith(fetch(req, { cache: 'no-store' }).then(r => {
+      if (r.ok) { const c = r.clone(); caches.open(ASSETS).then(k => k.put(key, c)); }
+      return r;
+    }).catch(async () => (await caches.open(ASSETS).then(k => k.match(key))) || Response.error()));
     return;
   }
   if (isLegal(u)) {   // About & Legal pages and licence texts: network first, the stored copy when offline (never stored as './')

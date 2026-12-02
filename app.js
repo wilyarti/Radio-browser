@@ -1,6 +1,6 @@
-// Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
+// Radio Map: station similarity map. BSD 2-Clause, (c) 2026 Zero Ultra Pty Ltd. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=a02ddf581f'.slice(3);
+const JS_BUILD = '?v=f12fe9f7aa'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -68,6 +68,10 @@ const diag = makeDiag();
 // Shown as a small dim text link at the bottom of Settings on the website and in the sideloaded/GitHub APK.
 // Hidden in the Google Play build (the app reports RMApp.channel() === 'play'): Play's Payments policy.
 const DONATE_URL = 'https://dingbat.app/donate';   // single place to change; temporary URL
+// Google Play edition (RMApp.channel() === 'play'): no Donate link (Play Payments policy) and no Spanish speech recognition
+// (the Kroko Spanish model is not shipped in that build; it stays on the website and in the direct-download app).
+const PLAY = (() => { try { return !!(window.RMApp && RMApp.channel && String(RMApp.channel()) === 'play'); } catch { return false; } })();
+const GL_CODES = PLAY ? 'RU/KO/ZH' : 'RU/ES/KO/ZH', GL_NAMES = PLAY ? 'Russian, Korean and Chinese' : 'Russian, Spanish, Korean and Chinese';
 const DONATE_SHOWN = (() => { try { return !!DONATE_URL && !(window.RMApp && RMApp.channel && String(RMApp.channel()) === 'play'); } catch { return false; } })();
 const APPX = (() => { try { return window.RMApp && RMApp.proxyBase ? String(RMApp.proxyBase() || '') : ''; } catch { return ''; } })();
 // Native may keep the WebView unpaused so audio can play in the background; document.hidden then stays
@@ -1869,7 +1873,8 @@ async function askPersist(why) {
 }
 
 // ---------- Settings: its own panel (top right ⚙). Every setting and every settings/data control lives here, nowhere else ----------
-const CREDITS = `RU/ES/KO/ZH gloss credits: speech recognition <a href="https://k2-fsa.github.io/sherpa/onnx/" target="_blank" rel="noopener">sherpa-onnx</a> WASM SIMD for Russian, Spanish, Korean and Chinese; Russian: <a href="https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16" target="_blank" rel="noopener">streaming Zipformer small-ru int8</a> from <a href="https://huggingface.co/alphacep/vosk-model-small-streaming-ru" target="_blank" rel="noopener">Alpha Cephei vosk-model-small-streaming-ru</a> (Apache-2.0); Spanish: <a href="https://huggingface.co/Banafo/Kroko-ASR" target="_blank" rel="noopener">Kroko ASR</a> Spanish community streaming Zipformer int8 (CC BY-SA); Korean: <a href="https://huggingface.co/kangkyu/icefall-asr-ko-streaming-zipformer-72m" target="_blank" rel="noopener">icefall Korean Zipformer 72M</a> (Apache-2.0); Chinese: sherpa-onnx streaming Zipformer multi-zh-hans int8 (Apache-2.0); English glosses <a href="https://en.openrussian.org/" target="_blank" rel="noopener">OpenRussian.org</a> (CC BY-SA 4.0); word forms <a href="https://opencorpora.org/" target="_blank" rel="noopener">OpenCorpora</a> via pymorphy (CC BY-SA); word frequency <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (CC BY-SA 4.0); Spanish and Korean glosses <a href="https://kaikki.org/" target="_blank" rel="noopener">kaikki.org</a> / Wiktionary (CC BY-SA 4.0); Chinese glosses and pinyin <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener">CC-CEDICT</a> (CC BY-SA 4.0).`;
+const CREDITS_ALL = `RU/ES/KO/ZH gloss credits: speech recognition <a href="https://k2-fsa.github.io/sherpa/onnx/" target="_blank" rel="noopener">sherpa-onnx</a> WASM SIMD for Russian, Spanish, Korean and Chinese; Russian: <a href="https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16" target="_blank" rel="noopener">streaming Zipformer small-ru int8</a> from <a href="https://huggingface.co/alphacep/vosk-model-small-streaming-ru" target="_blank" rel="noopener">Alpha Cephei vosk-model-small-streaming-ru</a> (Apache-2.0); Spanish: <a href="https://huggingface.co/Banafo/Kroko-ASR" target="_blank" rel="noopener">Kroko ASR</a> Spanish community streaming Zipformer int8 (CC BY-SA); Korean: <a href="https://huggingface.co/kangkyu/icefall-asr-ko-streaming-zipformer-72m" target="_blank" rel="noopener">icefall Korean Zipformer 72M</a> (Apache-2.0); Chinese: sherpa-onnx streaming Zipformer multi-zh-hans int8 (Apache-2.0); English glosses <a href="https://en.openrussian.org/" target="_blank" rel="noopener">OpenRussian.org</a> (CC BY-SA 4.0); word forms <a href="https://opencorpora.org/" target="_blank" rel="noopener">OpenCorpora</a> via pymorphy (CC BY-SA); word frequency <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (CC BY-SA 4.0); Spanish and Korean glosses <a href="https://kaikki.org/" target="_blank" rel="noopener">kaikki.org</a> / Wiktionary (CC BY-SA 4.0); Chinese glosses and pinyin <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener">CC-CEDICT</a> (CC BY-SA 4.0).`;
+const CREDITS = PLAY ? CREDITS_ALL.replace('RU/ES/KO/ZH', 'RU/KO/ZH').replace('Russian, Spanish, Korean and Chinese', 'Russian, Korean and Chinese').replace(/Spanish: <a [^>]*>Kroko ASR<\/a>[^;]*; /, '').replace('Spanish and Korean glosses', 'Korean glosses') : CREDITS_ALL;
 const dbtn = (id, label, key, cls = '') => `<button type="button" id="${id}" class="${cls}" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${(IB[key].match(/<svg[^>]*>(.*)<\/svg>/) || [])[1] || ''}</svg>${label}</button>`;
 // ---------- About & Legal: static pages shown over the page (an iframe), so playback never stops; they also work offline ----------
 const LEGAL_PAGES = [['privacy.html', 'Privacy Policy'], ['terms.html', 'Terms of Use'], ['warranty.html', 'Warranty disclaimer'], ['licenses.html', 'Open-source licences']];
@@ -1892,7 +1897,7 @@ function settingsView() { lastView = settingsView; sel = -1; tagSel = []; hits =
     + `<div class="setsec"><h3>Storage</h3><div class="setrow"><div class="sl">Persistent storage<small id="setsto"></small></div><button type="button" id="setstob" data-set="persist">Request</button></div></div>`
     + `<div class="setsec"><h3>Your data</h3><div class="sub" style="padding:0 0 4px">${n} station${n === 1 ? '' : 's'} in history · ${hearts} ♥ · stored only on this device</div><div class="setdata">`
     + dbtn('bexp', 'Export backup', 'bexp') + dbtn('bimp', 'Import backup', 'bimp') + dbtn('blog', 'Export log', 'blog') + dbtn('brst', 'Reset history', 'brst', 'danger') + `</div></div>`
-    + `<div class="setsec"><h3>About &amp; Legal</h3><div class="sub" style="padding:0 0 8px">Radio Map · build ${esc(window.RM_V || 'dev')} · ${N.toLocaleString()} stations · ${esc(backendName)}<br>Made by Zero Ultra (zeroultra.io) · BSD 2-Clause</div>`
+    + `<div class="setsec"><h3>About &amp; Legal</h3><div class="sub" style="padding:0 0 8px">Radio Map · build ${esc(window.RM_V || 'dev')} · ${N.toLocaleString()} stations · ${esc(backendName)}<br>Made by Zero Ultra Pty Ltd (zeroultra.io) · BSD 2-Clause</div>`
     + `<div class="setlegal">${LEGAL_PAGES.map(p => `<a href="${p[0]}" data-legal="${p[0]}" data-title="${esc(p[1])}">${esc(p[1])}</a>`).join('')}</div></div>`
     + `<div class="setcred">Speech gloss credits: ${CREDITS}</div>`
     + (DONATE_SHOWN ? `<div class="setsupport"><a href="${esc(DONATE_URL)}" target="_blank" rel="noopener noreferrer">Support this project</a></div>` : '');
@@ -1900,7 +1905,7 @@ function settingsView() { lastView = settingsView; sel = -1; tagSel = []; hits =
 }
 function drawSettingsExtra() { const a = $('#setsto'), b = $('#setsnd'), g = $('#setrg'); if (!a && !b && !g) return;
   { const t = $('#settx'), tb = $('#settxb'); if (t && tb) { const on = txAutoOn(); t.textContent = on ? 'Saves a UTF-8 text file when you turn glosses off' : 'Off: nothing is downloaded when you turn glosses off'; tb.textContent = on ? 'On' : 'Off'; tb.classList.toggle('on', on); tb.setAttribute('aria-pressed', on ? 'true' : 'false'); tb.disabled = !rg; } }
-  if (g) { g.textContent = rg ? (rgAny() ? 'Every station' : 'Russian, Spanish, Korean and Chinese stations only') : 'Word glosses are not supported in this browser'; const gb = $('#setrgb'); gb.textContent = rg ? (rgAny() ? 'All' : 'RU/ES/KO/ZH') : 'n/a'; gb.disabled = !rg; gb.classList.toggle('on', !!rg && rgAny()); }
+  if (g) { g.textContent = rg ? (rgAny() ? 'Every station' : GL_NAMES + ' stations only') : 'Word glosses are not supported in this browser'; const gb = $('#setrgb'); gb.textContent = rg ? (rgAny() ? 'All' : GL_CODES) : 'n/a'; gb.disabled = !rg; gb.classList.toggle('on', !!rg && rgAny()); }
   if (a) { a.textContent = stoState + (stoState === 'best-effort' ? ' (the browser may clear it; Export backup saves everything)' : ''); const pb = $('#setstob'); pb.style.display = stoState === 'persistent' || stoState === 'unsupported' || stoState.startsWith('app') ? 'none' : ''; }
   if (b) { const k = Object.values(stats.stations).filter(r => r.p).length, c = snd ? Object.values(snd.cache) : [], sb = $('#setsndb');
     b.textContent = snd && snd.supported ? `${k} stations profiled · ${c.filter(x => x === 1).length}/${c.length} streams allow it · also drives the visualiser` : 'Not supported in this browser';
@@ -1924,7 +1929,8 @@ const isKo = i => i >= 0 && (LI[i] || []).some(l => KO_L.has(l));
 const ZH_L = new Set(LANGV.map((l, k) => /^(chinese|zh|zho|cmn|chi|mandarin)$/i.test(l) ? k : -1).filter(k => k >= 0));
 const isZh = i => i >= 0 && (LI[i] || []).some(l => ZH_L.has(l));
 const ES_L = new Set(LANGV.map((l, k) => /^(spanish|es|spa|español|espanol|castellano)$/i.test(l) ? k : -1).filter(k => k >= 0));
-const isEs = i => i >= 0 && (LI[i] || []).some(l => ES_L.has(l));
+if (PLAY) { const b = document.getElementById('nprg'); if (b && b.title) b.title = b.title.replace('RU/ES/KO/ZH', 'RU/KO/ZH').replace('Russian or Spanish words', 'Russian words'); }
+const isEs = i => !PLAY && i >= 0 && (LI[i] || []).some(l => ES_L.has(l));
 const glLang = i => isRu(i) ? 'ru' : isKo(i) ? 'ko' : isZh(i) ? 'zh' : isEs(i) ? 'es' : 'ru';
 const mobile = () => matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
 const rgAny = () => localStorage.getItem('radiomap.rugloss.any') === '1';

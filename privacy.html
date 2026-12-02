@@ -7,6 +7,7 @@ body{font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:0
 main{max-width:46rem;margin:0 auto}
 .top{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;padding:14px 0 6px;font-size:14px}
 .embed .top,.embed .foot a[target=_top]{display:none}
+.playonly{display:none}.play .esonly{display:none!important}.play .playonly{display:block}
 a{color:var(--acc)}h1{font-size:26px;margin:18px 0 4px}h2{font-size:19px;margin:30px 0 6px;border-top:1px solid var(--line);padding-top:18px}h3{font-size:16px;margin:20px 0 4px}
 p,li{color:#d5d9e2}.dim,small{color:var(--dim)}ul{padding-left:22px}
 table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}th,td{border-top:1px solid var(--line);padding:8px 8px 8px 0;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
@@ -14,18 +15,18 @@ code,pre{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}pre{background:#11
 .note{border:1px solid var(--line);border-left:3px solid var(--acc);background:#11141b;border-radius:8px;padding:10px 14px;margin:14px 0}
 .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;display:flex;gap:14px;flex-wrap:wrap}
 </style>
-<script>if(/[?&]embed=1/.test(location.search))document.documentElement.className='embed'</script>
+<script>(function(){var c=[],R;if(/[?&]embed=1/.test(location.search))c.push('embed');try{R=window.RMApp||(window.parent&&window.parent.RMApp);if(R&&R.channel&&R.channel()==='play')c.push('play')}catch(e){}document.documentElement.className=c.join(' ')})()</script>
 </head><body><main>
-<div class="top"><a href="./" target="_top">&larr; Radio Map</a> <span class="dim">Radio Map is made by Zero Ultra (<a href="https://zeroultra.io">zeroultra.io</a>)</span></div>
+<div class="top"><a href="./" target="_top">&larr; Radio Map</a> <span class="dim">Radio Map is made by Zero Ultra Pty Ltd (<a href="https://zeroultra.io">zeroultra.io</a>)</span></div>
 <h1>Privacy Policy</h1>
 <p class="dim">Last updated 2 December 2026. This page works offline in the app.</p>
 
-<p>Radio Map is a map of internet radio stations for the web and for Android. It has no accounts and no ads, and it does not ask for your name, email address, phone number, contacts, location or microphone. This page says exactly what leaves your device, what stays on it, and who receives it. The publisher is Zero Ultra (<a href="https://zeroultra.io">zeroultra.io</a>) (&ldquo;we&rdquo;).</p>
+<p>Radio Map is a map of internet radio stations for the web and for Android. It has no accounts and no ads, and it does not ask for your name, email address, phone number, contacts, location or microphone. This page says exactly what leaves your device, what stays on it, and who receives it. The publisher is Zero Ultra Pty Ltd (<a href="https://zeroultra.io">zeroultra.io</a>) (&ldquo;we&rdquo;).</p>
 
 <h2>What stays on your device</h2>
 <ul>
 <li><b>Likes, history, listening statistics, taste profile, station sound profiles, settings and recommendations</b> are stored only on your device (browser storage in the website; the app&rsquo;s private storage in the Android app). We never receive them. &ldquo;Export backup&rdquo; saves them to a file that you choose where to keep, and &ldquo;Reset history&rdquo; erases them. Uninstalling the app or clearing site data also erases them.</li>
-<li><b>Word glosses</b> (the optional RU / ES / KO / ZH feature) recognise speech from the radio stream on your device with a speech model that is bundled in the app (or downloaded once by the website and kept on your device). The audio and the recognised text are never sent to us or to anyone else. If you turn on the transcript download, the text is saved as a file on your device.</li>
+<li><b>Word glosses</b> (the optional RU / ES / KO / ZH feature; Spanish is on the website and in the direct-download app, not in the Google Play app) recognise speech from the radio stream on your device with a speech model that is bundled in the app (or downloaded once by the website and kept on your device). The audio and the recognised text are never sent to us or to anyone else. If you turn on the transcript download, the text is saved as a file on your device.</li>
 <li>The station list, the maps, the dictionaries and the speech models are bundled in the Android app and work without us contacting any server.</li>
 </ul>
 
@@ -67,7 +68,7 @@ code,pre{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}pre{background:#11
 <p>If this policy changes, the new version is published at this address with a new date above. The Android app includes a copy that works offline.</p>
 
 <h2>Contact</h2>
-<p>Zero Ultra (<a href="https://zeroultra.io">zeroultra.io</a>). Website: <a href="https://zeroultra.io">https://zeroultra.io</a>. Privacy contact email: <b>[contact email to be added before publication]</b>.</p>
+<p>Zero Ultra Pty Ltd (<a href="https://zeroultra.io">zeroultra.io</a>). Website: <a href="https://zeroultra.io">https://zeroultra.io</a>. Privacy contact email: <a href="mailto:dev@zeroultra.io">dev@zeroultra.io</a>.</p>
 
 <div class="foot"><a href="terms.html">Terms of Use</a> <a href="warranty.html">Warranty disclaimer</a> <a href="licenses.html">Open-source licences</a><a href="./" target="_top">Back to Radio Map</a></div>
 </main></body></html>

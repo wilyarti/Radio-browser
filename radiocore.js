@@ -9,7 +9,7 @@
 //   hal.url(id)              stream URL for a station id
 // Errors: only definitive station errors (not found, denied, geo-blocked, unplayable) auto-skip.
 // Network loss, timeouts, offline, stalls: stay on the station and retry with backoff.
-// BSD 2-Clause, (c) 2026 wilyarti.
+// BSD 2-Clause, (c) 2026 Zero Ultra Pty Ltd.
 (function (root) {
 'use strict';
 const SKIP_SECS = 10, START_TIMEOUT_MS = 12000, RETRY_MIN_MS = 2000, RETRY_MAX_MS = 60000;

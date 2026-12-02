@@ -2,7 +2,7 @@
 // The wasm module does the maths and the rasterising (Hann window, 2048-point FFT, 64 log bands, levels / peak caps, the clock's colour
 // ramps, ring discs, bar pixels); this file feeds it the newest 2048 samples from a Web Audio AnalyserNode and paints the result with Canvas 2D.
 // It only runs when asked for a frame: the caller drives it from requestAnimationFrame while the view is open and the page is visible.
-// BSD 2-Clause, (c) 2026 wilyarti.
+// BSD 2-Clause, (c) 2026 Zero Ultra Pty Ltd.
 window.ClockVis = (function () {
   const NF = 2048, SPEC_W = 200, MARK = { 30: '30', 60: '60', 125: '125', 250: '250', 500: '500', 1000: '1k', 2000: '2k', 4000: '4k', 8000: '8k', 16000: '16k' };
   let state = 'idle', ex = null, mem = null, loading = null, rate = 0, lastT = 0, mode = 0, pcmPtr = 0, bandsPtr = 0, err = '';

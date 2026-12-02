@@ -25,6 +25,8 @@ window.RuGloss = function (o) {
     zh: { code: 'ZH', name: 'Chinese', engine: 'sherpa', model: 'sherpa-zh-multi-int8.tar.gz', wasm: 'sherpa-onnx-wasm-combined.wasm.gz', dict: 'gloss_zh.bin.gz', mode: 'sent', delay: 5.0, lag: 0.8, chars: 40, chunk: 4.0, dl: KEY + '.dl.zh', modelType: 'zipformer2', seg: 'maxmatch',
       sizes: 'about 65 MB once (Chinese speech model 59.2 MB, sherpa-onnx WASM 4.3 MB, dictionary 1.7 MB; about 190 MB of memory while on)' },
   };
+  // Google Play edition: the Spanish (Kroko) model is not shipped there, so Spanish is not offered.
+  try { if (window.RMApp && RMApp.channel && String(RMApp.channel()) === 'play') delete LANGS.es; } catch (e) {}
   let on = localStorage.getItem(KEY) === 'on', state = 'off', msg = '', loading = null, modelLang = '', lang = 'ru', L = LANGS.ru;
   const gls = {}; let gl = null;
   let rec = null, node = null, chunks = [], fed = 0, words = [], utt = [], sents = [], raf = 0, lastKey = '', session = 0;

@@ -7,6 +7,7 @@ body{font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:0
 main{max-width:46rem;margin:0 auto}
 .top{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;padding:14px 0 6px;font-size:14px}
 .embed .top,.embed .foot a[target=_top]{display:none}
+.playonly{display:none}.play .esonly{display:none!important}.play .playonly{display:block}
 a{color:var(--acc)}h1{font-size:26px;margin:18px 0 4px}h2{font-size:19px;margin:30px 0 6px;border-top:1px solid var(--line);padding-top:18px}h3{font-size:16px;margin:20px 0 4px}
 p,li{color:#d5d9e2}.dim,small{color:var(--dim)}ul{padding-left:22px}
 table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}th,td{border-top:1px solid var(--line);padding:8px 8px 8px 0;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
@@ -14,9 +15,9 @@ code,pre{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}pre{background:#11
 .note{border:1px solid var(--line);border-left:3px solid var(--acc);background:#11141b;border-radius:8px;padding:10px 14px;margin:14px 0}
 .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;display:flex;gap:14px;flex-wrap:wrap}
 </style>
-<script>if(/[?&]embed=1/.test(location.search))document.documentElement.className='embed'</script>
+<script>(function(){var c=[],R;if(/[?&]embed=1/.test(location.search))c.push('embed');try{R=window.RMApp||(window.parent&&window.parent.RMApp);if(R&&R.channel&&R.channel()==='play')c.push('play')}catch(e){}document.documentElement.className=c.join(' ')})()</script>
 </head><body><main>
-<div class="top"><a href="./" target="_top">&larr; Radio Map</a> <span class="dim">Radio Map is made by Zero Ultra (<a href="https://zeroultra.io">zeroultra.io</a>)</span></div>
+<div class="top"><a href="./" target="_top">&larr; Radio Map</a> <span class="dim">Radio Map is made by Zero Ultra Pty Ltd (<a href="https://zeroultra.io">zeroultra.io</a>)</span></div>
 <h1>Warranty disclaimer</h1>
 <p class="dim">Last updated 2 December 2026. This page works offline in the app.</p>
 

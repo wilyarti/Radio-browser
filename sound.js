@@ -1,7 +1,7 @@
 // Radio Map sound analysis engine: routes CORS-enabled streams through Web Audio -> AudioWorklet -> soundprof WASM.
 // Safety rules: playback never waits on analysis; a stream is only routed through Web Audio after a CORS probe
 // succeeded (or once known good); any failure on the CORS element falls straight back to the plain element; streams
-// without CORS are never touched (a no-CORS MediaElementSource would be silent). BSD 2-Clause, (c) 2026 wilyarti.
+// without CORS are never touched (a no-CORS MediaElementSource would be silent). BSD 2-Clause, (c) 2026 Zero Ultra Pty Ltd.
 window.RadioSound = function (o) {
   const KEY = 'radiomap.cors.v1';
   let cache = {}; try { cache = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch {}

@@ -1,5 +1,5 @@
 // Radio Map sound-profile AudioWorklet: taps the playing stream (CORS streams only), runs the C core (soundprof WASM)
-// off the main thread. BSD 2-Clause, (c) 2026 wilyarti.
+// off the main thread. BSD 2-Clause, (c) 2026 Zero Ultra Pty Ltd.
 class SoundProf extends AudioWorkletProcessor {
   constructor() {
     super(); this.ex = null; this.n = 0; this.zero = 0; this.secs = 0; this.next = 2; this.on = false; this.ch = 2;

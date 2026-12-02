@@ -29,6 +29,8 @@ about 64 MB for Korean (sherpa-onnx Zipformer 58.5 MB, WASM engine 4.3 MB, dicti
 about 65 MB for Mandarin Chinese (sherpa-onnx Zipformer 59.2 MB, WASM engine 4.3 MB, dictionary 1.7 MB), then keeps the model on the device (IndexedDB,
 verified by hash). Turning gloss off downloads a UTF-8 transcript of the recognised text (one utterance per line, no glosses) for import into LingQ; History has **Download text** if the browser blocked the automatic file, and an **Export log** button for a diagnostics trace if something is wrong.
 
+**Google Play edition:** the Play build of the Android app has no Spanish gloss (the Kroko Spanish model is not shipped there, because its licence is not clear enough for store redistribution) and no Donate link. The app tells the page with `RMApp.channel() === 'play'`; the website and the direct-download APK are unchanged.
+
 **Clean voice:** the 🎙 chip ranks stations with clear, isolated speech (from the measured sound
 profile: speech share, signal-to-noise, low noise floor, no music bed, no hum, full bandwidth, pauses).
 

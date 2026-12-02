@@ -27,7 +27,7 @@ code,pre{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}pre{background:#11
 <ul>
 <li><b>Likes, history, listening statistics, taste profile, station sound profiles, settings and recommendations</b> are stored only on your device (browser storage in the website; the app&rsquo;s private storage in the Android app). We never receive them. &ldquo;Export backup&rdquo; saves them to a file that you choose where to keep, and &ldquo;Reset history&rdquo; erases them. Uninstalling the app or clearing site data also erases them.</li>
 <li><b>Word glosses</b> (the optional RU / ES / KO / ZH feature; Spanish is on the website and in the direct-download app, not in the Google Play app) recognise speech from the radio stream on your device with a speech model that is bundled in the app (or downloaded once by the website and kept on your device). The audio and the recognised text are never sent to us or to anyone else. If you turn on the transcript download, the text is saved as a file on your device.</li>
-<li>The station list, the maps, the dictionaries and the speech models are bundled in the Android app and work without us contacting any server.</li>
+<li>The station list, the maps, the dictionaries and the speech models come with the Android app, so listening, maps and word glosses do not need us to send you anything. The app opens its screens (pages and code) from the Radio Map website, and keeps a copy on your phone so it also opens offline; see &ldquo;Website hosting&rdquo; below. A newer speech model is only downloaded if the website offers one.</li>
 </ul>
 
 <h2>What is sent to us (diagnostics, via Sentry)</h2>
@@ -47,7 +47,7 @@ code,pre{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}pre{background:#11
 <ul>
 <li><b>Radio stations.</b> When you play a station, your device connects to that station&rsquo;s own server (in the app, through a proxy built into the app that runs only on your phone). The station, and its hosting provider, can see your IP address, the time you listen and what your device sends with the request, and they handle that under their own policies. We do not run, host or control these streams. A few stations show now-playing information supplied by the station.</li>
 <li><b>Station directory.</b> The list of stations comes from <a href="https://www.radio-browser.info/">Radio Browser</a>, a community directory in the public domain, and is bundled with Radio Map. Radio Map does not contact Radio Browser while you use it.</li>
-<li><b>Website hosting.</b> The website is served by GitHub Pages. GitHub receives the usual web-server logs (such as your IP address) when you load it, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub&rsquo;s privacy statement</a>. The Android app does not contact GitHub.</li>
+<li><b>Website hosting.</b> The website is served by GitHub Pages. GitHub receives the usual web-server logs (such as your IP address and the time) when you load it, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub&rsquo;s privacy statement</a>. The Android app loads its pages and code from the same website each time it opens (so improvements reach you without a store update) and keeps a copy on your phone, so GitHub sees the same request details from the app as from a browser. We receive no data from this.</li>
 <li><b>Links.</b> Links to station websites, credits and the support page open in your browser and are governed by those sites.</li>
 </ul>
 

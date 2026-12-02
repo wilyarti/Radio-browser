@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 wilyarti. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=487e8e3f82'.slice(3);
+const JS_BUILD = '?v=a02ddf581f'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -1871,6 +1871,18 @@ async function askPersist(why) {
 // ---------- Settings: its own panel (top right ⚙). Every setting and every settings/data control lives here, nowhere else ----------
 const CREDITS = `RU/ES/KO/ZH gloss credits: speech recognition <a href="https://k2-fsa.github.io/sherpa/onnx/" target="_blank" rel="noopener">sherpa-onnx</a> WASM SIMD for Russian, Spanish, Korean and Chinese; Russian: <a href="https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16" target="_blank" rel="noopener">streaming Zipformer small-ru int8</a> from <a href="https://huggingface.co/alphacep/vosk-model-small-streaming-ru" target="_blank" rel="noopener">Alpha Cephei vosk-model-small-streaming-ru</a> (Apache-2.0); Spanish: <a href="https://huggingface.co/Banafo/Kroko-ASR" target="_blank" rel="noopener">Kroko ASR</a> Spanish community streaming Zipformer int8 (CC BY-SA); Korean: <a href="https://huggingface.co/kangkyu/icefall-asr-ko-streaming-zipformer-72m" target="_blank" rel="noopener">icefall Korean Zipformer 72M</a> (Apache-2.0); Chinese: sherpa-onnx streaming Zipformer multi-zh-hans int8 (Apache-2.0); English glosses <a href="https://en.openrussian.org/" target="_blank" rel="noopener">OpenRussian.org</a> (CC BY-SA 4.0); word forms <a href="https://opencorpora.org/" target="_blank" rel="noopener">OpenCorpora</a> via pymorphy (CC BY-SA); word frequency <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (CC BY-SA 4.0); Spanish and Korean glosses <a href="https://kaikki.org/" target="_blank" rel="noopener">kaikki.org</a> / Wiktionary (CC BY-SA 4.0); Chinese glosses and pinyin <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener">CC-CEDICT</a> (CC BY-SA 4.0).`;
 const dbtn = (id, label, key, cls = '') => `<button type="button" id="${id}" class="${cls}" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${(IB[key].match(/<svg[^>]*>(.*)<\/svg>/) || [])[1] || ''}</svg>${label}</button>`;
+// ---------- About & Legal: static pages shown over the page (an iframe), so playback never stops; they also work offline ----------
+const LEGAL_PAGES = [['privacy.html', 'Privacy Policy'], ['terms.html', 'Terms of Use'], ['warranty.html', 'Warranty disclaimer'], ['licenses.html', 'Open-source licences']];
+function openLegal(page, title) {
+  closeLegal();
+  const o = document.createElement('div'); o.id = 'legalov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', title);
+  o.innerHTML = `<div class="lgbar"><button type="button" id="lgback" aria-label="Close">&larr; Back</button><span>${esc(title)}</span></div><iframe title="${esc(title)}" src="${esc(page)}?embed=1"></iframe>`;
+  document.body.appendChild(o);
+  o.querySelector('#lgback').addEventListener('click', closeLegal);
+}
+function closeLegal() { const o = document.getElementById('legalov'); if (o) o.remove(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLegal(); });
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-legal]'); if (!a) return; e.preventDefault(); openLegal(a.dataset.legal, a.dataset.title || a.textContent); });
 function settingsView() { lastView = settingsView; sel = -1; tagSel = []; hits = []; hitSet = new Set(); $$('#tabs').innerHTML = ''; tabState = null;
   $$('#title').textContent = '⚙ Settings'; $$('#meta').textContent = 'Playback, sound, storage and your data. Everything stays on this device.'; $$('#chips').innerHTML = ''; $$('#btns').innerHTML = '';
   const n = Object.keys(stats.stations).length, hearts = Object.values(stats.stations).filter(x => x.h).length;
@@ -1880,7 +1892,8 @@ function settingsView() { lastView = settingsView; sel = -1; tagSel = []; hits =
     + `<div class="setsec"><h3>Storage</h3><div class="setrow"><div class="sl">Persistent storage<small id="setsto"></small></div><button type="button" id="setstob" data-set="persist">Request</button></div></div>`
     + `<div class="setsec"><h3>Your data</h3><div class="sub" style="padding:0 0 4px">${n} station${n === 1 ? '' : 's'} in history · ${hearts} ♥ · stored only on this device</div><div class="setdata">`
     + dbtn('bexp', 'Export backup', 'bexp') + dbtn('bimp', 'Import backup', 'bimp') + dbtn('blog', 'Export log', 'blog') + dbtn('brst', 'Reset history', 'brst', 'danger') + `</div></div>`
-    + `<div class="setsec"><h3>About</h3><div class="sub" style="padding:0 0 8px">Radio Map · build ${esc(window.RM_V || 'dev')} · ${N.toLocaleString()} stations · ${esc(backendName)}</div></div>`
+    + `<div class="setsec"><h3>About &amp; Legal</h3><div class="sub" style="padding:0 0 8px">Radio Map · build ${esc(window.RM_V || 'dev')} · ${N.toLocaleString()} stations · ${esc(backendName)}<br>Made by Zero Ultra (zeroultra.io) · BSD 2-Clause</div>`
+    + `<div class="setlegal">${LEGAL_PAGES.map(p => `<a href="${p[0]}" data-legal="${p[0]}" data-title="${esc(p[1])}">${esc(p[1])}</a>`).join('')}</div></div>`
     + `<div class="setcred">Speech gloss credits: ${CREDITS}</div>`
     + (DONATE_SHOWN ? `<div class="setsupport"><a href="${esc(DONATE_URL)}" target="_blank" rel="noopener noreferrer">Support this project</a></div>` : '');
   bindDataButtons(); drawSettingsExtra(); openSheet(); draw();

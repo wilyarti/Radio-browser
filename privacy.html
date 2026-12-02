@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy - Radio Map</title><meta name="description" content="What Radio Map collects, what stays on your device and who receives diagnostics.">
+<style>:root{color-scheme:dark;--bg:#0d0f14;--fg:#e8ebf1;--dim:#8a93a6;--line:#2a303c;--acc:#ffb84d}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:0 18px 48px}
+main{max-width:46rem;margin:0 auto}
+.top{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;padding:14px 0 6px;font-size:14px}
+.embed .top,.embed .foot a[target=_top]{display:none}
+a{color:var(--acc)}h1{font-size:26px;margin:18px 0 4px}h2{font-size:19px;margin:30px 0 6px;border-top:1px solid var(--line);padding-top:18px}h3{font-size:16px;margin:20px 0 4px}
+p,li{color:#d5d9e2}.dim,small{color:var(--dim)}ul{padding-left:22px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}th,td{border-top:1px solid var(--line);padding:8px 8px 8px 0;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+code,pre{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}pre{background:#11141b;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;white-space:pre-wrap}
+.note{border:1px solid var(--line);border-left:3px solid var(--acc);background:#11141b;border-radius:8px;padding:10px 14px;margin:14px 0}
+.foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;display:flex;gap:14px;flex-wrap:wrap}
+</style>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.className='embed'</script>
+</head><body><main>
+<div class="top"><a href="./" target="_top">&larr; Radio Map</a> <span class="dim">Radio Map is made by Zero Ultra (<a href="https://zeroultra.io">zeroultra.io</a>)</span></div>
+<h1>Privacy Policy</h1>
+<p class="dim">Last updated 2 December 2026. This page works offline in the app.</p>
+
+<p>Radio Map is a map of internet radio stations for the web and for Android. It has no accounts and no ads, and it does not ask for your name, email address, phone number, contacts, location or microphone. This page says exactly what leaves your device, what stays on it, and who receives it. The publisher is Zero Ultra (<a href="https://zeroultra.io">zeroultra.io</a>) (&ldquo;we&rdquo;).</p>
+
+<h2>What stays on your device</h2>
+<ul>
+<li><b>Likes, history, listening statistics, taste profile, station sound profiles, settings and recommendations</b> are stored only on your device (browser storage in the website; the app&rsquo;s private storage in the Android app). We never receive them. &ldquo;Export backup&rdquo; saves them to a file that you choose where to keep, and &ldquo;Reset history&rdquo; erases them. Uninstalling the app or clearing site data also erases them.</li>
+<li><b>Word glosses</b> (the optional RU / ES / KO / ZH feature) recognise speech from the radio stream on your device with a speech model that is bundled in the app (or downloaded once by the website and kept on your device). The audio and the recognised text are never sent to us or to anyone else. If you turn on the transcript download, the text is saved as a file on your device.</li>
+<li>The station list, the maps, the dictionaries and the speech models are bundled in the Android app and work without us contacting any server.</li>
+</ul>
+
+<h2>What is sent to us (diagnostics, via Sentry)</h2>
+<p>To find bugs and understand how well streams play, the website and the app send diagnostic data to <a href="https://sentry.io">Sentry</a> (Functional Software, Inc.), a service we use as our processor. The project is hosted in Sentry&rsquo;s US region (<code>ingest.us.sentry.io</code>). This is what is sent:</p>
+<ul>
+<li><b>Crashes and errors</b>: the error message and stack trace, the app or page version, and whether it ran in the website or the app. In the app also the Android version, device model and manufacturer.</li>
+<li><b>Performance</b>: a small sample (5%) of page-load and interaction timings, plus CPU and memory use of the app sampled about once a minute while it runs, and frame timings of the visualiser.</li>
+<li><b>Time to first sound</b> (<code>ttfs_ms</code>): milliseconds from tapping play or skip until sound starts, with the outcome, the transport (direct or HLS), the codec and whether the app or website was used.</li>
+<li><b>Listen time</b> (<code>listen_s</code>): seconds of audible playback, tagged with the station (its public Radio Browser ID and name), the station&rsquo;s language, country and codec, whether it was the website or the app, and whether the page was in the foreground or background.</li>
+<li><b>Stream success or failure</b>: for each play attempt, whether the stream produced sound or failed, the reason (for example not found, denied or unsupported), and the station&rsquo;s public ID. We use this to mark stations that keep failing with a warning sign. It never hides or blocks a station.</li>
+<li><b>A random session ID</b>: a random string made when you open the page or app, kept only for that session, used to tell sessions apart in the stream reports. It is not tied to you, your device or any account.</li>
+</ul>
+<p>We do <b>not</b> send: your name, email address, account, advertising ID, contacts, location, the audio you hear, the text recognised by word glosses, your likes or history, or the web addresses of stations you type into the search bar (custom station addresses are never reported; a listen on a custom station carries no station ID or name). We configure Sentry not to collect personal information, cookies or request headers. Like any internet request, the connection itself reveals your IP address to the receiving server; we do not use it and do not link it to anything.</p>
+<p>Sentry keeps data for a limited period set by our plan and then deletes it. See <a href="https://sentry.io/privacy/">Sentry&rsquo;s privacy policy</a>. You can prevent all of this in the website by blocking <code>sentry.io</code> in your browser or ad blocker.</p>
+
+<h2>Radio streams and other third parties</h2>
+<ul>
+<li><b>Radio stations.</b> When you play a station, your device connects to that station&rsquo;s own server (in the app, through a proxy built into the app that runs only on your phone). The station, and its hosting provider, can see your IP address, the time you listen and what your device sends with the request, and they handle that under their own policies. We do not run, host or control these streams. A few stations show now-playing information supplied by the station.</li>
+<li><b>Station directory.</b> The list of stations comes from <a href="https://www.radio-browser.info/">Radio Browser</a>, a community directory in the public domain, and is bundled with Radio Map. Radio Map does not contact Radio Browser while you use it.</li>
+<li><b>Website hosting.</b> The website is served by GitHub Pages. GitHub receives the usual web-server logs (such as your IP address) when you load it, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub&rsquo;s privacy statement</a>. The Android app does not contact GitHub.</li>
+<li><b>Links.</b> Links to station websites, credits and the support page open in your browser and are governed by those sites.</li>
+</ul>
+
+<h2>Permissions in the Android app</h2>
+<ul>
+<li><b>Internet and network state</b>: to play streams and send the diagnostics above.</li>
+<li><b>Foreground service (media playback), notifications, wake lock and Wi-Fi lock</b>: so audio keeps playing with the screen off, with a playback notification and lock-screen controls. Locks are held only while audio is flowing.</li>
+<li>Saving a backup or log writes a file to your Downloads folder only when you ask it to.</li>
+</ul>
+
+<h2>Children</h2>
+<p>Radio Map is not directed at children under 13 and does not knowingly collect personal information from anyone. Radio stations are run by third parties and may broadcast content for adults.</p>
+
+<h2>Your choices and rights</h2>
+<p>Because we hold no accounts and cannot tell which diagnostics came from you, we cannot look up or delete a particular person&rsquo;s diagnostics. Everything that is linked to you is on your device, where you can export or erase it at any time in Settings. If you believe we hold personal data about you, contact us and we will look into it.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, the new version is published at this address with a new date above. The Android app includes a copy that works offline.</p>
+
+<h2>Contact</h2>
+<p>Zero Ultra (<a href="https://zeroultra.io">zeroultra.io</a>). Website: <a href="https://zeroultra.io">https://zeroultra.io</a>. Privacy contact email: <b>[contact email to be added before publication]</b>.</p>
+
+<div class="foot"><a href="terms.html">Terms of Use</a> <a href="warranty.html">Warranty disclaimer</a> <a href="licenses.html">Open-source licences</a><a href="./" target="_top">Back to Radio Map</a></div>
+</main></body></html>

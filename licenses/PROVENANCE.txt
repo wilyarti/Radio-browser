@@ -1,0 +1,31 @@
+# Provenance of the licence texts in this folder
+
+Retrieved 2026-12-02 (box time, NZDT). Every text is verbatim from the URL shown; sha256 of the retrieved file.
+
+- `abseil.LICENSE` sha256 `c79a7fea0e3cac04…`  <- https://raw.githubusercontent.com/abseil/abseil-cpp/master/LICENSE
+- `audiolab.LICENSE` sha256 `c4d13d94ed8435ba…`  <- https://raw.githubusercontent.com/deeeed/audiolab/main/LICENSE
+- `cc-by-sa-3.0.txt` sha256 `3f941b3b89cf7b83…`  <- https://creativecommons.org/licenses/by-sa/3.0/legalcode.txt
+- `cc-by-sa-4.0.txt` sha256 `28a9529c7d0bb4dc…`  <- https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt
+- `emscripten.LICENSE` sha256 `620a78084fc7ca97…`  <- https://raw.githubusercontent.com/emscripten-core/emscripten/main/LICENSE
+- `eventemitter3.LICENSE` sha256 `3aecc12b1cb28832…`  <- https://raw.githubusercontent.com/primus/eventemitter3/master/LICENSE
+- `frequencywords.LICENSE` sha256 `e08d916cc953f85f…`  <- https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/LICENSE (MIT, code); README: content CC-BY-SA-4.0
+- `gsl.LICENSE` sha256 `4c21dc82a1c7186e…`  <- https://raw.githubusercontent.com/microsoft/GSL/main/LICENSE
+- `hlsjs.LICENSE` sha256 `ca8773cf798c7ed9…`  <- https://raw.githubusercontent.com/video-dev/hls.js/v1.6.13/LICENSE
+- `kaldi-decoder.LICENSE` sha256 `cfc7749b96f63bd3…`  <- https://raw.githubusercontent.com/k2-fsa/kaldi-decoder/master/LICENSE
+- `kaldi-native-fbank.LICENSE` sha256 `cfc7749b96f63bd3…`  <- https://raw.githubusercontent.com/csukuangfj/kaldi-native-fbank/master/LICENSE
+- `kaldifst.LICENSE` sha256 `a682d6efd1ee5dee…`  <- https://raw.githubusercontent.com/k2-fsa/kaldifst/master/LICENSE
+- `llvm-libcxx.LICENSE.TXT` sha256 `539dd7aed86e8a4f…`  <- https://raw.githubusercontent.com/llvm/llvm-project/main/libcxx/LICENSE.TXT
+- `musl.COPYRIGHT` sha256 `b870108ec5e7790e…`  <- https://raw.githubusercontent.com/emscripten-core/emscripten/main/system/lib/libc/musl/COPYRIGHT
+- `nlohmann.LICENSE` sha256 `d64d1b4d948aa775…`  <- https://raw.githubusercontent.com/nlohmann/json/develop/LICENSE.MIT
+- `onnx.LICENSE` sha256 `cfc7749b96f63bd3…`  <- https://raw.githubusercontent.com/onnx/onnx/main/LICENSE
+- `onnxruntime.LICENSE` sha256 `2f07c72751aed997…`  <- onnxruntime 1.32.0 wheel (PyPI) onnxruntime/LICENSE; same text as https://github.com/microsoft/onnxruntime/blob/master/LICENSE
+- `onnxruntime.ThirdPartyNotices.txt` sha256 `d8696258afcf9df7…`  <- onnxruntime 1.32.0 wheel (PyPI) onnxruntime/ThirdPartyNotices.txt; https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt
+- `openfst.LICENSE` sha256 `4300529197035fd3…`  <- https://raw.githubusercontent.com/csukuangfj/openfst/master/COPYING
+- `protobuf.LICENSE` sha256 `6e5e117324afd944…`  <- https://raw.githubusercontent.com/protocolbuffers/protobuf/main/LICENSE
+- `re2.LICENSE` sha256 `6040cda75d90b173…`  <- https://raw.githubusercontent.com/google/re2/main/LICENSE
+- `sentry.LICENSE` sha256 `b6d1586282dc00c1…`  <- https://raw.githubusercontent.com/getsentry/sentry-javascript/11.22.0/LICENSE
+- `sherpa-onnx.LICENSE` sha256 `cfc7749b96f63bd3…`  <- https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/master/LICENSE
+- `simple-sentencepiece.LICENSE` sha256 `c71d239df91726fc…`  <- https://raw.githubusercontent.com/pkufool/simple-sentencepiece/master/LICENSE
+- `svta-cml.LICENSE` sha256 `95cdf13a152329c8…`  <- https://raw.githubusercontent.com/streaming-video-technology-alliance/common-media-library/main/LICENSE
+- `url-toolkit.LICENSE` sha256 `0fa4bd51fab4d066…`  <- https://raw.githubusercontent.com/tjenkinson/url-toolkit/master/LICENSE
+- `kroko-notice.txt`: written by us; quotes Banafo/Kroko-ASR README revisions (commits d45212aeb2, c683ee760e, 4ade2288b4) read via the Hugging Face API on 2026-12-02.

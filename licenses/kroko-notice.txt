@@ -1,0 +1,27 @@
+Kroko ASR Spanish model: notice and licence status
+===================================================
+
+File: sherpa-es-kroko-int8.tar.part1.gz + part2.gz (one int8 sherpa-onnx streaming Zipformer; "sherpa-onnx-streaming-zipformer-es-kroko-2025-08-06").
+Publisher of the model: Banafo (EOOD), https://kroko.ai , https://huggingface.co/Banafo/Kroko-ASR
+Packaging as sherpa-onnx files: https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-es-kroko-2025-08-06
+(its README says only: "See license at https://huggingface.co/Banafo/Kroko-ASR").
+The model is shipped unmodified apart from repacking (tar, gzip, split into two parts).
+
+What the publisher says (read from the live pages and the repository history on 2026-12-02):
+
+1. Current Banafo/Kroko-ASR README (commit d45212aeb2, 2025-10-06):
+   "use our CC-BY-SA licensed community models or upgrade to commercial models"
+   "Community Models (free, open-source): Licensed under CC-BY-SA."
+   "Apache-2.0 engine. Models licensed separately (CC-BY-SA community or commercial OEM)."
+   No Creative Commons version number is given. The repository's LICENSE file exists but is empty (0 bytes).
+   The model-card header says: license: other, license_name: test, license_link: LICENSE.
+
+2. Earlier README revisions (the loose .onnx files, which is the generation this model comes from):
+   2025-08-14 (c683ee760e): "The license is still under consideration (likely Coqui). The model is intended to be dual-licensed:
+   Free for non-commercial use. Affordable license for commercial use."
+   2025-09-25 (4ade2288b4): "CC-BY-SA models were just uploaded, the new ones (with .data extension) are CC-BY-SA licensed,
+   the .onnx are still non-commercial only."
+   The old .onnx files were removed from the repository on 2025-10-06 ("Remove old format models").
+
+Licence texts: https://creativecommons.org/licenses/by-sa/4.0/ (see cc-by-sa-4.0.txt in this folder, included for reference;
+the publisher does not say that version 4.0 applies).

@@ -63,6 +63,7 @@ admin-1 boundary lines), which is in the public domain.
 - `sherpa-onnx-wasm-combined.wasm.gz`, `sherpa-onnx-wasm-combined.js`, `sherpa-asr.js`, `sherpa-ru-small-int8.tar.gz`, `sherpa-es-kroko-int8.tar.part1.gz` + `.part2.gz`, `sherpa-ko-72m-c64.tar.gz`, `sherpa-zh-multi-int8.tar.gz`: sherpa-onnx WASM SIMD runtime and the Russian / Spanish / Korean / Mandarin Zipformer models (third party, see below; the Spanish model is split in two gzip parts that join into one tar, to stay under the 100 MB per-file hosting limit)
 - `gloss_ru.bin.gz`, `gloss_es.bin.gz`, `gloss_ko.bin.gz`, `gloss_zh.bin.gz`: English gloss dictionaries (see credits below)
 - `sw.js`, `manifest.webmanifest`: offline support / add to home screen
+- `privacy.html`, `terms.html`, `warranty.html`, `licenses.html`, `licenses/`: About & Legal (Settings): Privacy Policy, Terms of Use, warranty disclaimer, and the open-source inventory with every licence text (`licenses/PROVENANCE.txt` says where each text came from). Static pages, readable offline (also in the Android app)
 
 ## License
 

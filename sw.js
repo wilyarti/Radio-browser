@@ -9,6 +9,10 @@
 //  - version.json is never cached. Radio streams (cross-origin, audio, Range requests) are never touched.
 const V = new URL(self.location.href).searchParams.get('v') || 'dev';
 const SHELL = 'radiomap-' + V, ASSETS = 'radiomap-assets';
+// About & Legal pages and their licence texts: stored at install so they read offline (kept per build with the shell).
+const LEGAL = ['privacy.html', 'terms.html', 'warranty.html', 'licenses.html'];
+const LICENSE_TXT = ['BSD-2-Clause.txt', 'PROVENANCE.txt', 'abseil.LICENSE.txt', 'audiolab.LICENSE.txt', 'cc-by-sa-3.0.txt', 'cc-by-sa-4.0.txt', 'emscripten.LICENSE.txt', 'eventemitter3.LICENSE.txt', 'frequencywords.LICENSE.txt', 'gsl.LICENSE.txt', 'hlsjs.LICENSE.txt', 'kaldi-decoder.LICENSE.txt', 'kaldi-native-fbank.LICENSE.txt', 'kaldifst.LICENSE.txt', 'kroko-notice.txt', 'llvm-libcxx.LICENSE.TXT.txt', 'musl.COPYRIGHT.txt', 'nlohmann.LICENSE.txt', 'onnx.LICENSE.txt', 'onnxruntime.LICENSE.txt', 'onnxruntime.ThirdPartyNotices.txt', 'openfst.LICENSE.txt', 'protobuf.LICENSE.txt', 're2.LICENSE.txt', 'sentry.LICENSE.txt', 'sherpa-onnx.LICENSE.txt', 'simple-sentencepiece.LICENSE.txt', 'svta-cml.LICENSE.txt', 'url-toolkit.LICENSE.txt'].map(f => 'licenses/' + f);
+const isLegal = u => LEGAL.some(f => u.pathname.endsWith('/' + f)) || /\/licenses\/[^/]+\.txt$/.test(u.pathname);
 const STATIC_RE = /\.(wasm|gz|png)$|\/hls\.min\.js$|\/sentry\.min\.js$|\/flagged\.json$/, CODE = ['radiocore.js', 'sound.js', 'clockvis.js', 'rugloss.js', 'app.js', 'spw.js', 'glw.js', 'manifest.webmanifest'];
 const bust = u => { const x = new URL(u); x.searchParams.set('sw', Date.now().toString(36)); return x.href; };
 self.addEventListener('install', e => {
@@ -20,6 +24,7 @@ self.addEventListener('install', e => {
       if (V !== 'dev' && !html.includes(`window.RM_V = "${V}"`)) return;   // the page is from another deploy: don't store a mixed set
       await c.put('./', page);
       await Promise.all(CODE.map(f => fetch(`${f}?v=${V}`, { cache: 'no-store' }).then(r => r.ok && c.put(`${f}?v=${V}`, r))));
+      await Promise.all(LEGAL.concat(LICENSE_TXT).map(f => fetch(f, { cache: 'no-store' }).then(r => r.ok && c.put(new URL(f, self.location.href).href, r)).catch(() => {})));
     } catch {}
   }));
 });
@@ -44,6 +49,14 @@ self.addEventListener('fetch', e => {
       }
       return r;
     }).catch(async () => (await caches.match(req, { ignoreSearch: true, ignoreVary: true })) || fetch(req, { cache: 'no-store' })));
+    return;
+  }
+  if (isLegal(u)) {   // About & Legal pages and licence texts: network first, the stored copy when offline (never stored as './')
+    const key = new URL(u.pathname, u.origin).href;
+    e.respondWith(fetch(req.mode === 'navigate' ? bust(req.url) : req, { cache: 'no-store' }).then(r => {
+      if (r.ok) { const c = r.clone(); caches.open(SHELL).then(k => k.put(key, c)); }
+      return r;
+    }).catch(async () => (await caches.match(key)) || Response.error()));
     return;
   }
   if (req.mode === 'navigate') {   // the page: fresh from the origin (past any CDN copy), cached page only offline

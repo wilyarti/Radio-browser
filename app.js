@@ -582,19 +582,34 @@ function playFromList(i) { if (curSrc[0].includes(i) && coreRef) coreRef.setSour
 function startMix(i) { selectStation(i, true); if (coreRef) coreRef.setSource(curSrc[0], 'mix: ' + names[i]); play(i); }
 $$('#chips').addEventListener('click', e => { const c = e.target.closest('.chip[data-code]'); if (!c) return; const k = c.dataset.code;
   NARROW[k] = (NARROW[k] || 'lang') === 'lang' ? 'cc' : 'lang'; if (lastFacetText) runFacet(lastFacetText); });
-const sheetTopPx = () => { const s = $('#search'); return (s ? Math.round(s.getBoundingClientRect().bottom) : 56) + 4; };   // expanded sheet starts just below the search bar
+const sheetTopPx = () => {
+  const s = $('#search');
+  const searchBottom = s ? Math.round(s.getBoundingClientRect().bottom) : 56;
+  const controlBottoms = ['#mmap', '#nav']
+    .map(id => $(id))
+    .filter(Boolean)
+    .map(el => Math.round(el.getBoundingClientRect().bottom));
+  return Math.max(searchBottom, ...controlBottoms) + 8;
+};
+
 function layoutChrome() {
   const el = $('#search'); if (!el) return;
-  document.documentElement.style.setProperty('--sheet-top', sheetTopPx() + 'px');
   const y = Math.round(el.getBoundingClientRect().bottom + 8);
   const lg = $('#legend'), st = $('#status'), nv = $('#nav'), mm = $('#mmap');
   if (mm) mm.style.top = y + 'px';
   if (nv) nv.style.top = y + 'px';
+
+  // Set this after positioning the controls so their measured bottoms are current.
+  document.documentElement.style.setProperty('--sheet-top', sheetTopPx() + 'px');
+
   const mmH = mm ? Math.round(mm.getBoundingClientRect().height) + 6 : 0;
   if (lg) lg.style.top = (y + mmH) + 'px';
   const nvH = nv ? Math.round(nv.getBoundingClientRect().height) + 6 : 46;
-  if (st) { st.style.top = (y + nvH) + 'px'; st.style.maxWidth = innerWidth < 720 ? Math.max(120, innerWidth - 120) + 'px' : ''; }
-  if (W) draw();   // search/legend moved: re-clamp the geo map to the new visible band
+  if (st) {
+    st.style.top = (y + nvH) + 'px';
+    st.style.maxWidth = innerWidth < 720 ? Math.max(120, innerWidth - 120) + 'px' : '';
+  }
+  if (W) draw();
 }
 let chromeRaf = 0, chromeUntil = 0;
 function layoutChromeSoon(ms = 240) {

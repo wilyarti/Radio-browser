@@ -1,24 +1,208 @@
 {
- "generated": "2026-12-02T04:33:17Z",
+ "generated": "2026-12-03T05:05:32Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
+   {
+    "uuid": "00f8e948-44c2-43e6-af1b-b9a66ef5bcdf",
+    "name": "Радио Лента",
+    "language": "russian",
+    "country": "LT",
+    "listen_s": 1204,
+    "sessions": 1
+   },
+   {
+    "uuid": "f760fce4-6d26-4203-9eb6-cf25e8799716",
+    "name": "France Inter",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 611,
+    "sessions": 1
+   },
    {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 290,
+    "listen_s": 482,
+    "sessions": 1
+   },
+   {
+    "uuid": "3a140fb2-9e3e-4e21-9609-1170bb2e255b",
+    "name": "Guadeloupe France Télévision",
+    "language": "creole",
+    "country": "FR",
+    "listen_s": 480,
+    "sessions": 1
+   },
+   {
+    "uuid": "becb9341-6e9f-47c7-a7f6-7ecfc449b320",
+    "name": "SOULLESS",
+    "language": "english",
+    "country": "UA",
+    "listen_s": 357,
+    "sessions": 2
+   },
+   {
+    "uuid": "bf68d7e6-1c3c-4eb1-b6b4-ee8262418984",
+    "name": "WVOB 91.3 Dothan, Alabama",
+    "language": "english",
+    "country": "US",
+    "listen_s": 326,
+    "sessions": 1
+   },
+   {
+    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
+    "name": "Sud Radio",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 240,
+    "sessions": 1
+   },
+   {
+    "uuid": "4ff249e9-131b-4fae-88f0-d93c744240ee",
+    "name": "Metro 95.1",
+    "language": "spanish",
+    "country": "AR",
+    "listen_s": 227,
+    "sessions": 1
+   },
+   {
+    "uuid": "2f19aa0a-302d-4d93-a95e-ea68969b8a4a",
+    "name": "Голос Бирмы",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 143,
+    "sessions": 1
+   },
+   {
+    "uuid": "5020fbf7-712b-41a9-9560-8be3fcb56935",
+    "name": "Klove",
+    "language": "english",
+    "country": "US",
+    "listen_s": 36,
+    "sessions": 1
+   },
+   {
+    "uuid": "3c0869b6-01c3-420a-91ca-72705bc99947",
+    "name": "Радио Москвы 105.3 FM",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 25,
+    "sessions": 1
+   },
+   {
+    "uuid": "c4a4812c-6040-473c-af1b-8151d498cd90",
+    "name": "Садовод",
+    "language": "rus",
+    "country": "RU",
+    "listen_s": 12,
     "sessions": 1
    }
   ],
   "7d": [
    {
+    "uuid": "becb9341-6e9f-47c7-a7f6-7ecfc449b320",
+    "name": "SOULLESS",
+    "language": "english",
+    "country": "UA",
+    "listen_s": 1802,
+    "sessions": 3
+   },
+   {
+    "uuid": "00f8e948-44c2-43e6-af1b-b9a66ef5bcdf",
+    "name": "Радио Лента",
+    "language": "russian",
+    "country": "LT",
+    "listen_s": 1204,
+    "sessions": 1
+   },
+   {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 290,
+    "listen_s": 722,
+    "sessions": 2
+   },
+   {
+    "uuid": "f760fce4-6d26-4203-9eb6-cf25e8799716",
+    "name": "France Inter",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 611,
+    "sessions": 1
+   },
+   {
+    "uuid": "3a140fb2-9e3e-4e21-9609-1170bb2e255b",
+    "name": "Guadeloupe France Télévision",
+    "language": "creole",
+    "country": "FR",
+    "listen_s": 480,
+    "sessions": 1
+   },
+   {
+    "uuid": "bf68d7e6-1c3c-4eb1-b6b4-ee8262418984",
+    "name": "WVOB 91.3 Dothan, Alabama",
+    "language": "english",
+    "country": "US",
+    "listen_s": 326,
+    "sessions": 1
+   },
+   {
+    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
+    "name": "Sud Radio",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 240,
+    "sessions": 1
+   },
+   {
+    "uuid": "4ff249e9-131b-4fae-88f0-d93c744240ee",
+    "name": "Metro 95.1",
+    "language": "spanish",
+    "country": "AR",
+    "listen_s": 227,
+    "sessions": 1
+   },
+   {
+    "uuid": "2f19aa0a-302d-4d93-a95e-ea68969b8a4a",
+    "name": "Голос Бирмы",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 143,
+    "sessions": 1
+   },
+   {
+    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
+    "name": "Misterio FM",
+    "language": "spanish",
+    "country": "ES",
+    "listen_s": 110,
+    "sessions": 1
+   },
+   {
+    "uuid": "5020fbf7-712b-41a9-9560-8be3fcb56935",
+    "name": "Klove",
+    "language": "english",
+    "country": "US",
+    "listen_s": 36,
+    "sessions": 1
+   },
+   {
+    "uuid": "3c0869b6-01c3-420a-91ca-72705bc99947",
+    "name": "Радио Москвы 105.3 FM",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 25,
+    "sessions": 1
+   },
+   {
+    "uuid": "c4a4812c-6040-473c-af1b-8151d498cd90",
+    "name": "Садовод",
+    "language": "rus",
+    "country": "RU",
+    "listen_s": 12,
     "sessions": 1
    }
   ]

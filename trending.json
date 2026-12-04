@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04T14:54:05Z",
+ "generated": "2026-12-04T22:32:11Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -16,8 +16,8 @@
     "name": "Sud Radio",
     "language": "french",
     "country": "FR",
-    "listen_s": 579,
-    "sessions": 3
+    "listen_s": 529,
+    "sessions": 2
    },
    {
     "uuid": "b4fc1d10-6a5f-4b9b-9610-ea4f0e8befd0",
@@ -97,14 +97,6 @@
     "language": "spanish",
     "country": "MX",
     "listen_s": 11,
-    "sessions": 1
-   },
-   {
-    "uuid": "f760fce4-6d26-4203-9eb6-cf25e8799716",
-    "name": "France Inter",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 9,
     "sessions": 1
    },
    {

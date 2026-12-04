@@ -1,54 +1,22 @@
 {
- "generated": "2026-12-03T05:05:32Z",
+ "generated": "2026-12-04T05:58:55Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
-   {
-    "uuid": "00f8e948-44c2-43e6-af1b-b9a66ef5bcdf",
-    "name": "Радио Лента",
-    "language": "russian",
-    "country": "LT",
-    "listen_s": 1204,
-    "sessions": 1
-   },
-   {
-    "uuid": "f760fce4-6d26-4203-9eb6-cf25e8799716",
-    "name": "France Inter",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 611,
-    "sessions": 1
-   },
    {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 482,
-    "sessions": 1
+    "listen_s": 2589,
+    "sessions": 3
    },
    {
-    "uuid": "3a140fb2-9e3e-4e21-9609-1170bb2e255b",
-    "name": "Guadeloupe France Télévision",
-    "language": "creole",
-    "country": "FR",
-    "listen_s": 480,
-    "sessions": 1
-   },
-   {
-    "uuid": "becb9341-6e9f-47c7-a7f6-7ecfc449b320",
-    "name": "SOULLESS",
-    "language": "english",
-    "country": "UA",
-    "listen_s": 357,
-    "sessions": 2
-   },
-   {
-    "uuid": "bf68d7e6-1c3c-4eb1-b6b4-ee8262418984",
-    "name": "WVOB 91.3 Dothan, Alabama",
-    "language": "english",
-    "country": "US",
-    "listen_s": 326,
+    "uuid": "b4fc1d10-6a5f-4b9b-9610-ea4f0e8befd0",
+    "name": "ГУСЬ.Драм",
+    "language": "",
+    "country": "RU",
+    "listen_s": 310,
     "sessions": 1
    },
    {
@@ -56,81 +24,89 @@
     "name": "Sud Radio",
     "language": "french",
     "country": "FR",
-    "listen_s": 240,
+    "listen_s": 51,
     "sessions": 1
    },
    {
-    "uuid": "4ff249e9-131b-4fae-88f0-d93c744240ee",
-    "name": "Metro 95.1",
-    "language": "spanish",
-    "country": "AR",
-    "listen_s": 227,
+    "uuid": "f760fce4-6d26-4203-9eb6-cf25e8799716",
+    "name": "France Inter",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 9,
     "sessions": 1
    },
    {
-    "uuid": "2f19aa0a-302d-4d93-a95e-ea68969b8a4a",
-    "name": "Голос Бирмы",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 143,
+    "uuid": "becb9341-6e9f-47c7-a7f6-7ecfc449b320",
+    "name": "SOULLESS",
+    "language": "english",
+    "country": "UA",
+    "listen_s": 4,
     "sessions": 1
    },
    {
-    "uuid": "5020fbf7-712b-41a9-9560-8be3fcb56935",
-    "name": "Klove",
+    "uuid": "0a895c8d-4b0d-4b64-a06c-005bb5f4fde0",
+    "name": "DNBRadio - 24-7 Live Dj Mixes - All Flavors of DnB via @dnbradio",
     "language": "english",
     "country": "US",
-    "listen_s": 36,
+    "listen_s": 4,
     "sessions": 1
    },
    {
-    "uuid": "3c0869b6-01c3-420a-91ca-72705bc99947",
-    "name": "Радио Москвы 105.3 FM",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 25,
-    "sessions": 1
-   },
-   {
-    "uuid": "c4a4812c-6040-473c-af1b-8151d498cd90",
-    "name": "Садовод",
-    "language": "rus",
-    "country": "RU",
-    "listen_s": 12,
+    "uuid": "b5be28a3-4fa3-42b9-a9dd-168cc25961a3",
+    "name": "Algorythme Drum & Bass",
+    "language": "",
+    "country": "FR",
+    "listen_s": 4,
     "sessions": 1
    }
   ],
   "7d": [
    {
+    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
+    "name": "Sunshine Live - Drum 'N' Bass",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 4134,
+    "sessions": 9
+   },
+   {
     "uuid": "becb9341-6e9f-47c7-a7f6-7ecfc449b320",
     "name": "SOULLESS",
     "language": "english",
     "country": "UA",
-    "listen_s": 1802,
-    "sessions": 3
+    "listen_s": 918,
+    "sessions": 4
+   },
+   {
+    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
+    "name": "Sud Radio",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 807,
+    "sessions": 2
    },
    {
     "uuid": "00f8e948-44c2-43e6-af1b-b9a66ef5bcdf",
     "name": "Радио Лента",
     "language": "russian",
     "country": "LT",
-    "listen_s": 1204,
+    "listen_s": 734,
     "sessions": 1
-   },
-   {
-    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
-    "name": "Sunshine Live - Drum 'N' Bass",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 722,
-    "sessions": 2
    },
    {
     "uuid": "f760fce4-6d26-4203-9eb6-cf25e8799716",
     "name": "France Inter",
     "language": "french",
     "country": "FR",
-    "listen_s": 611,
+    "listen_s": 663,
+    "sessions": 2
+   },
+   {
+    "uuid": "b4fc1d10-6a5f-4b9b-9610-ea4f0e8befd0",
+    "name": "ГУСЬ.Драм",
+    "language": "",
+    "country": "RU",
+    "listen_s": 310,
     "sessions": 1
    },
    {
@@ -138,23 +114,23 @@
     "name": "Guadeloupe France Télévision",
     "language": "creole",
     "country": "FR",
-    "listen_s": 480,
+    "listen_s": 238,
     "sessions": 1
    },
    {
-    "uuid": "bf68d7e6-1c3c-4eb1-b6b4-ee8262418984",
-    "name": "WVOB 91.3 Dothan, Alabama",
+    "uuid": "d7745446-4e0a-458b-8ded-fef6c5217bcf",
+    "name": "WMQY 103.7 Smyrna, Tennessee",
     "language": "english",
     "country": "US",
-    "listen_s": 326,
+    "listen_s": 117,
     "sessions": 1
    },
    {
-    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
-    "name": "Sud Radio",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 240,
+    "uuid": "961a35ee-0601-11e8-ae97-52543be04c81",
+    "name": "Говорит Москва",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 102,
     "sessions": 1
    },
    {
@@ -162,15 +138,15 @@
     "name": "Metro 95.1",
     "language": "spanish",
     "country": "AR",
-    "listen_s": 227,
+    "listen_s": 98,
     "sessions": 1
    },
    {
-    "uuid": "2f19aa0a-302d-4d93-a95e-ea68969b8a4a",
-    "name": "Голос Бирмы",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 143,
+    "uuid": "ea797d85-9f82-44bb-aa51-6afa4c8e411b",
+    "name": "Smooth Wave",
+    "language": "english",
+    "country": "US",
+    "listen_s": 91,
     "sessions": 1
    },
    {
@@ -178,7 +154,231 @@
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 110,
+    "listen_s": 73,
+    "sessions": 1
+   },
+   {
+    "uuid": "7f59bb69-d524-4b03-a291-118490256253",
+    "name": "Gospel Highway 11",
+    "language": "english",
+    "country": "US",
+    "listen_s": 67,
+    "sessions": 1
+   },
+   {
+    "uuid": "34976b34-2b3b-41ba-ac33-38a29dfc3eb4",
+    "name": "RADIO FÓRMULA 89.1 (Veracruz) - 89.1 FM - XHAVR-FM - Grupo Fórmula - Boca del Rí",
+    "language": "spanish",
+    "country": "MX",
+    "listen_s": 66,
+    "sessions": 1
+   },
+   {
+    "uuid": "f4b99261-de24-4719-9126-19d31c3afc68",
+    "name": "WQXR",
+    "language": "english",
+    "country": "US",
+    "listen_s": 50,
+    "sessions": 1
+   },
+   {
+    "uuid": "49a01514-5c90-40f9-a04c-46580cf12ddc",
+    "name": "Rádio Evangelica Calafate",
+    "language": "portuguese",
+    "country": "BR",
+    "listen_s": 48,
+    "sessions": 1
+   },
+   {
+    "uuid": "a2bd7f10-4831-416a-939c-729be46ec76a",
+    "name": "WNYC WQXR",
+    "language": "english",
+    "country": "US",
+    "listen_s": 42,
+    "sessions": 1
+   },
+   {
+    "uuid": "bf68d7e6-1c3c-4eb1-b6b4-ee8262418984",
+    "name": "WVOB 91.3 Dothan, Alabama",
+    "language": "english",
+    "country": "US",
+    "listen_s": 41,
+    "sessions": 1
+   },
+   {
+    "uuid": "f4b05442-0463-4214-a7f8-cf60e4b159c2",
+    "name": "CBN Southern Gospel",
+    "language": "english",
+    "country": "US",
+    "listen_s": 40,
+    "sessions": 1
+   },
+   {
+    "uuid": "06ba49e7-98ed-40ab-894b-c286bd198735",
+    "name": "WETA Classical",
+    "language": "english",
+    "country": "US",
+    "listen_s": 30,
+    "sessions": 1
+   },
+   {
+    "uuid": "eeebf3a9-34b7-49d0-8d6f-b270d8a7e775",
+    "name": "Радио RDTK",
+    "language": "russian",
+    "country": "LT",
+    "listen_s": 30,
+    "sessions": 1
+   },
+   {
+    "uuid": "17edf96d-0b55-43da-bd72-79b45d0f0eb3",
+    "name": "EsRadio",
+    "language": "spanish",
+    "country": "ES",
+    "listen_s": 28,
+    "sessions": 1
+   },
+   {
+    "uuid": "f176761c-0166-4033-87d4-8c12de5e30aa",
+    "name": "JazzRadio (MRG.fm)",
+    "language": "english",
+    "country": "US",
+    "listen_s": 25,
+    "sessions": 1
+   },
+   {
+    "uuid": "50000dce-ea3b-4565-aba5-04b26a8fd1a8",
+    "name": "WYZD 1560 AM / 95.3 FM - Dobson, North Carolina",
+    "language": "english",
+    "country": "US",
+    "listen_s": 25,
+    "sessions": 1
+   },
+   {
+    "uuid": "9610c519-0601-11e8-ae97-52543be04c81",
+    "name": ".977 Smooth Jazz",
+    "language": "english",
+    "country": "US",
+    "listen_s": 24,
+    "sessions": 1
+   },
+   {
+    "uuid": "9626276a-0601-11e8-ae97-52543be04c81",
+    "name": "KANU 91.5 \"Kansas Public Radio\" Lawrence, KS",
+    "language": "english",
+    "country": "US",
+    "listen_s": 23,
+    "sessions": 1
+   },
+   {
+    "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
+    "name": "Радио «Комсомольская Правда» | КП Россия",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 22,
+    "sessions": 1
+   },
+   {
+    "uuid": "961d4dec-0601-11e8-ae97-52543be04c81",
+    "name": "Minnesota Public Radio Classical Music Stream",
+    "language": "english",
+    "country": "US",
+    "listen_s": 20,
+    "sessions": 1
+   },
+   {
+    "uuid": "96138f86-0601-11e8-ae97-52543be04c81",
+    "name": "Capital Public Radio Music (KXPR, KXSR, KXJS)",
+    "language": "english",
+    "country": "US",
+    "listen_s": 19,
+    "sessions": 1
+   },
+   {
+    "uuid": "2f19aa0a-302d-4d93-a95e-ea68969b8a4a",
+    "name": "Голос Бирмы",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 18,
+    "sessions": 1
+   },
+   {
+    "uuid": "9625b84d-0601-11e8-ae97-52543be04c81",
+    "name": "KLCC 89.7 Eugene, OR",
+    "language": "english",
+    "country": "US",
+    "listen_s": 14,
+    "sessions": 1
+   },
+   {
+    "uuid": "21290f3a-26db-4bc6-a5e2-6266893ebb11",
+    "name": "Classical KUSC",
+    "language": "english",
+    "country": "US",
+    "listen_s": 14,
+    "sessions": 1
+   },
+   {
+    "uuid": "93e96cb6-a7e5-41e9-bb78-12ba76f222f8",
+    "name": "WCPE TheClassicalStation",
+    "language": "english",
+    "country": "US",
+    "listen_s": 13,
+    "sessions": 1
+   },
+   {
+    "uuid": "a2bdf19f-b5b8-4ab6-b12b-591d415897d6",
+    "name": "Classical King FM - Evergreen Channel",
+    "language": "english",
+    "country": "US",
+    "listen_s": 12,
+    "sessions": 1
+   },
+   {
+    "uuid": "af09c5ec-3253-483c-bb10-f3f0a5c6d476",
+    "name": "88.3 KCCK",
+    "language": "english",
+    "country": "US",
+    "listen_s": 12,
+    "sessions": 1
+   },
+   {
+    "uuid": "d6f46af7-1849-49b1-a404-1cc9a6b38690",
+    "name": "104.3 Hallelujah FM",
+    "language": "english",
+    "country": "US",
+    "listen_s": 12,
+    "sessions": 1
+   },
+   {
+    "uuid": "1895cb6b-7017-49c3-b9cd-ecf2179aad63",
+    "name": "WJGW 107.5 \"The Village\" - Fort Pierce, Florida",
+    "language": "english",
+    "country": "US",
+    "listen_s": 11,
+    "sessions": 1
+   },
+   {
+    "uuid": "614876f4-1260-4ef5-8027-01076239eeae",
+    "name": "99.5 WCRB - Bach Channel",
+    "language": "english",
+    "country": "US",
+    "listen_s": 10,
+    "sessions": 1
+   },
+   {
+    "uuid": "db0d8b1f-06e7-4df0-8d75-1b9b2c0c65d7",
+    "name": "CPR Classical AAC 256",
+    "language": "english",
+    "country": "US",
+    "listen_s": 9,
+    "sessions": 1
+   },
+   {
+    "uuid": "9d8c0eb1-09c1-4e81-84b2-5bd37868f46b",
+    "name": "Organlive",
+    "language": "english",
+    "country": "US",
+    "listen_s": 9,
     "sessions": 1
    },
    {
@@ -186,7 +386,23 @@
     "name": "Klove",
     "language": "english",
     "country": "US",
-    "listen_s": 36,
+    "listen_s": 4,
+    "sessions": 1
+   },
+   {
+    "uuid": "0a895c8d-4b0d-4b64-a06c-005bb5f4fde0",
+    "name": "DNBRadio - 24-7 Live Dj Mixes - All Flavors of DnB via @dnbradio",
+    "language": "english",
+    "country": "US",
+    "listen_s": 4,
+    "sessions": 1
+   },
+   {
+    "uuid": "b5be28a3-4fa3-42b9-a9dd-168cc25961a3",
+    "name": "Algorythme Drum & Bass",
+    "language": "",
+    "country": "FR",
+    "listen_s": 4,
     "sessions": 1
    },
    {
@@ -194,7 +410,15 @@
     "name": "Радио Москвы 105.3 FM",
     "language": "russian",
     "country": "RU",
-    "listen_s": 25,
+    "listen_s": 3,
+    "sessions": 1
+   },
+   {
+    "uuid": "3a386176-7b44-46eb-9461-75fc96121c99",
+    "name": "Комсомольская правда",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 2,
     "sessions": 1
    },
    {
@@ -202,7 +426,7 @@
     "name": "Садовод",
     "language": "rus",
     "country": "RU",
-    "listen_s": 12,
+    "listen_s": 2,
     "sessions": 1
    }
   ]

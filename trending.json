@@ -1,118 +1,54 @@
 {
- "generated": "2026-12-05T04:24:46Z",
+ "generated": "2026-12-05T14:24:57Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
-   {
-    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
-    "name": "Sunshine Live - Drum 'N' Bass",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 1473,
-    "sessions": 1
-   },
-   {
-    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
-    "name": "Sud Radio",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 529,
-    "sessions": 2
-   },
-   {
-    "uuid": "b4fc1d10-6a5f-4b9b-9610-ea4f0e8befd0",
-    "name": "ГУСЬ.Драм",
-    "language": "",
-    "country": "RU",
-    "listen_s": 514,
-    "sessions": 2
-   },
-   {
-    "uuid": "edbb4c24-20ff-49a9-889e-7faeaa98c2cd",
-    "name": "PHONK RADIO",
-    "language": "english",
-    "country": "CZ",
-    "listen_s": 505,
-    "sessions": 1
-   },
    {
     "uuid": "c1792128-4c6a-4fd6-8f16-4115607c0f1b",
     "name": "Retro-Ko Radio",
     "language": "english",
     "country": "JP",
-    "listen_s": 479,
+    "listen_s": 541,
     "sessions": 1
    },
    {
-    "uuid": "303dd948-33e3-4df2-92ff-f7172ad0eda0",
-    "name": "DFM - Slap Bass",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 476,
-    "sessions": 1
-   },
-   {
-    "uuid": "4dc43a39-10ac-4e62-8946-1f3326d60854",
-    "name": "Radio Caprice LIQUID FUNK / INTELLIGENT / ATMOSPHERIC DRUM'n'BASS",
-    "language": "",
-    "country": "RU",
-    "listen_s": 113,
-    "sessions": 1
-   },
-   {
-    "uuid": "4ee5a87d-e445-4ce2-8cad-da534e8be10b",
-    "name": "Phonk Nation Radio",
-    "language": "english",
-    "country": "CZ",
-    "listen_s": 43,
-    "sessions": 1
-   },
-   {
-    "uuid": "574e5aed-ab6d-4e03-b3bc-a446d6eaba97",
-    "name": "Record Hard Bass",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 18,
-    "sessions": 1
-   },
-   {
-    "uuid": "953b845d-2313-4463-b9ab-9fba530080e0",
-    "name": "Muziekknallers",
-    "language": "",
-    "country": "NE",
-    "listen_s": 16,
-    "sessions": 1
-   },
-   {
-    "uuid": "448e7c85-2d40-4ced-ad93-d5a4da552e3a",
-    "name": "[GTA:III] MSX FM [GTARadio.net]",
-    "language": "",
-    "country": "RU",
-    "listen_s": 12,
-    "sessions": 1
-   },
-   {
-    "uuid": "becb9341-6e9f-47c7-a7f6-7ecfc449b320",
-    "name": "SOULLESS",
-    "language": "english",
-    "country": "UA",
-    "listen_s": 12,
-    "sessions": 1
-   },
-   {
-    "uuid": "33692e6c-2165-4b54-a258-fe1c52404062",
-    "name": "FRECUENCIA 106.9 (CDMX) - 106.9 FM - XHSCCA-FM - Comunicadores Comunitarios del ",
+    "uuid": "4d259d0d-9d4a-4188-9a51-de723257488f",
+    "name": "RNE 1 - Zaragoza",
     "language": "spanish",
-    "country": "MX",
-    "listen_s": 11,
+    "country": "ES",
+    "listen_s": 390,
     "sessions": 1
    },
    {
-    "uuid": "7764ac98-981d-4b72-a487-bc6d51838aac",
-    "name": "Tiki Man Radio",
+    "uuid": "3c481eff-6cfa-400d-b355-358aaff199d7",
+    "name": "3AW - Melbourne - 693 AM (MP3)",
+    "language": "english",
+    "country": "AU",
+    "listen_s": 219,
+    "sessions": 1
+   },
+   {
+    "uuid": "b449c3c0-db5f-4f01-a81e-3bc1c769e188",
+    "name": "West Coast – G-Funk & Hip-Hop",
     "language": "english",
     "country": "US",
-    "listen_s": 5,
+    "listen_s": 78,
+    "sessions": 1
+   },
+   {
+    "uuid": "51775b57-e11a-40ef-8894-38b07d80bb73",
+    "name": "Europe 1",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 10,
+    "sessions": 1
+   },
+   {
+    "uuid": "8c137563-0b79-4dd0-b968-311885c70db4",
+    "name": "WMVP 1000 AM - ESPN Chicago, IL",
+    "language": "english",
+    "country": "US",
+    "listen_s": 7,
     "sessions": 1
    },
    {
@@ -121,6 +57,22 @@
     "language": "japanese",
     "country": "JP",
     "listen_s": 4,
+    "sessions": 1
+   },
+   {
+    "uuid": "28317be8-2e51-406e-9613-70ce124b633f",
+    "name": "Exclusively 50 Cent",
+    "language": "english",
+    "country": "AE",
+    "listen_s": 3,
+    "sessions": 1
+   },
+   {
+    "uuid": "47bd7147-2726-4183-837c-07e4fc7f43eb",
+    "name": "Radio Gyansthali 89.6 FM",
+    "language": "hindi",
+    "country": "IN",
+    "listen_s": 2,
     "sessions": 1
    }
   ],
@@ -174,19 +126,19 @@
     "sessions": 2
    },
    {
+    "uuid": "c1792128-4c6a-4fd6-8f16-4115607c0f1b",
+    "name": "Retro-Ko Radio",
+    "language": "english",
+    "country": "JP",
+    "listen_s": 541,
+    "sessions": 1
+   },
+   {
     "uuid": "edbb4c24-20ff-49a9-889e-7faeaa98c2cd",
     "name": "PHONK RADIO",
     "language": "english",
     "country": "CZ",
     "listen_s": 505,
-    "sessions": 1
-   },
-   {
-    "uuid": "c1792128-4c6a-4fd6-8f16-4115607c0f1b",
-    "name": "Retro-Ko Radio",
-    "language": "english",
-    "country": "JP",
-    "listen_s": 479,
     "sessions": 1
    },
    {
@@ -198,11 +150,27 @@
     "sessions": 1
    },
    {
+    "uuid": "4d259d0d-9d4a-4188-9a51-de723257488f",
+    "name": "RNE 1 - Zaragoza",
+    "language": "spanish",
+    "country": "ES",
+    "listen_s": 390,
+    "sessions": 1
+   },
+   {
     "uuid": "3a140fb2-9e3e-4e21-9609-1170bb2e255b",
     "name": "Guadeloupe France Télévision",
     "language": "creole",
     "country": "FR",
     "listen_s": 238,
+    "sessions": 1
+   },
+   {
+    "uuid": "3c481eff-6cfa-400d-b355-358aaff199d7",
+    "name": "3AW - Melbourne - 693 AM (MP3)",
+    "language": "english",
+    "country": "AU",
+    "listen_s": 219,
     "sessions": 1
    },
    {
@@ -243,6 +211,14 @@
     "language": "english",
     "country": "US",
     "listen_s": 91,
+    "sessions": 1
+   },
+   {
+    "uuid": "b449c3c0-db5f-4f01-a81e-3bc1c769e188",
+    "name": "West Coast – G-Funk & Hip-Hop",
+    "language": "english",
+    "country": "US",
+    "listen_s": 78,
     "sessions": 1
    },
    {
@@ -494,35 +470,11 @@
     "sessions": 1
    },
    {
-    "uuid": "614876f4-1260-4ef5-8027-01076239eeae",
-    "name": "99.5 WCRB - Bach Channel",
-    "language": "english",
-    "country": "US",
+    "uuid": "51775b57-e11a-40ef-8894-38b07d80bb73",
+    "name": "Europe 1",
+    "language": "french",
+    "country": "FR",
     "listen_s": 10,
-    "sessions": 1
-   },
-   {
-    "uuid": "db0d8b1f-06e7-4df0-8d75-1b9b2c0c65d7",
-    "name": "CPR Classical AAC 256",
-    "language": "english",
-    "country": "US",
-    "listen_s": 9,
-    "sessions": 1
-   },
-   {
-    "uuid": "9d8c0eb1-09c1-4e81-84b2-5bd37868f46b",
-    "name": "Organlive",
-    "language": "english",
-    "country": "US",
-    "listen_s": 9,
-    "sessions": 1
-   },
-   {
-    "uuid": "7764ac98-981d-4b72-a487-bc6d51838aac",
-    "name": "Tiki Man Radio",
-    "language": "english",
-    "country": "US",
-    "listen_s": 5,
     "sessions": 1
    }
   ]

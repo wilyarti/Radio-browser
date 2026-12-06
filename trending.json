@@ -1,16 +1,8 @@
 {
- "generated": "2026-12-05T14:24:57Z",
+ "generated": "2026-12-06T03:58:18Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
-   {
-    "uuid": "c1792128-4c6a-4fd6-8f16-4115607c0f1b",
-    "name": "Retro-Ko Radio",
-    "language": "english",
-    "country": "JP",
-    "listen_s": 541,
-    "sessions": 1
-   },
    {
     "uuid": "4d259d0d-9d4a-4188-9a51-de723257488f",
     "name": "RNE 1 - Zaragoza",
@@ -36,6 +28,14 @@
     "sessions": 1
    },
    {
+    "uuid": "c1792128-4c6a-4fd6-8f16-4115607c0f1b",
+    "name": "Retro-Ko Radio",
+    "language": "english",
+    "country": "JP",
+    "listen_s": 62,
+    "sessions": 1
+   },
+   {
     "uuid": "51775b57-e11a-40ef-8894-38b07d80bb73",
     "name": "Europe 1",
     "language": "french",
@@ -49,14 +49,6 @@
     "language": "english",
     "country": "US",
     "listen_s": 7,
-    "sessions": 1
-   },
-   {
-    "uuid": "1bca74bf-82e7-4631-87b6-1e96be3bae43",
-    "name": "SOUND UP STATION NFRS",
-    "language": "japanese",
-    "country": "JP",
-    "listen_s": 4,
     "sessions": 1
    },
    {

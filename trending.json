@@ -1,14 +1,54 @@
 {
- "generated": "2026-12-06T03:58:18Z",
+ "generated": "2026-12-06T13:33:30Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
+   {
+    "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
+    "name": "Радио «Комсомольская Правда» | КП Россия",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 703,
+    "sessions": 1
+   },
+   {
+    "uuid": "fd04e1de-3b9c-4b22-ac13-f1ef48a65d94",
+    "name": "TokFM",
+    "language": "polish",
+    "country": "PL",
+    "listen_s": 309,
+    "sessions": 1
+   },
+   {
+    "uuid": "3dd63f93-4d16-11e9-a4d7-52543be04c81",
+    "name": "Radio Caprice - Liquid Funk",
+    "language": "",
+    "country": "RU",
+    "listen_s": 266,
+    "sessions": 1
+   },
    {
     "uuid": "4d259d0d-9d4a-4188-9a51-de723257488f",
     "name": "RNE 1 - Zaragoza",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 390,
+    "listen_s": 130,
+    "sessions": 1
+   },
+   {
+    "uuid": "af55bae9-259a-11e9-a80b-52543be04c81",
+    "name": "Bassdrive AAC 56k",
+    "language": "english",
+    "country": "US",
+    "listen_s": 109,
+    "sessions": 1
+   },
+   {
+    "uuid": "103b2fad-e64a-4859-b1f7-30e519f809db",
+    "name": "Planet black",
+    "language": "malayalam",
+    "country": "AS",
+    "listen_s": 107,
     "sessions": 1
    },
    {
@@ -16,55 +56,119 @@
     "name": "3AW - Melbourne - 693 AM (MP3)",
     "language": "english",
     "country": "AU",
-    "listen_s": 219,
+    "listen_s": 65,
     "sessions": 1
    },
    {
-    "uuid": "b449c3c0-db5f-4f01-a81e-3bc1c769e188",
-    "name": "West Coast – G-Funk & Hip-Hop",
+    "uuid": "e7153550-7311-4433-9cd2-74c7c24ec4b2",
+    "name": "XFM Radio",
+    "language": "",
+    "country": "AM",
+    "listen_s": 60,
+    "sessions": 1
+   },
+   {
+    "uuid": "46793fb4-4daf-47c6-b64e-f59510f2ec14",
+    "name": "Жаңа MIX",
     "language": "english",
-    "country": "US",
-    "listen_s": 78,
+    "country": "KZ",
+    "listen_s": 60,
     "sessions": 1
    },
    {
-    "uuid": "c1792128-4c6a-4fd6-8f16-4115607c0f1b",
-    "name": "Retro-Ko Radio",
+    "uuid": "a925ee80-9b35-424e-9989-345e8d0a2d63",
+    "name": "Радио Рекорд Нафталин FM",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 42,
+    "sessions": 1
+   },
+   {
+    "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
+    "name": "Русское Радио",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 35,
+    "sessions": 1
+   },
+   {
+    "uuid": "e237dbb0-8814-4ed9-9139-105ead401e1b",
+    "name": "ABC 540kHz AM Longreach QLD Western Queensland Local Radio 20220701",
     "language": "english",
-    "country": "JP",
-    "listen_s": 62,
+    "country": "AU",
+    "listen_s": 33,
     "sessions": 1
    },
    {
-    "uuid": "51775b57-e11a-40ef-8894-38b07d80bb73",
-    "name": "Europe 1",
+    "uuid": "aa156046-76a3-43e7-b4e8-46761d7b4ce0",
+    "name": "Radio Record - Russian Hits",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 29,
+    "sessions": 1
+   },
+   {
+    "uuid": "962a8d6a-0601-11e8-ae97-52543be04c81",
+    "name": "1.FM - Dubstep Forward Radio",
+    "language": "english",
+    "country": "CH",
+    "listen_s": 12,
+    "sessions": 1
+   },
+   {
+    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
+    "name": "France Inter",
     "language": "french",
     "country": "FR",
-    "listen_s": 10,
+    "listen_s": 6,
     "sessions": 1
    },
    {
-    "uuid": "8c137563-0b79-4dd0-b968-311885c70db4",
-    "name": "WMVP 1000 AM - ESPN Chicago, IL",
-    "language": "english",
-    "country": "US",
-    "listen_s": 7,
+    "uuid": "e23a948f-b571-49be-85a2-4f6df822fc00",
+    "name": "Европа плюс",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 5,
     "sessions": 1
    },
    {
-    "uuid": "28317be8-2e51-406e-9613-70ce124b633f",
-    "name": "Exclusively 50 Cent",
-    "language": "english",
-    "country": "AE",
+    "uuid": "b5be28a3-4fa3-42b9-a9dd-168cc25961a3",
+    "name": "Algorythme Drum & Bass",
+    "language": "",
+    "country": "FR",
+    "listen_s": 5,
+    "sessions": 1
+   },
+   {
+    "uuid": "563f5559-105c-11e9-a80b-52543be04c81",
+    "name": "DFM RUSSIAN DANCE",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 4,
+    "sessions": 1
+   },
+   {
+    "uuid": "9ecb2533-eee0-11e9-a96c-52543be04c81",
+    "name": "Русский Рок - Russian Rock",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 4,
+    "sessions": 1
+   },
+   {
+    "uuid": "165eab56-4a14-11e9-a4d7-52543be04c81",
+    "name": "DFM Дискач 90-х",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 4,
+    "sessions": 1
+   },
+   {
+    "uuid": "63688c44-e90b-11e8-a471-52543be04c81",
+    "name": "РАДИО ВАНЯ",
+    "language": "russian",
+    "country": "RU",
     "listen_s": 3,
-    "sessions": 1
-   },
-   {
-    "uuid": "47bd7147-2726-4183-837c-07e4fc7f43eb",
-    "name": "Radio Gyansthali 89.6 FM",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 2,
     "sessions": 1
    }
   ],
@@ -110,6 +214,14 @@
     "sessions": 1
    },
    {
+    "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
+    "name": "Радио «Комсомольская Правда» | КП Россия",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 725,
+    "sessions": 2
+   },
+   {
     "uuid": "f760fce4-6d26-4203-9eb6-cf25e8799716",
     "name": "France Inter",
     "language": "french",
@@ -124,6 +236,14 @@
     "country": "JP",
     "listen_s": 541,
     "sessions": 1
+   },
+   {
+    "uuid": "4d259d0d-9d4a-4188-9a51-de723257488f",
+    "name": "RNE 1 - Zaragoza",
+    "language": "spanish",
+    "country": "ES",
+    "listen_s": 520,
+    "sessions": 2
    },
    {
     "uuid": "edbb4c24-20ff-49a9-889e-7faeaa98c2cd",
@@ -142,11 +262,27 @@
     "sessions": 1
    },
    {
-    "uuid": "4d259d0d-9d4a-4188-9a51-de723257488f",
-    "name": "RNE 1 - Zaragoza",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 390,
+    "uuid": "fd04e1de-3b9c-4b22-ac13-f1ef48a65d94",
+    "name": "TokFM",
+    "language": "polish",
+    "country": "PL",
+    "listen_s": 309,
+    "sessions": 1
+   },
+   {
+    "uuid": "3c481eff-6cfa-400d-b355-358aaff199d7",
+    "name": "3AW - Melbourne - 693 AM (MP3)",
+    "language": "english",
+    "country": "AU",
+    "listen_s": 284,
+    "sessions": 2
+   },
+   {
+    "uuid": "3dd63f93-4d16-11e9-a4d7-52543be04c81",
+    "name": "Radio Caprice - Liquid Funk",
+    "language": "",
+    "country": "RU",
+    "listen_s": 266,
     "sessions": 1
    },
    {
@@ -155,14 +291,6 @@
     "language": "creole",
     "country": "FR",
     "listen_s": 238,
-    "sessions": 1
-   },
-   {
-    "uuid": "3c481eff-6cfa-400d-b355-358aaff199d7",
-    "name": "3AW - Melbourne - 693 AM (MP3)",
-    "language": "english",
-    "country": "AU",
-    "listen_s": 219,
     "sessions": 1
    },
    {
@@ -179,6 +307,22 @@
     "language": "",
     "country": "RU",
     "listen_s": 113,
+    "sessions": 1
+   },
+   {
+    "uuid": "af55bae9-259a-11e9-a80b-52543be04c81",
+    "name": "Bassdrive AAC 56k",
+    "language": "english",
+    "country": "US",
+    "listen_s": 109,
+    "sessions": 1
+   },
+   {
+    "uuid": "103b2fad-e64a-4859-b1f7-30e519f809db",
+    "name": "Planet black",
+    "language": "malayalam",
+    "country": "AS",
+    "listen_s": 107,
     "sessions": 1
    },
    {
@@ -238,6 +382,22 @@
     "sessions": 1
    },
    {
+    "uuid": "e7153550-7311-4433-9cd2-74c7c24ec4b2",
+    "name": "XFM Radio",
+    "language": "",
+    "country": "AM",
+    "listen_s": 60,
+    "sessions": 1
+   },
+   {
+    "uuid": "46793fb4-4daf-47c6-b64e-f59510f2ec14",
+    "name": "Жаңа MIX",
+    "language": "english",
+    "country": "KZ",
+    "listen_s": 60,
+    "sessions": 1
+   },
+   {
     "uuid": "f4b99261-de24-4719-9126-19d31c3afc68",
     "name": "WQXR",
     "language": "english",
@@ -270,6 +430,14 @@
     "sessions": 1
    },
    {
+    "uuid": "a925ee80-9b35-424e-9989-345e8d0a2d63",
+    "name": "Радио Рекорд Нафталин FM",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 42,
+    "sessions": 1
+   },
+   {
     "uuid": "bf68d7e6-1c3c-4eb1-b6b4-ee8262418984",
     "name": "WVOB 91.3 Dothan, Alabama",
     "language": "english",
@@ -286,6 +454,22 @@
     "sessions": 1
    },
    {
+    "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
+    "name": "Русское Радио",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 35,
+    "sessions": 1
+   },
+   {
+    "uuid": "e237dbb0-8814-4ed9-9139-105ead401e1b",
+    "name": "ABC 540kHz AM Longreach QLD Western Queensland Local Radio 20220701",
+    "language": "english",
+    "country": "AU",
+    "listen_s": 33,
+    "sessions": 1
+   },
+   {
     "uuid": "06ba49e7-98ed-40ab-894b-c286bd198735",
     "name": "WETA Classical",
     "language": "english",
@@ -299,6 +483,14 @@
     "language": "russian",
     "country": "LT",
     "listen_s": 30,
+    "sessions": 1
+   },
+   {
+    "uuid": "aa156046-76a3-43e7-b4e8-46761d7b4ce0",
+    "name": "Radio Record - Russian Hits",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 29,
     "sessions": 1
    },
    {
@@ -342,14 +534,6 @@
     "sessions": 1
    },
    {
-    "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
-    "name": "Радио «Комсомольская Правда» | КП Россия",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 22,
-    "sessions": 1
-   },
-   {
     "uuid": "961d4dec-0601-11e8-ae97-52543be04c81",
     "name": "Minnesota Public Radio Classical Music Stream",
     "language": "english",
@@ -387,86 +571,6 @@
     "language": "",
     "country": "NE",
     "listen_s": 16,
-    "sessions": 1
-   },
-   {
-    "uuid": "9625b84d-0601-11e8-ae97-52543be04c81",
-    "name": "KLCC 89.7 Eugene, OR",
-    "language": "english",
-    "country": "US",
-    "listen_s": 14,
-    "sessions": 1
-   },
-   {
-    "uuid": "21290f3a-26db-4bc6-a5e2-6266893ebb11",
-    "name": "Classical KUSC",
-    "language": "english",
-    "country": "US",
-    "listen_s": 14,
-    "sessions": 1
-   },
-   {
-    "uuid": "93e96cb6-a7e5-41e9-bb78-12ba76f222f8",
-    "name": "WCPE TheClassicalStation",
-    "language": "english",
-    "country": "US",
-    "listen_s": 13,
-    "sessions": 1
-   },
-   {
-    "uuid": "a2bdf19f-b5b8-4ab6-b12b-591d415897d6",
-    "name": "Classical King FM - Evergreen Channel",
-    "language": "english",
-    "country": "US",
-    "listen_s": 12,
-    "sessions": 1
-   },
-   {
-    "uuid": "af09c5ec-3253-483c-bb10-f3f0a5c6d476",
-    "name": "88.3 KCCK",
-    "language": "english",
-    "country": "US",
-    "listen_s": 12,
-    "sessions": 1
-   },
-   {
-    "uuid": "448e7c85-2d40-4ced-ad93-d5a4da552e3a",
-    "name": "[GTA:III] MSX FM [GTARadio.net]",
-    "language": "",
-    "country": "RU",
-    "listen_s": 12,
-    "sessions": 1
-   },
-   {
-    "uuid": "d6f46af7-1849-49b1-a404-1cc9a6b38690",
-    "name": "104.3 Hallelujah FM",
-    "language": "english",
-    "country": "US",
-    "listen_s": 12,
-    "sessions": 1
-   },
-   {
-    "uuid": "33692e6c-2165-4b54-a258-fe1c52404062",
-    "name": "FRECUENCIA 106.9 (CDMX) - 106.9 FM - XHSCCA-FM - Comunicadores Comunitarios del ",
-    "language": "spanish",
-    "country": "MX",
-    "listen_s": 11,
-    "sessions": 1
-   },
-   {
-    "uuid": "1895cb6b-7017-49c3-b9cd-ecf2179aad63",
-    "name": "WJGW 107.5 \"The Village\" - Fort Pierce, Florida",
-    "language": "english",
-    "country": "US",
-    "listen_s": 11,
-    "sessions": 1
-   },
-   {
-    "uuid": "51775b57-e11a-40ef-8894-38b07d80bb73",
-    "name": "Europe 1",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 10,
     "sessions": 1
    }
   ]

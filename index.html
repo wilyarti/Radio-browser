@@ -8,10 +8,10 @@
     <meta name="viewport"
           content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
     <meta name="theme-color" content="#0d0f14">
-    <link rel="manifest" href="manifest.webmanifest?v=e2284fecee">
+    <link rel="manifest" href="manifest.webmanifest?v=c8bd7437f5">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=6d72ab37ca">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1a35f1f652">
-    <link rel="stylesheet" type="text/css" href="style/custom.css">
+    <link rel="stylesheet" type="text/css" href="style/custom.css?v=c8bd7437f5">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Radio Map">
@@ -156,38 +156,7 @@
 </script>
 <script src="scripts/sentry.min.js?v=74ae02e015"></script>
 <script>
-    window.RM_V = "e2284fecee";
-    window.RM_H = {
-        "flagged.json": "2cf550f468",
-        "bin/search_simd.wasm": "2977b115e5",
-        "bin/search_scalar.wasm": "a70da6ca4b",
-        "bin/stations.bin.gz": "493859bb66",
-        "bin/geo.bin.gz": "54b1fb0234",
-        "bin/world.bin.gz": "dd79e69305",
-        "scripts/hls.min.js": "7c47cd97d7",
-        "scripts/sentry.min.js": "74ae02e015",
-        "bin/soundprof_simd.wasm": "30deb7fba7",
-        "bin/soundprof_scalar.wasm": "c492535a29",
-        "bin/sound_seed.bin.gz": "d7a16c3f4c",
-        "bin/gloss.wasm": "2c73ff308e",
-        "translation/gloss_ru.bin.gz": "618780c5b4",
-        "translation/gloss_ko.bin.gz": "568ffb59c6",
-        "bin/clockvis.wasm": "ac1b002ad5",
-        "translation/sherpa-asr.js": "ecdf18bd9c",
-        "translation/sherpa-onnx-wasm-combined.js": "6fc0d68e01",
-        "translation/sherpa-onnx-wasm-combined.wasm.gz": "1226f38c5b",
-        "translation/sherpa-ru-small-int8.tar.gz": "ff5ef0b6c9",
-        "translation/sherpa-ko-72m-c64.tar.gz": "ea5af3276e",
-        "translation/gloss_zh.bin.gz": "404a6f4bfc",
-        "translation/sherpa-zh-multi-int8.tar.gz": "e97bbe5767",
-        "translation/gloss_es.bin.gz": "ae72794704",
-        "translation/sherpa-es-kroko-int8.tar.part1.gz": "7bbc1e89ac",
-        "translation/sherpa-es-kroko-int8.tar.part2.gz": "9aac7333c4",
-        "icons/icon-192.png": "6d72ab37ca",
-        "icons/icon-512.png": "45186ddd4b",
-        "icons/icon-maskable-512.png": "dfe7c7f551",
-        "icons/apple-touch-icon.png": "1a35f1f652"
-    };   // asset version, stamped on every deploy
+    window.RM_V = "c8bd7437f5"; window.RM_H = {"flagged.json":"2cf550f468","bin/search_simd.wasm":"2977b115e5","bin/search_scalar.wasm":"a70da6ca4b","bin/stations.bin.gz":"493859bb66","bin/geo.bin.gz":"54b1fb0234","bin/world.bin.gz":"dd79e69305","scripts/hls.min.js":"7c47cd97d7","scripts/sentry.min.js":"74ae02e015","bin/soundprof_simd.wasm":"30deb7fba7","bin/soundprof_scalar.wasm":"c492535a29","bin/sound_seed.bin.gz":"252c96748f","bin/gloss.wasm":"2c73ff308e","translation/gloss_ru.bin.gz":"618780c5b4","translation/gloss_ko.bin.gz":"568ffb59c6","bin/clockvis.wasm":"ac1b002ad5","scripts/sherpa-asr.js":"eeedb2e25e","scripts/sherpa-onnx-wasm-combined.js":"6fc0d68e01","translation/sherpa-onnx-wasm-combined.wasm.gz":"1226f38c5b","translation/sherpa-ru-small-int8.tar.gz":"ff5ef0b6c9","translation/sherpa-ko-72m-c64.tar.gz":"ea5af3276e","translation/gloss_zh.bin.gz":"404a6f4bfc","translation/sherpa-zh-multi-int8.tar.gz":"e97bbe5767","translation/gloss_es.bin.gz":"ae72794704","translation/sherpa-es-kroko-int8.tar.part1.gz":"7bbc1e89ac","translation/sherpa-es-kroko-int8.tar.part2.gz":"9aac7333c4","icons/icon-192.png":"6d72ab37ca","icons/icon-512.png":"45186ddd4b","icons/icon-maskable-512.png":"dfe7c7f551","icons/apple-touch-icon.png":"1a35f1f652"};   // asset version, stamped on every deploy
     (function () {
         if (!window.Sentry) return;
 
@@ -269,16 +238,16 @@
             Sentry.captureException(new Error('Sentry setup test'));
         }
     })();
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('scripts/sw.js?v=e2284fecee', {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('scripts/sw.js?v=c8bd7437f5', {
         scope: './',
         updateViaCache: 'none'
     })
         .then(r => r.update()).catch(e => console.warn('sw', e));
 </script>
-<script src="scripts/radiocore.js?v=e2284fecee" defer></script>
-<script src="scripts/sound.js?v=e2284fecee" defer></script>
-<script src="scripts/clockvis.js?v=e2284fecee" defer></script>
-<script src="scripts/rugloss.js?v=e2284fecee" defer></script>
-<script src="scripts/app.js?v=e2284fecee" defer></script>
+<script src="scripts/radiocore.js?v=c8bd7437f5" defer></script>
+<script src="scripts/sound.js?v=c8bd7437f5" defer></script>
+<script src="scripts/clockvis.js?v=c8bd7437f5" defer></script>
+<script src="scripts/rugloss.js?v=c8bd7437f5" defer></script>
+<script src="scripts/app.js?v=c8bd7437f5" defer></script>
 </body>
 </html>

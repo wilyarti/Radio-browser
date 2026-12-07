@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T13:33:30Z",
+ "generated": "2026-12-07T03:32:25Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -8,8 +8,8 @@
     "name": "Радио «Комсомольская Правда» | КП Россия",
     "language": "russian",
     "country": "RU",
-    "listen_s": 703,
-    "sessions": 1
+    "listen_s": 904,
+    "sessions": 3
    },
    {
     "uuid": "fd04e1de-3b9c-4b22-ac13-f1ef48a65d94",
@@ -32,16 +32,16 @@
     "name": "RNE 1 - Zaragoza",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 130,
-    "sessions": 1
+    "listen_s": 199,
+    "sessions": 2
    },
    {
     "uuid": "af55bae9-259a-11e9-a80b-52543be04c81",
     "name": "Bassdrive AAC 56k",
     "language": "english",
     "country": "US",
-    "listen_s": 109,
-    "sessions": 1
+    "listen_s": 148,
+    "sessions": 2
    },
    {
     "uuid": "103b2fad-e64a-4859-b1f7-30e519f809db",
@@ -52,11 +52,27 @@
     "sessions": 1
    },
    {
+    "uuid": "6de596bd-2246-48c2-87bc-6346f442e647",
+    "name": "ABC Radio Wide Bay",
+    "language": "english",
+    "country": "AU",
+    "listen_s": 76,
+    "sessions": 1
+   },
+   {
     "uuid": "3c481eff-6cfa-400d-b355-358aaff199d7",
     "name": "3AW - Melbourne - 693 AM (MP3)",
     "language": "english",
     "country": "AU",
     "listen_s": 65,
+    "sessions": 1
+   },
+   {
+    "uuid": "961362ef-0601-11e8-ae97-52543be04c81",
+    "name": "Jazz Radio Gospel",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 62,
     "sessions": 1
    },
    {
@@ -76,6 +92,22 @@
     "sessions": 1
    },
    {
+    "uuid": "7a732ce1-be36-4527-888b-a281fecd2f32",
+    "name": "Frecuencia Arena 98.3",
+    "language": "spanish",
+    "country": "AR",
+    "listen_s": 60,
+    "sessions": 1
+   },
+   {
+    "uuid": "86b43010-44eb-4540-9352-d3fc6a2ba26d",
+    "name": "Радио РБЖ",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 55,
+    "sessions": 1
+   },
+   {
     "uuid": "a925ee80-9b35-424e-9989-345e8d0a2d63",
     "name": "Радио Рекорд Нафталин FM",
     "language": "russian",
@@ -89,6 +121,14 @@
     "language": "russian",
     "country": "RU",
     "listen_s": 35,
+    "sessions": 1
+   },
+   {
+    "uuid": "03a318f0-64b0-4808-b45e-254f1a131681",
+    "name": "ICI Première - Montreal, QC",
+    "language": "french",
+    "country": "CA",
+    "listen_s": 33,
     "sessions": 1
    },
    {
@@ -108,6 +148,46 @@
     "sessions": 1
    },
    {
+    "uuid": "711f2e4e-90b0-4117-86dd-7905f0e1c27e",
+    "name": "Вести FM (AAC)",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 29,
+    "sessions": 1
+   },
+   {
+    "uuid": "6a1440b2-e6f0-11e9-a96c-52543be04c81",
+    "name": "France Culture",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 24,
+    "sessions": 1
+   },
+   {
+    "uuid": "e35c4879-40e2-4a6a-a9a2-e9acaf8d98ae",
+    "name": "Q 100.7 FM",
+    "language": "english",
+    "country": "BB",
+    "listen_s": 22,
+    "sessions": 1
+   },
+   {
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 21,
+    "sessions": 2
+   },
+   {
+    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
+    "name": "France Inter",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 12,
+    "sessions": 2
+   },
+   {
     "uuid": "962a8d6a-0601-11e8-ae97-52543be04c81",
     "name": "1.FM - Dubstep Forward Radio",
     "language": "english",
@@ -116,11 +196,43 @@
     "sessions": 1
    },
    {
-    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
-    "name": "France Inter",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 6,
+    "uuid": "f1d48470-3ac9-11ea-8dd7-52543be04c81",
+    "name": "WRN Rus",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 11,
+    "sessions": 1
+   },
+   {
+    "uuid": "5fb11f2a-8027-46ae-a2c9-5bfe5e0734a2",
+    "name": "Quran Recitation by Sheikh Muhammad Ayyub",
+    "language": "arabic",
+    "country": "KW",
+    "listen_s": 9,
+    "sessions": 1
+   },
+   {
+    "uuid": "c9773ed8-e9bd-4487-92a2-e8b1dbbaf891",
+    "name": "Cassiopeia Station (Наука)",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 8,
+    "sessions": 1
+   },
+   {
+    "uuid": "5bc3eec7-dd48-4b4b-831a-795f9179b14a",
+    "name": "101.ru Modern Talking",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 7,
+    "sessions": 1
+   },
+   {
+    "uuid": "26eb1c40-f314-4976-8969-a70d1fcce1fc",
+    "name": "Hala FM",
+    "language": "arabic",
+    "country": "OM",
+    "listen_s": 5,
     "sessions": 1
    },
    {
@@ -170,6 +282,14 @@
     "country": "RU",
     "listen_s": 3,
     "sessions": 1
+   },
+   {
+    "uuid": "df0ec465-dfcd-4cd4-a727-1ad34e1b4de0",
+    "name": "Радио Ретроклуб",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 3,
+    "sessions": 1
    }
   ],
   "7d": [
@@ -198,6 +318,14 @@
     "sessions": 5
    },
    {
+    "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
+    "name": "Радио «Комсомольская Правда» | КП Россия",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 926,
+    "sessions": 4
+   },
+   {
     "uuid": "b4fc1d10-6a5f-4b9b-9610-ea4f0e8befd0",
     "name": "ГУСЬ.Драм",
     "language": "",
@@ -214,14 +342,6 @@
     "sessions": 1
    },
    {
-    "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
-    "name": "Радио «Комсомольская Правда» | КП Россия",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 725,
-    "sessions": 2
-   },
-   {
     "uuid": "f760fce4-6d26-4203-9eb6-cf25e8799716",
     "name": "France Inter",
     "language": "french",
@@ -230,20 +350,20 @@
     "sessions": 2
    },
    {
+    "uuid": "4d259d0d-9d4a-4188-9a51-de723257488f",
+    "name": "RNE 1 - Zaragoza",
+    "language": "spanish",
+    "country": "ES",
+    "listen_s": 589,
+    "sessions": 3
+   },
+   {
     "uuid": "c1792128-4c6a-4fd6-8f16-4115607c0f1b",
     "name": "Retro-Ko Radio",
     "language": "english",
     "country": "JP",
     "listen_s": 541,
     "sessions": 1
-   },
-   {
-    "uuid": "4d259d0d-9d4a-4188-9a51-de723257488f",
-    "name": "RNE 1 - Zaragoza",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 520,
-    "sessions": 2
    },
    {
     "uuid": "edbb4c24-20ff-49a9-889e-7faeaa98c2cd",
@@ -294,6 +414,14 @@
     "sessions": 1
    },
    {
+    "uuid": "af55bae9-259a-11e9-a80b-52543be04c81",
+    "name": "Bassdrive AAC 56k",
+    "language": "english",
+    "country": "US",
+    "listen_s": 148,
+    "sessions": 2
+   },
+   {
     "uuid": "d7745446-4e0a-458b-8ded-fef6c5217bcf",
     "name": "WMQY 103.7 Smyrna, Tennessee",
     "language": "english",
@@ -307,14 +435,6 @@
     "language": "",
     "country": "RU",
     "listen_s": 113,
-    "sessions": 1
-   },
-   {
-    "uuid": "af55bae9-259a-11e9-a80b-52543be04c81",
-    "name": "Bassdrive AAC 56k",
-    "language": "english",
-    "country": "US",
-    "listen_s": 109,
     "sessions": 1
    },
    {
@@ -358,6 +478,14 @@
     "sessions": 1
    },
    {
+    "uuid": "6de596bd-2246-48c2-87bc-6346f442e647",
+    "name": "ABC Radio Wide Bay",
+    "language": "english",
+    "country": "AU",
+    "listen_s": 76,
+    "sessions": 1
+   },
+   {
     "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
     "name": "Misterio FM",
     "language": "spanish",
@@ -382,6 +510,14 @@
     "sessions": 1
    },
    {
+    "uuid": "961362ef-0601-11e8-ae97-52543be04c81",
+    "name": "Jazz Radio Gospel",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 62,
+    "sessions": 1
+   },
+   {
     "uuid": "e7153550-7311-4433-9cd2-74c7c24ec4b2",
     "name": "XFM Radio",
     "language": "",
@@ -395,6 +531,22 @@
     "language": "english",
     "country": "KZ",
     "listen_s": 60,
+    "sessions": 1
+   },
+   {
+    "uuid": "7a732ce1-be36-4527-888b-a281fecd2f32",
+    "name": "Frecuencia Arena 98.3",
+    "language": "spanish",
+    "country": "AR",
+    "listen_s": 60,
+    "sessions": 1
+   },
+   {
+    "uuid": "86b43010-44eb-4540-9352-d3fc6a2ba26d",
+    "name": "Радио РБЖ",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 55,
     "sessions": 1
    },
    {
@@ -462,6 +614,14 @@
     "sessions": 1
    },
    {
+    "uuid": "03a318f0-64b0-4808-b45e-254f1a131681",
+    "name": "ICI Première - Montreal, QC",
+    "language": "french",
+    "country": "CA",
+    "listen_s": 33,
+    "sessions": 1
+   },
+   {
     "uuid": "e237dbb0-8814-4ed9-9139-105ead401e1b",
     "name": "ABC 540kHz AM Longreach QLD Western Queensland Local Radio 20220701",
     "language": "english",
@@ -488,6 +648,14 @@
    {
     "uuid": "aa156046-76a3-43e7-b4e8-46761d7b4ce0",
     "name": "Radio Record - Russian Hits",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 29,
+    "sessions": 1
+   },
+   {
+    "uuid": "711f2e4e-90b0-4117-86dd-7905f0e1c27e",
+    "name": "Вести FM (AAC)",
     "language": "russian",
     "country": "RU",
     "listen_s": 29,
@@ -523,54 +691,6 @@
     "language": "english",
     "country": "US",
     "listen_s": 24,
-    "sessions": 1
-   },
-   {
-    "uuid": "9626276a-0601-11e8-ae97-52543be04c81",
-    "name": "KANU 91.5 \"Kansas Public Radio\" Lawrence, KS",
-    "language": "english",
-    "country": "US",
-    "listen_s": 23,
-    "sessions": 1
-   },
-   {
-    "uuid": "961d4dec-0601-11e8-ae97-52543be04c81",
-    "name": "Minnesota Public Radio Classical Music Stream",
-    "language": "english",
-    "country": "US",
-    "listen_s": 20,
-    "sessions": 1
-   },
-   {
-    "uuid": "96138f86-0601-11e8-ae97-52543be04c81",
-    "name": "Capital Public Radio Music (KXPR, KXSR, KXJS)",
-    "language": "english",
-    "country": "US",
-    "listen_s": 19,
-    "sessions": 1
-   },
-   {
-    "uuid": "574e5aed-ab6d-4e03-b3bc-a446d6eaba97",
-    "name": "Record Hard Bass",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 18,
-    "sessions": 1
-   },
-   {
-    "uuid": "2f19aa0a-302d-4d93-a95e-ea68969b8a4a",
-    "name": "Голос Бирмы",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 18,
-    "sessions": 1
-   },
-   {
-    "uuid": "953b845d-2313-4463-b9ab-9fba530080e0",
-    "name": "Muziekknallers",
-    "language": "",
-    "country": "NE",
-    "listen_s": 16,
     "sessions": 1
    }
   ]

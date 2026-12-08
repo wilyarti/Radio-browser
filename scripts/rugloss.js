@@ -725,8 +725,9 @@ window.RuGloss = function (o) {
             return;
         }
         const my = ++session;
+        const trG = (k, p, fb) => (window.I18N ? window.I18N.t(k, p, fb) : fb);
         state = 'loading';
-        msg = L.code + ' gloss: loading…';
+        msg = trG('gloss_loading', {code: L.code}, L.code + ' gloss: loading…');
         draw();
         try {
             await (loading || (loading = loadAssets((what, p) => {
@@ -753,7 +754,7 @@ window.RuGloss = function (o) {
         const g = o.snd.graph(true);
         if (!g || g.ctx.state !== 'running') {
             state = 'na';
-            msg = L.code + ' gloss: audio engine not running';
+            msg = trG('gloss_audio_off', {code: L.code}, L.code + ' gloss: audio engine not running');
             draw();
             return;
         }
@@ -761,7 +762,7 @@ window.RuGloss = function (o) {
             await g.ctx.audioWorklet.addModule(o.worklet);
         } catch (e) {
             state = 'error';
-            msg = L.code + ' gloss: capture failed';
+            msg = trG('gloss_capture_fail', {code: L.code}, L.code + ' gloss: capture failed');
             draw();
             return;
         }
@@ -939,7 +940,8 @@ window.RuGloss = function (o) {
         if (key === lastKey) return;
         lastKey = key;
         if (!cur) {
-            el.innerHTML = `<div class="glm">${L.code} gloss: listening…</div>`;
+            const trG = (k, p, fb) => (window.I18N ? window.I18N.t(k, p, fb) : fb);
+            el.innerHTML = `<div class="glm">${esc(trG('gloss_listening', {code: L.code}, L.code + ' gloss: listening…'))}</div>`;
             return;
         }
         const sentHtml = s => `<div class="gll sent">${s.words.map(w => `<span class="gw${w.g ? '' : ' unk'}${w.rank >= 2000 ? ' rare' : ''}"><b>${esc(w.w)}</b>${w.py ? `<i class="py">${esc(w.py)}</i>` : ''}<i>${w.g ? esc(w.g) : '&nbsp;'}</i></span>`).join('')}</div>`;
@@ -986,8 +988,9 @@ window.RuGloss = function (o) {
         const key = nl + ':' + last.map(l => l.map(w => w.w + '|' + w.g).join(' ')).join('/') + (curOn ? cur.id : '');
         if (key === lastKey) return;
         lastKey = key;
+        const trG = (k, p, fb) => (window.I18N ? window.I18N.t(k, p, fb) : fb);
         el.innerHTML = last.length ? last.map(l => `<div class="gll">${l.map(w => `<span class="gw${w === cur && curOn ? ' cur' : ''}${w.g ? '' : ' unk'}${w.rank >= 2000 ? ' rare' : ''}"><b>${esc(w.w)}</b>${w.py ? `<i class="py">${esc(w.py)}</i>` : ''}<i>${w.g ? esc(w.g) : '&nbsp;'}</i></span>`).join('')}</div>`).join('')
-            : `<div class="glm">${L.code} gloss: listening…</div>`;
+            : `<div class="glm">${esc(trG('gloss_listening', {code: L.code}, L.code + ' gloss: listening…'))}</div>`;
     }
 
     function draw() {
@@ -1036,7 +1039,8 @@ window.RuGloss = function (o) {
         }
         if (st.cors === 'unknown') {
             stop('checking');
-            msg = L.code + ' gloss: checking whether this station can be analysed…';
+            const trG = (k, p, fb) => (window.I18N ? window.I18N.t(k, p, fb) : fb);
+            msg = trG('gloss_checking', {code: L.code}, L.code + ' gloss: checking whether this station can be analysed…');
             draw();
             return;
         }

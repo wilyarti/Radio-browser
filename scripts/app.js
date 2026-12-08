@@ -3801,7 +3801,7 @@ if (/[?&]fresh=/.test(location.search)) try {
             if (seq !== playSeq) return;
             if (err.name === 'NotAllowedError') {
                 core.pause();
-                $$('#np').textContent = '▶ tap play to start (browser blocked autoplay)';
+                $$('#np').textContent = '▶ ' + tr('tap_play_autoplay');
             }
             /* other rejections are followed by an 'error' event, classified there */
         });
@@ -3908,10 +3908,10 @@ if (/[?&]fresh=/.test(location.search)) try {
             playing = st.state === 'stopped' ? -1 : st.id;
             const i = st.id,
                 q = st.len > 1 && st.pos >= 0 ? ` · ${st.pos + 1}/${st.len}${st.label ? ' ' + st.label : ''}` : '';
-            $$('#np').textContent = st.state === 'stopped' ? '' : st.state === 'playing' ? '♪ Playing' + q
-                : st.state === 'loading' ? '… Connecting' + q : st.state === 'paused' ? '❚❚ Paused' + q
-                    : st.state === 'retrying' ? `⟳ ${ERRTXT[st.err] || 'reconnecting'}, retrying in ${Math.round(st.retryIn / 1000)} s`
-                        : `⚠ ${ERRTXT[st.err] || 'failed'}${RadioCore.SKIPPABLE.has(st.err) ? ', skipping' : ''}`;
+            $$('#np').textContent = st.state === 'stopped' ? '' : st.state === 'playing' ? '♪ ' + tr('playing_status') + q
+                : st.state === 'loading' ? '… ' + tr('connecting_status') + q : st.state === 'paused' ? '❚❚ ' + tr('paused_status') + q
+                    : st.state === 'retrying' ? '⟳ ' + tr('retrying_in', {err: errTxt(st.err), s: Math.round(st.retryIn / 1000)})
+                        : '⚠ ' + (RadioCore.SKIPPABLE.has(st.err) ? tr('skipping_suffix', {err: errTxt(st.err)}) : errTxt(st.err));
             drawPlayer(st);
             $$('#npc').style.display = st.state === 'stopped' ? 'none' : '';
             $$('#nptog').textContent = st.state === 'playing' || st.state === 'loading' || st.state === 'retrying' ? '❚❚' : '▶';
@@ -3920,7 +3920,7 @@ if (/[?&]fresh=/.test(location.search)) try {
             drawRgBtn();
             if (rg) rg.update();
             const b = $('#bplay');
-            if (b && sel >= 0 && $$('#title').textContent === names[sel]) b.textContent = playing === sel && st.state !== 'paused' ? '■ Stop' : '▶ Play';
+            if (b && sel >= 0 && $$('#title').textContent === names[sel]) b.textContent = playing === sel && st.state !== 'paused' ? '■ ' + tr('stop') : '▶ ' + tr('play');
             if ('mediaSession' in navigator) {
                 const ms = navigator.mediaSession;
                 if (st.state !== 'stopped' && (!ms.metadata || ms.metadata.title !== names[i])) ms.metadata = new MediaMetadata({
@@ -4233,7 +4233,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         }
         if (!pref) {
             hits = [];
-            $$('#meta').textContent = `Ranks stations by how they sound (voice, noise, compression, pauses), not by tags. Listen a while to a CORS-enabled https station so its sound can be measured. ${pool.size} stations profiled so far.`;
+            $$('#meta').textContent = tr('suggested_empty', {n: pool.size});
             $$('#list').innerHTML = '';
             openSheet();
             draw();
@@ -4249,8 +4249,8 @@ if (/[?&]fresh=/.test(location.search)) try {
         hits = out.slice(0, 40);
         hitSet = new Set(hits.map(h => h.i));
         setSource(hits.map(h => h.i), 'suggested');
-        $$('#meta').textContent = `sound match from ${Object.values(stats.stations).filter(r => r.p).length} of your stations · ${pool.size} stations profiled · independent of tags`;
-        $$('#list').innerHTML = hits.map(h => rowHTML(h.i, `<span class="pill">${h.why} · sound ${Math.round(Math.max(0, h.s) * 100)}%</span>`)).join('');
+        $$('#meta').textContent = tr('suggested_meta', {k: Object.values(stats.stations).filter(r => r.p).length, n: pool.size});
+        $$('#list').innerHTML = hits.map(h => rowHTML(h.i, `<span class="pill">${h.why} · ${Math.round(Math.max(0, h.s) * 100)}%</span>`)).join('');
         openSheet();
         const f = hits.find(h => onmap(h.i));
         if (f) centerOn(f.i, Math.max(sc, 1500));
@@ -4265,20 +4265,20 @@ if (/[?&]fresh=/.test(location.search)) try {
         const i = coreRef ? coreRef.state.id : -1;
         const v = i >= 0 && coreRef.state.state !== 'stopped' ? stationProfile(i) : null;
         if (!v) {
-            const why = i >= 0 && coreRef.state.state !== 'stopped' && snd && snd.enabled() ? (audio === elX ? 'measuring sound…' : '') : '';
-            el.innerHTML = why ? `<span class="sbn">${why}</span>` : '';
+            const why = i >= 0 && coreRef.state.state !== 'stopped' && snd && snd.enabled() ? (audio === elX ? tr('measuring_sound') : '') : '';
+            el.innerHTML = why ? `<span class="sbn">${esc(why)}</span>` : '';
             return;
         }
         const z = n => v[SNDF.indexOf(n)] / 64, D = n => deq(v, SNDF.indexOf(n));
         const warm = 0.5 - 0.22 * (z('centroid') + z('tilt')),
             noise = 0.5 + 0.18 * (z('floor') + z('hiss') + Math.max(0, z('hum'))) - 0.18 * z('snr');
         const space = Math.min(1, D('silence') * 2.2 + D('p_long') / 12),
-            live = sess && sess.i === i && snd.active() ? ' <span class="sbn">● live</span>' : '';
+            live = sess && sess.i === i && snd.active() ? ` <span class="sbn">● ${esc(tr('live'))}</span>` : '';
         el.innerHTML = bar(warm, 'warm', `spectral tilt ${D('tilt').toFixed(1)} dB/oct, centroid ${Math.round(2 ** D('centroid'))} Hz`)
             + bar(noise, 'noise', `floor ${D('floor').toFixed(0)} dBFS, SNR ${D('snr').toFixed(0)} dB, hiss ${D('hiss').toFixed(0)} dBFS, hum ${D('hum').toFixed(1)} dB`)
             + bar(space, 'space', `silence ${Math.round(D('silence') * 100)}%, long pauses ${D('p_long').toFixed(1)}/min, music bed ${Math.round(D('busy') * 100)}%`)
-            + `<span class="sbn" title="clean voice: clear, isolated speech">🎙 ${Math.round(cleanOf(v) * 100)}%</span>`
-            + `<span class="sbn">${Math.round(Math.max(0, Math.min(1, D('speech'))) * 100)}% speech · ${(D('bw')).toFixed(0)} kHz</span>` + live;
+            + `<span class="sbn" title="${esc(tr('clean_voice'))}">🎙 ${Math.round(cleanOf(v) * 100)}%</span>`
+            + `<span class="sbn">${Math.round(Math.max(0, Math.min(1, D('speech'))) * 100)}% · ${(D('bw')).toFixed(0)} kHz</span>` + live;
     }
 
 // persistent storage: ask on launch, again after the first favourite / first long listen (Chrome grants on engagement)
@@ -4286,7 +4286,7 @@ if (/[?&]fresh=/.test(location.search)) try {
 
     async function askPersist(why) {
         if (window.RMApp) {
-            stoState = 'app storage, kept until the app is uninstalled';
+            stoState = 'app';
             return drawSettingsExtra();
         }   // a WebView never evicts it
         try {
@@ -4307,9 +4307,9 @@ if (/[?&]fresh=/.test(location.search)) try {
 // ---------- Settings: its own panel (top right ⚙). Every setting and every settings/data control lives here, nowhere else ----------
     const CREDITS_ALL = `RU/ES/KO/ZH gloss credits: speech recognition <a href="https://k2-fsa.github.io/sherpa/onnx/" target="_blank" rel="noopener">sherpa-onnx</a> WASM SIMD for Russian, Spanish, Korean and Chinese; Russian: <a href="https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16" target="_blank" rel="noopener">streaming Zipformer small-ru int8</a> from <a href="https://huggingface.co/alphacep/vosk-model-small-streaming-ru" target="_blank" rel="noopener">Alpha Cephei vosk-model-small-streaming-ru</a> (Apache-2.0); Spanish: <a href="https://huggingface.co/Banafo/Kroko-ASR" target="_blank" rel="noopener">Kroko ASR</a> Spanish community streaming Zipformer int8 (CC BY-SA); Korean: <a href="https://huggingface.co/kangkyu/icefall-asr-ko-streaming-zipformer-72m" target="_blank" rel="noopener">icefall Korean Zipformer 72M</a> (Apache-2.0); Chinese: sherpa-onnx streaming Zipformer multi-zh-hans int8 (Apache-2.0); English glosses <a href="https://en.openrussian.org/" target="_blank" rel="noopener">OpenRussian.org</a> (CC BY-SA 4.0); word forms <a href="https://opencorpora.org/" target="_blank" rel="noopener">OpenCorpora</a> via pymorphy (CC BY-SA); word frequency <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (CC BY-SA 4.0); Spanish and Korean glosses <a href="https://kaikki.org/" target="_blank" rel="noopener">kaikki.org</a> / Wiktionary (CC BY-SA 4.0); Chinese glosses and pinyin <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener">CC-CEDICT</a> (CC BY-SA 4.0).`;
     const CREDITS = PLAY ? CREDITS_ALL.replace('RU/ES/KO/ZH', 'RU/KO/ZH').replace('Russian, Spanish, Korean and Chinese', 'Russian, Korean and Chinese').replace(/Spanish: <a [^>]*>Kroko ASR<\/a>[^;]*; /, '').replace('Spanish and Korean glosses', 'Korean glosses') : CREDITS_ALL;
-    const dbtn = (id, label, key, cls = '') => `<button type="button" id="${id}" class="${cls}" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${(IB[key].match(/<svg[^>]*>(.*)<\/svg>/) || [])[1] || ''}</svg>${label}</button>`;
+    const dbtn = (id, label, key, cls = '') => `<button type="button" id="${id}" class="${cls}" aria-label="${esc(label)}" title="${esc(label)}"><svg viewBox="0 0 24 24" aria-hidden="true">${(IB[key].match(/<svg[^>]*>(.*)<\/svg>/) || [])[1] || ''}</svg>${esc(label)}</button>`;
 // ---------- About & Legal: static pages shown over the page (an iframe), so playback never stops; they also work offline ----------
-    const LEGAL_PAGES = [['privacy.html', 'Privacy Policy'], ['terms.html', 'Terms of Use'], ['warranty.html', 'Warranty disclaimer'], ['licenses.html', 'Open-source licences']];
+    const LEGAL_PAGES = [['privacy.html', 'privacy_policy'], ['terms.html', 'terms_of_use'], ['warranty.html', 'warranty_disclaimer'], ['licenses.html', 'open_source_licences']];
 
     function openLegal(page, title) {
         closeLegal();
@@ -4317,7 +4317,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         o.id = 'legalov';
         o.setAttribute('role', 'dialog');
         o.setAttribute('aria-label', title);
-        o.innerHTML = `<div class="lgbar"><button type="button" id="lgback" aria-label="Close">&larr; Back</button><span>${esc(title)}</span></div><iframe title="${esc(title)}" src="${esc(page)}?embed=1"></iframe>`;
+        o.innerHTML = `<div class="lgbar"><button type="button" id="lgback" aria-label="${esc(tr('close'))}">&larr; ${esc(tr('back'))}</button><span>${esc(title)}</span></div><iframe title="${esc(title)}" src="${esc(page)}?embed=1"></iframe>`;
         document.body.appendChild(o);
         o.querySelector('#lgback').addEventListener('click', closeLegal);
     }
@@ -4354,14 +4354,14 @@ if (/[?&]fresh=/.test(location.search)) try {
         const langSection = window.I18N ? `<div class="setsec"><h3>${esc(tr('language_label'))}</h3><div class="setrow"><div class="sl">${esc(tr('language_label'))}</div><select id="setlang" aria-label="${esc(tr('language_label'))}" style="background:#11141b;color:#e8ebf1;border:1px solid #2a303c;border-radius:8px;padding:6px 10px;font:inherit">${langOpts}</select></div></div>` : '';
         $$('#list').innerHTML =
             langSection
-            + `<div class="setsec"><h3>${esc(tr('word_glosses'))}</h3><div class="setrow"><div class="sl">Gloss button shows on<small id="setrg"></small></div><button type="button" class="sw" id="setrgb" data-set="rgany"></button></div><div class="setrow"><div class="sl">Auto-download transcripts<small id="settx"></small></div><button type="button" class="sw" id="settxb" data-set="txauto" aria-label="Auto-download transcripts"></button></div></div>`
-            + `<div class="setsec"><h3>${esc(tr('sound'))}</h3><div class="setrow"><div class="sl">Sound analysis<small id="setsnd"></small></div><button type="button" class="sw" id="setsndb" data-set="snd"></button></div></div>`
-            + `<div class="setsec"><h3>${esc(tr('storage'))}</h3><div class="setrow"><div class="sl">Persistent storage<small id="setsto"></small></div><button type="button" id="setstob" data-set="persist">Request</button></div></div>`
-            + `<div class="setsec"><h3>${esc(tr('your_data'))}</h3><div class="sub" style="padding:0 0 4px">${n} station${n === 1 ? '' : 's'} in history · ${hearts} ♥ · stored only on this device</div><div class="setdata">`
+            + `<div class="setsec"><h3>${esc(tr('word_glosses'))}</h3><div class="setrow"><div class="sl">${esc(tr('gloss_shows_on'))}<small id="setrg"></small></div><button type="button" class="sw" id="setrgb" data-set="rgany"></button></div><div class="setrow"><div class="sl">${esc(tr('auto_download_tx'))}<small id="settx"></small></div><button type="button" class="sw" id="settxb" data-set="txauto" aria-label="${esc(tr('auto_download_tx'))}"></button></div></div>`
+            + `<div class="setsec"><h3>${esc(tr('sound'))}</h3><div class="setrow"><div class="sl">${esc(tr('sound_analysis'))}<small id="setsnd"></small></div><button type="button" class="sw" id="setsndb" data-set="snd"></button></div></div>`
+            + `<div class="setsec"><h3>${esc(tr('storage'))}</h3><div class="setrow"><div class="sl">${esc(tr('persistent_storage'))}<small id="setsto"></small></div><button type="button" id="setstob" data-set="persist">${esc(tr('request'))}</button></div></div>`
+            + `<div class="setsec"><h3>${esc(tr('your_data'))}</h3><div class="sub" style="padding:0 0 4px">${esc(tr('your_data_meta', {n, h: hearts}))}</div><div class="setdata">`
             + dbtn('bexp', tr('export_backup'), 'bexp') + dbtn('bimp', tr('import_backup'), 'bimp') + dbtn('blog', tr('export_log'), 'blog') + dbtn('brst', tr('reset_history'), 'brst', 'danger') + `</div></div>`
-            + `<div class="setsec"><h3>${esc(tr('about_legal'))}</h3><div class="sub" style="padding:0 0 8px">Radio Map · ${window.RMApp && RMApp.version ? 'app ' + esc(String(RMApp.version())) + ' · site build ' : 'build '}${esc(window.RM_V || 'dev')}${appSite() ? ' (' + esc(appSite()) + ')' : ''} · ${N.toLocaleString()} stations · ${esc(backendName)}<br>Made by Zero Ultra Pty Ltd (zeroultra.io) · BSD 2-Clause</div>`
-            + `<div class="setlegal">${LEGAL_PAGES.map(p => `<a href="${p[0]}" data-legal="${p[0]}" data-title="${esc(p[1])}">${esc(p[1])}</a>`).join('')}</div></div>`
-            + `<div class="setcred">Speech gloss credits: ${CREDITS}</div>`
+            + `<div class="setsec"><h3>${esc(tr('about_legal'))}</h3><div class="sub" style="padding:0 0 8px">Radio Map · ${window.RMApp && RMApp.version ? 'app ' + esc(String(RMApp.version())) + ' · site build ' : 'build '}${esc(window.RM_V || 'dev')}${appSite() ? ' (' + esc(appSite()) + ')' : ''} · ${esc(tr('stations_count', {n: N.toLocaleString()}))} · ${esc(backendName)}<br>Made by Zero Ultra Pty Ltd (zeroultra.io) · BSD 2-Clause</div>`
+            + `<div class="setlegal">${LEGAL_PAGES.map(p => `<a href="${p[0]}" data-legal="${p[0]}" data-title="${esc(tr(p[1]))}">${esc(tr(p[1]))}</a>`).join('')}</div></div>`
+            + `<div class="setcred">${CREDITS}</div>`
             + (DONATE_SHOWN ? `<div class="setsupport"><a href="${esc(DONATE_URL)}" target="_blank" rel="noopener noreferrer">${esc(tr('support_project'))}</a></div>` : '');
         const sl = $('#setlang');
         if (sl && window.I18N) {
@@ -4382,30 +4382,34 @@ if (/[?&]fresh=/.test(location.search)) try {
             const t = $('#settx'), tb = $('#settxb');
             if (t && tb) {
                 const on = txAutoOn();
-                t.textContent = on ? 'Saves a UTF-8 text file when you turn glosses off' : 'Off: nothing is downloaded when you turn glosses off';
-                tb.textContent = on ? 'On' : 'Off';
+                t.textContent = tr(on ? 'tx_on_desc' : 'tx_off_desc');
+                tb.textContent = tr(on ? 'on' : 'off');
                 tb.classList.toggle('on', on);
                 tb.setAttribute('aria-pressed', on ? 'true' : 'false');
                 tb.disabled = !rg;
             }
         }
         if (g) {
-            g.textContent = rg ? (rgAny() ? 'Every station' : GL_NAMES + ' stations only') : 'Word glosses are not supported in this browser';
+            g.textContent = rg ? (rgAny() ? tr('every_station') : tr('lang_stations_only', {langs: GL_NAMES})) : tr('gloss_unsupported');
             const gb = $('#setrgb');
-            gb.textContent = rg ? (rgAny() ? 'All' : GL_CODES) : 'n/a';
+            gb.textContent = rg ? (rgAny() ? tr('all') : GL_CODES) : 'n/a';
             gb.disabled = !rg;
             gb.classList.toggle('on', !!rg && rgAny());
         }
         if (a) {
-            a.textContent = stoState + (stoState === 'best-effort' ? ' (the browser may clear it; Export backup saves everything)' : '');
+            a.textContent = stoState === 'persistent' ? tr('sto_persistent')
+                : stoState === 'best-effort' ? tr('sto_best_effort')
+                    : stoState === 'unsupported' ? tr('sto_unsupported')
+                        : stoState === 'app' || stoState.startsWith('app') ? tr('sto_app')
+                            : stoState;
             const pb = $('#setstob');
             pb.style.display = stoState === 'persistent' || stoState === 'unsupported' || stoState.startsWith('app') ? 'none' : '';
         }
         if (b) {
             const k = Object.values(stats.stations).filter(r => r.p).length, c = snd ? Object.values(snd.cache) : [],
                 sb = $('#setsndb');
-            b.textContent = snd && snd.supported ? `${k} stations profiled · ${c.filter(x => x === 1).length}/${c.length} streams allow it · also drives the visualiser` : 'Not supported in this browser';
-            sb.textContent = snd && snd.enabled() ? 'On' : 'Off';
+            b.textContent = snd && snd.supported ? tr('sound_analysis_desc', {k, ok: c.filter(x => x === 1).length, tot: c.length}) : tr('not_supported_browser');
+            sb.textContent = tr(snd && snd.enabled() ? 'on' : 'off');
             sb.disabled = !(snd && snd.supported);
             sb.classList.toggle('on', !!(snd && snd.enabled()));
             sb.setAttribute('aria-pressed', snd && snd.enabled() ? 'true' : 'false');
@@ -5105,11 +5109,13 @@ if (/[?&]fresh=/.test(location.search)) try {
     }
 
 // legend
-    $$('#legend').innerHTML = '<div id="lgt">Legend ▾</div>' + GROUPS.map((g, k) => `<div class="lg" data-g="${k}"><span class="dot" style="background:${PAL[k % PAL.length]}"></span>${esc(g)}</div>`).join('') + `<div class="lg" data-g="255"><span class="dot" style="background:${GREY}"></span>other</div>`;
+    $$('#legend').innerHTML = `<div id="lgt">${esc(tr('legend'))} ▾</div>` + GROUPS.map((g, k) => `<div class="lg" data-g="${k}"><span class="dot" style="background:${PAL[k % PAL.length]}"></span>${esc(g)}</div>`).join('') + `<div class="lg" data-g="255"><span class="dot" style="background:${GREY}"></span>${esc(tr('other'))}</div>`;
     $$('#legend').classList.add('hide');
     $$('#legend').addEventListener('click', e => {
         if (e.target.id === 'lgt') {
             $$('#legend').classList.toggle('hide');
+            const open = !$$('#legend').classList.contains('hide');
+            $$('#lgt').textContent = tr('legend') + (open ? ' ▴' : ' ▾');
             return;
         }
         const l = e.target.closest('.lg');
@@ -5119,6 +5125,24 @@ if (/[?&]fresh=/.test(location.search)) try {
         l.classList.toggle('off');
         draw();
     });
+    onLangChangeExtra = () => {
+        pickCounts = null;
+        drawQF();
+        status();
+        drawNpHeart();
+        drawSnd();
+        if (coreRef && coreRef.state) {
+            const st = coreRef.state;
+            drawPlayer(st);
+            const q = st.len > 1 && st.pos >= 0 ? ` · ${st.pos + 1}/${st.len}${st.label ? ' ' + st.label : ''}` : '';
+            $$('#np').textContent = st.state === 'stopped' ? '' : st.state === 'playing' ? '♪ ' + tr('playing_status') + q
+                : st.state === 'loading' ? '… ' + tr('connecting_status') + q : st.state === 'paused' ? '❚❚ ' + tr('paused_status') + q
+                    : st.state === 'retrying' ? '⟳ ' + tr('retrying_in', {err: errTxt(st.err), s: Math.round(st.retryIn / 1000)})
+                        : '⚠ ' + (RadioCore.SKIPPABLE.has(st.err) ? tr('skipping_suffix', {err: errTxt(st.err)}) : errTxt(st.err));
+        }
+        if (typeof lastView === 'function' && lastView) lastView(true);
+        else if (sel >= 0) selectStation(sel, false);
+    };
 
     addEventListener('resize', fit);
     fit();
@@ -5347,13 +5371,14 @@ if (/[?&]fresh=/.test(location.search)) try {
     el.textContent = '';
     const m = document.createElement('div');
     m.style.color = '#f66';
-    m.textContent = 'Failed to load: ' + (err && err.message || err);
+    const trErr = (k, p, fb) => (window.I18N ? window.I18N.t(k, p, fb) : fb);
+    m.textContent = trErr('failed_to_load', {err: err && err.message || err}, 'Failed to load: ' + (err && err.message || err));
     const b = document.createElement('button');
-    b.textContent = 'Reload';
+    b.textContent = trErr('reload', 'Reload');
     b.style.cssText = 'font:inherit;padding:10px 26px;border-radius:8px;border:0;background:#ffb84d;color:#000;cursor:pointer';
     b.onclick = () => rmRepair('init failed: ' + (err && err.message));
     const h = document.createElement('div');
     h.style.cssText = 'opacity:.7;font-size:13px';
-    h.textContent = 'Reload fetches a fresh copy of the app. Your history and favourites stay on this device.';
+    h.textContent = trErr('reload_hint', 'Reload fetches a fresh copy of the app. Your history and favourites stay on this device.');
     el.append(m, b, h);
 });

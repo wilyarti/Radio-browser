@@ -1222,3 +1222,35 @@ body.vis #legend {
     background: var(--bg);
     color: var(--dim)
 }
+
+/* RTL layout adjustments (e.g. Arabic) */
+html[dir="rtl"] #nav {
+    right: auto;
+    left: 10px
+}
+
+html[dir="rtl"] #status {
+    right: auto;
+    left: 10px;
+    text-align: left
+}
+
+html[dir="rtl"] #mmap,
+html[dir="rtl"] #legend {
+    left: auto;
+    right: 10px
+}
+
+html[dir="rtl"] #art i {
+    right: auto;
+    left: 3px
+}
+
+html[dir="rtl"] #npc {
+    direction: ltr
+}
+
+html[dir="rtl"] #gl {
+    direction: ltr
+}
+

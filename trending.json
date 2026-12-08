@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T05:04:11Z",
+ "generated": "2026-12-08T16:46:08Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -8,80 +8,24 @@
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 4345,
-    "sessions": 7
+    "listen_s": 1931,
+    "sessions": 5
    },
    {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 3012,
-    "sessions": 3
-   },
-   {
-    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
-    "name": "France Inter",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 873,
-    "sessions": 5
-   },
-   {
-    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
-    "name": "Radio Armisa",
-    "language": "english",
-    "country": "IT",
-    "listen_s": 496,
-    "sessions": 4
-   },
-   {
-    "uuid": "becb9341-6e9f-47c7-a7f6-7ecfc449b320",
-    "name": "SOULLESS",
-    "language": "english",
-    "country": "UA",
-    "listen_s": 317,
-    "sessions": 1
-   },
-   {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 263,
-    "sessions": 5
-   },
-   {
-    "uuid": "e23a948f-b571-49be-85a2-4f6df822fc00",
-    "name": "Европа плюс",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 240,
-    "sessions": 1
-   },
-   {
-    "uuid": "af55bae9-259a-11e9-a80b-52543be04c81",
-    "name": "Bassdrive AAC 56k",
-    "language": "english",
-    "country": "US",
-    "listen_s": 225,
+    "listen_s": 1445,
     "sessions": 2
-   },
-   {
-    "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
-    "name": "Classic Vinyl HD",
-    "language": "english",
-    "country": "US",
-    "listen_s": 202,
-    "sessions": 3
    },
    {
     "uuid": "ba4fb8a4-ae15-4100-9de3-ca9bfcb800f8",
     "name": "Mundo Oculto - PlexusRadio.com",
     "language": "english",
     "country": "ES",
-    "listen_s": 194,
-    "sessions": 3
+    "listen_s": 188,
+    "sessions": 2
    },
    {
     "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
@@ -100,27 +44,11 @@
     "sessions": 1
    },
    {
-    "uuid": "ae34a504-b882-409d-8040-7a9cb9ec2329",
-    "name": "Virgin Radio Rock Ballads",
-    "language": "italian",
-    "country": "IT",
-    "listen_s": 127,
-    "sessions": 1
-   },
-   {
     "uuid": "004410a2-5bd5-4402-9dbb-80955daad24e",
     "name": "AFTERMATH.FM",
     "language": "english",
     "country": "US",
     "listen_s": 110,
-    "sessions": 1
-   },
-   {
-    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
-    "name": "ГУСЬ.Фонк",
-    "language": "",
-    "country": "RU",
-    "listen_s": 97,
     "sessions": 1
    },
    {
@@ -132,11 +60,11 @@
     "sessions": 1
    },
    {
-    "uuid": "a3cfc26f-09ec-405b-b2ba-76354cc5f912",
-    "name": "Phonkio Radio",
-    "language": "",
-    "country": "BR",
-    "listen_s": 68,
+    "uuid": "becb9341-6e9f-47c7-a7f6-7ecfc449b320",
+    "name": "SOULLESS",
+    "language": "english",
+    "country": "UA",
+    "listen_s": 69,
     "sessions": 1
    },
    {
@@ -144,40 +72,16 @@
     "name": "Radio Caprice - Liquid Funk",
     "language": "",
     "country": "RU",
-    "listen_s": 68,
-    "sessions": 3
+    "listen_s": 60,
+    "sessions": 2
    },
    {
-    "uuid": "129fe683-26b4-4c7b-977b-b894b47191f1",
-    "name": "NOTICIAS Y DEPORTES 1330 (Los Ángeles) - 1330 AM - KWKW - Lotus Communications -",
-    "language": "spanish",
-    "country": "MX",
+    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
+    "name": "France Inter",
+    "language": "french",
+    "country": "FR",
     "listen_s": 55,
-    "sessions": 1
-   },
-   {
-    "uuid": "962a8d6a-0601-11e8-ae97-52543be04c81",
-    "name": "1.FM - Dubstep Forward Radio",
-    "language": "english",
-    "country": "CH",
-    "listen_s": 55,
-    "sessions": 1
-   },
-   {
-    "uuid": "eb5436ae-dcad-4544-b99a-1013ab309b2a",
-    "name": "SUARA SALIRA",
-    "language": "english",
-    "country": "ID",
-    "listen_s": 53,
-    "sessions": 1
-   },
-   {
-    "uuid": "4e033b13-e63e-4e25-b152-34d4ca980dea",
-    "name": "ABC Radio Tropical North",
-    "language": "english",
-    "country": "AU",
-    "listen_s": 45,
-    "sessions": 1
+    "sessions": 2
    },
    {
     "uuid": "598c4d0e-6b06-43fb-bff4-717c591213a9",
@@ -188,76 +92,20 @@
     "sessions": 1
    },
    {
-    "uuid": "14b0fe6c-eddf-411a-8cee-3c100da950fc",
-    "name": "Radio Caprice - Drum 'n' Bass [2]",
-    "language": "",
-    "country": "RU",
-    "listen_s": 40,
-    "sessions": 1
-   },
-   {
-    "uuid": "f760fce4-6d26-4203-9eb6-cf25e8799716",
-    "name": "France Inter",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 32,
-    "sessions": 1
-   },
-   {
-    "uuid": "e91f98e4-35af-4342-899f-9bcacb6482ad",
-    "name": "Infowars - Alex Jones [Talk Stream Live]",
+    "uuid": "af55bae9-259a-11e9-a80b-52543be04c81",
+    "name": "Bassdrive AAC 56k",
     "language": "english",
     "country": "US",
-    "listen_s": 32,
+    "listen_s": 29,
     "sessions": 1
    },
    {
-    "uuid": "76e73343-0191-43e7-b752-98c228d33f7f",
-    "name": "Радио Спутник Санкт-Петербург 91.5 FM",
-    "language": "russian",
-    "country": "RU",
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
     "listen_s": 24,
-    "sessions": 1
-   },
-   {
-    "uuid": "4ee5a87d-e445-4ce2-8cad-da534e8be10b",
-    "name": "Phonk Nation Radio",
-    "language": "english",
-    "country": "CZ",
-    "listen_s": 24,
-    "sessions": 1
-   },
-   {
-    "uuid": "eeebf3a9-34b7-49d0-8d6f-b270d8a7e775",
-    "name": "Радио RDTK",
-    "language": "russian",
-    "country": "LT",
-    "listen_s": 20,
-    "sessions": 1
-   },
-   {
-    "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
-    "name": "Радио «Комсомольская Правда» | КП Россия",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 17,
-    "sessions": 1
-   },
-   {
-    "uuid": "fd04e1de-3b9c-4b22-ac13-f1ef48a65d94",
-    "name": "TokFM",
-    "language": "polish",
-    "country": "PL",
-    "listen_s": 16,
-    "sessions": 1
-   },
-   {
-    "uuid": "c70e692b-c258-11ea-ab49-52543be04c81",
-    "name": "ATB RADIO",
-    "language": "spanish",
-    "country": "",
-    "listen_s": 14,
-    "sessions": 1
+    "sessions": 2
    },
    {
     "uuid": "c055fc23-49fb-42a2-a84b-992081fb4ee3",
@@ -265,38 +113,6 @@
     "language": "english",
     "country": "US",
     "listen_s": 13,
-    "sessions": 1
-   },
-   {
-    "uuid": "d2a92f65-21be-4d37-a696-a1548aa9fac8",
-    "name": "The Engineered Network",
-    "language": "english",
-    "country": "AU",
-    "listen_s": 12,
-    "sessions": 1
-   },
-   {
-    "uuid": "d9912fbe-d647-46ca-a702-68007d754b2b",
-    "name": "DOPEPHONK - atomicradio",
-    "language": "english",
-    "country": "DE",
-    "listen_s": 12,
-    "sessions": 1
-   },
-   {
-    "uuid": "cb13bee5-314a-44c7-a2df-752888696fc1",
-    "name": "Вести ФМ Нижний Новгород 98.6 FM",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 11,
-    "sessions": 1
-   },
-   {
-    "uuid": "a00fbcc2-d8e8-40df-a840-e7716a36882d",
-    "name": "Biloela 4BRZ 89.7MHz FM The Breeze Central Queensland",
-    "language": "english",
-    "country": "AU",
-    "listen_s": 11,
     "sessions": 1
    },
    {
@@ -308,30 +124,6 @@
     "sessions": 1
    },
    {
-    "uuid": "86c81313-d206-4b58-b7e5-b2eded7e1be7",
-    "name": "Комсомольская Правда Нижний Новгород 92.8 FM",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 8,
-    "sessions": 1
-   },
-   {
-    "uuid": "a98306d0-3fdc-4664-a786-36dff905d29e",
-    "name": "Вести ФМ Липецк 90.3 FM",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 7,
-    "sessions": 1
-   },
-   {
-    "uuid": "165eab56-4a14-11e9-a4d7-52543be04c81",
-    "name": "DFM Дискач 90-х",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 7,
-    "sessions": 1
-   },
-   {
     "uuid": "824233d6-33af-4140-9c7a-d5353cc9d1ee",
     "name": "Rense Radio (https) (surfernetwork.com)",
     "language": "english",
@@ -340,11 +132,11 @@
     "sessions": 1
    },
    {
-    "uuid": "65fca3a8-9996-4b35-a05b-3521edb502f3",
-    "name": "4K1G 107.1FM TATSICM Indigenous Community Radio Townsville",
+    "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
+    "name": "Classic Vinyl HD",
     "language": "english",
-    "country": "AU",
-    "listen_s": 6,
+    "country": "US",
+    "listen_s": 7,
     "sessions": 1
    },
    {
@@ -352,14 +144,6 @@
     "name": "Radio Fulbe FM 102.6 Dakar",
     "language": "",
     "country": "SN",
-    "listen_s": 6,
-    "sessions": 1
-   },
-   {
-    "uuid": "9613f1f2-0601-11e8-ae97-52543be04c81",
-    "name": "Generations Funk",
-    "language": "french",
-    "country": "FR",
     "listen_s": 6,
     "sessions": 1
    },
@@ -372,35 +156,35 @@
     "sessions": 1
    },
    {
-    "uuid": "8eaf4766-88b9-4349-b92a-c9900db045db",
-    "name": "ABC Radio Coffs Coast",
+    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
+    "name": "Radio Armisa",
     "language": "english",
-    "country": "AU",
-    "listen_s": 5,
-    "sessions": 1
-   },
-   {
-    "uuid": "a3ece069-57ae-462a-872e-70bb16198f11",
-    "name": "Комсомольская Правда Владимир 104.3 FM",
-    "language": "russian",
-    "country": "RU",
+    "country": "IT",
     "listen_s": 4,
     "sessions": 1
    },
    {
-    "uuid": "2154d4c3-e357-4c94-93eb-4e38bff1ac49",
-    "name": "ABC Radio Western Plains",
+    "uuid": "82b7561e-621b-4c7d-930b-ac2e6f2bb38a",
+    "name": "Onda Cero Valencia",
+    "language": "spain",
+    "country": "ES",
+    "listen_s": 3,
+    "sessions": 1
+   },
+   {
+    "uuid": "da3527f7-b71e-49e0-a9d5-57102350ffc5",
+    "name": "Bloomberg Radio Boston",
     "language": "english",
-    "country": "AU",
-    "listen_s": 4,
+    "country": "US",
+    "listen_s": 3,
     "sessions": 1
    },
    {
-    "uuid": "7196a5cc-c53f-422a-ab42-9066bd6d8139",
-    "name": "Yumi FM",
-    "language": "",
-    "country": "PG",
-    "listen_s": 4,
+    "uuid": "131464a7-b805-4386-8a69-4e8fab611fa8",
+    "name": "Deejay One Two One Two",
+    "language": "italian",
+    "country": "IT",
+    "listen_s": 3,
     "sessions": 1
    }
   ],
@@ -410,8 +194,8 @@
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 8699,
-    "sessions": 15
+    "listen_s": 9255,
+    "sessions": 16
    },
    {
     "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
@@ -434,8 +218,8 @@
     "name": "SOULLESS",
     "language": "english",
     "country": "UA",
-    "listen_s": 1248,
-    "sessions": 6
+    "listen_s": 1316,
+    "sessions": 7
    },
    {
     "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
@@ -550,20 +334,20 @@
     "sessions": 4
    },
    {
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 333,
+    "sessions": 11
+   },
+   {
     "uuid": "fd04e1de-3b9c-4b22-ac13-f1ef48a65d94",
     "name": "TokFM",
     "language": "polish",
     "country": "PL",
     "listen_s": 324,
     "sessions": 2
-   },
-   {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 318,
-    "sessions": 10
    },
    {
     "uuid": "ba4fb8a4-ae15-4100-9de3-ca9bfcb800f8",

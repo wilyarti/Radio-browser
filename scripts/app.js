@@ -59,6 +59,55 @@ if (/[?&]fresh=/.test(location.search)) try {
         } else n.hidden = true;
         return n;
     };
+    const tr = (k, fb) => (window.I18N ? window.I18N.t(k, fb) : (fb !== undefined ? fb : k));
+
+    function applyStaticI18n() {
+        if (!window.I18N) return;
+        const setTip = (id, key) => {
+            const el = $(id);
+            if (!el) return;
+            const v = tr(key);
+            el.title = v;
+            el.setAttribute('aria-label', v);
+        };
+        const q = $('#q');
+        if (q) q.placeholder = tr('search_placeholder');
+        const ssum = $('#ssum');
+        if (ssum && !filCountSafe()) ssum.textContent = tr('search');
+        setTip('#mm-sim', 'similarity');
+        setTip('#mm-geo', 'geography');
+        setTip('#mm-vis', 'visualiser');
+        setTip('#nfy', 'for_you');
+        setTip('#nsnd', 'suggested');
+        setTip('#nlk', 'likes');
+        setTip('#nhist', 'history');
+        setTip('#ntr', 'trending');
+        setTip('#nset', 'settings');
+        const lgt = $('#lgt');
+        if (lgt) {
+            const open = lgt.textContent.includes('▴');
+            lgt.textContent = tr('legend') + (open ? ' ▴' : ' ▾');
+        }
+        const loadDiv = $('#loading > div');
+        if (loadDiv) loadDiv.textContent = tr('loading_stations');
+        const pname = $('#pname');
+        if (pname && (!window._rmPlaying)) {
+            pname.textContent = tr('nothing_playing');
+            const pmeta = $('#pmeta');
+            if (pmeta) pmeta.textContent = tr('pick_station_hint');
+        }
+        const meta = $('#meta');
+        if (meta && $$('#title').textContent === 'Radio Map') {
+            meta.textContent = tr('map_intro');
+        }
+    }
+    let filCountSafe = () => 0;
+    applyStaticI18n();
+    window.addEventListener('radiomap:langchange', () => {
+        applyStaticI18n();
+        if (typeof drawQF === 'function') try { drawQF(); } catch {}
+        if (typeof lastView === 'function' && lastView) try { lastView(true); } catch {}
+    });
     const PAL = ['#ff7eb6', '#4da3ff', '#ff4d4d', '#ffcf3f', '#3fe0c5', '#9b8cff', '#ff9f43', '#c8d6e5', '#f368e0', '#7bed9f', '#2ed573', '#1dd1a1', '#a4b0be', '#e1b12c'];
     const GREY = '#4b5262';
     const DIM = 64, K = 20, CAND = 200, W_EXACT = 0.6;   // SIMD top-200 on SVD vectors, then exact tag TF-IDF rerank
@@ -2475,7 +2524,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         const q = tasteVector();
         sel = -1;
         tagSel = [];
-        $$('#title').textContent = '✨ For you · recommended';
+        $$('#title').textContent = '✨ ' + tr('for_you');
         $$('#chips').innerHTML = '';
         $$('#btns').innerHTML = '';
         if (!q) {
@@ -2525,7 +2574,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         hitSet = new Set(hits.map(h => h.i));
         setSource(hits.map(h => h.i), 'history');
         const tot = L.reduce((a, x) => a + (x[1].s || 0), 0);
-        $$('#title').textContent = '🕘 History';
+        $$('#title').textContent = '🕘 ' + tr('history');
         $$('#meta').textContent = `${L.length} stations · ${fmtT(tot)} listened · ${L.filter(x => x[1].h).length} ♥ · stored only on this device`;
         $$('#chips').innerHTML = '';
         $$('#btns').innerHTML = '';
@@ -2577,7 +2626,7 @@ if (/[?&]fresh=/.test(location.search)) try {
             hits = L.map(x => ({i: x.i, s: 1}));
             hitSet = new Set(hits.map(h => h.i));
             setSource(hits.map(h => h.i), 'trending', true);
-            $$('#title').textContent = '🔥 Trending';
+            $$('#title').textContent = '🔥 ' + tr('trending');
             $$('#chips').innerHTML = TREND_WINS.map(([k, t]) => `<span class="chip tap${k === trendWin ? ' on' : ''}" data-win="${k}">${t}</span>`).join('');
             $$('#btns').innerHTML = '';
             const since = TREND && TREND.since ? ' · counted since ' + String(TREND.since).slice(0, 10) : '';
@@ -2595,7 +2644,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         }
         if (TREND) paint();   // show the last copy at once, then refresh it (the file changes hourly)
         else {
-            $$('#title').textContent = '🔥 Trending';
+            $$('#title').textContent = '🔥 ' + tr('trending');
             $$('#chips').innerHTML = '';
             $$('#btns').innerHTML = '';
             $$('#meta').textContent = 'Loading…';
@@ -2867,9 +2916,10 @@ if (/[?&]fresh=/.test(location.search)) try {
 // media-player header: artwork tile (genre colour + flag), station, details; transport sits under it
     function drawPlayer(st) {
         const i = st.state === 'stopped' ? -1 : st.id, art = $$('#art');
+        window._rmPlaying = i >= 0;
         if (i < 0) {
-            setPname('Nothing playing', -1);
-            $$('#pmeta').textContent = 'Pick a station on the map or from a list';
+            setPname(tr('nothing_playing'), -1);
+            $$('#pmeta').textContent = tr('pick_station_hint');
             art.style.background = '';
             art.innerHTML = '<b>♪</b>';
             return;
@@ -2908,7 +2958,7 @@ if (/[?&]fresh=/.test(location.search)) try {
     $$('#nset').onclick = settingsView;   // $$: a stale cached page may lack these buttons
 // the top-right panel buttons light up for the panel that is showing (the sheet title says which)
     {
-        const NAVT = {nfy: /^✨/, nsnd: /^🎧/, nlk: /^♥ Liked/, nhist: /^🕘/, ntr: /^🔥/, nset: /^⚙/};
+        const NAVT = {nfy: /^✨/, nsnd: /^🎧/, nlk: /^♥/, nhist: /^🕘/, ntr: /^🔥/, nset: /^⚙/};
         const mark = () => {
             const t = $$('#title').textContent;
             for (const [id, re] of Object.entries(NAVT)) {
@@ -2942,7 +2992,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         hits = L.map(([i]) => ({i, s: 1}));
         hitSet = new Set(hits.map(h => h.i));
         setSource(hits.map(h => h.i), LIKED, true);
-        $$('#title').textContent = LIKED;
+        $$('#title').textContent = '♥ ' + tr('likes');
         $$('#meta').textContent = `${L.length} liked station${L.length === 1 ? '' : 's'} · most recently liked first` + (filtersActive() ? ' · showing all likes, your filters are not applied here' : '');
         $$('#chips').innerHTML = '';
         $$('#btns').innerHTML = '';
@@ -2971,10 +3021,11 @@ if (/[?&]fresh=/.test(location.search)) try {
         return CNAME[c] || c || '?';
     };
     const filCount = () => FIL.cc.length + FIL.lang.length + (QF ? 1 : 0) + (CV ? 1 : 0) + (EZ ? 1 : 0) + (CTX ? 1 : 0);
+    filCountSafe = filCount;
 
     function drawQF() {
-        $$('#qf').innerHTML = `<div class="qfrow"><button class="qfc${FIL.cc.length ? ' on' : ''}" data-pick="cc">🌍 Country${FIL.cc.length ? ' (' + FIL.cc.length + ')' : ''} ▾</button>`
-            + `<button class="qfc${FIL.lang.length ? ' on' : ''}" data-pick="lang">🗣 Language${FIL.lang.length ? ' (' + FIL.lang.length + ')' : ''} ▾</button>`
+        $$('#qf').innerHTML = `<div class="qfrow"><button class="qfc${FIL.cc.length ? ' on' : ''}" data-pick="cc">🌍 ${esc(tr('country'))}${FIL.cc.length ? ' (' + FIL.cc.length + ')' : ''} ▾</button>`
+            + `<button class="qfc${FIL.lang.length ? ' on' : ''}" data-pick="lang">🗣 ${esc(tr('language_label'))}${FIL.lang.length ? ' (' + FIL.lang.length + ')' : ''} ▾</button>`
             + QFS.map(([k, l]) => `<button class="qfc${QF === k ? ' on' : ''}" data-k="${k}">${l}</button>`).join('')
             + `<button class="qfc${CV ? ' on' : ''}" data-cv="1" title="clear, isolated voice (measured sound profile)">🎙 Clean voice</button>`
             + `<button class="qfc${EZ ? ' on' : ''}" data-ez="1" title="Easier speech from your own glossing. Only RU, Korean and Mandarin stations you have glossed get a score.">Easy</button></div>`;
@@ -4139,7 +4190,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         }
         sel = -1;
         tagSel = [];
-        $$('#title').textContent = '🎧 Suggested';
+        $$('#title').textContent = '🎧 ' + tr('suggested');
         $$('#chips').innerHTML = '';
         $$('#btns').innerHTML = '';
         await loadSeed();
@@ -4255,7 +4306,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         openLegal(a.dataset.legal, a.dataset.title || a.textContent);
     });
 
-    function settingsView() {
+    function settingsView(keep) {
         lastView = settingsView;
         sel = -1;
         tagSel = [];
@@ -4263,24 +4314,33 @@ if (/[?&]fresh=/.test(location.search)) try {
         hitSet = new Set();
         $$('#tabs').innerHTML = '';
         tabState = null;
-        $$('#title').textContent = '⚙ Settings';
-        $$('#meta').textContent = 'Playback, sound, storage and your data. Everything stays on this device.';
+        $$('#title').textContent = '⚙ ' + tr('settings');
+        $$('#meta').textContent = tr('settings_desc');
         $$('#chips').innerHTML = '';
         $$('#btns').innerHTML = '';
         const n = Object.keys(stats.stations).length, hearts = Object.values(stats.stations).filter(x => x.h).length;
+        const langOpts = window.I18N ? window.I18N.availableLanguages.map(l => `<option value="${esc(l.code)}"${l.code === window.I18N.getLang() ? ' selected' : ''}>${esc(l.name)} (${esc(l.code.toUpperCase())})</option>`).join('') : '';
+        const langSection = window.I18N ? `<div class="setsec"><h3>${esc(tr('language_label'))}</h3><div class="setrow"><div class="sl">${esc(tr('language_label'))}</div><select id="setlang" aria-label="${esc(tr('language_label'))}" style="background:#11141b;color:#e8ebf1;border:1px solid #2a303c;border-radius:8px;padding:6px 10px;font:inherit">${langOpts}</select></div></div>` : '';
         $$('#list').innerHTML =
-            `<div class="setsec"><h3>Word glosses</h3><div class="setrow"><div class="sl">Gloss button shows on<small id="setrg"></small></div><button type="button" class="sw" id="setrgb" data-set="rgany"></button></div><div class="setrow"><div class="sl">Auto-download transcripts<small id="settx"></small></div><button type="button" class="sw" id="settxb" data-set="txauto" aria-label="Auto-download transcripts"></button></div></div>`
-            + `<div class="setsec"><h3>Sound</h3><div class="setrow"><div class="sl">Sound analysis<small id="setsnd"></small></div><button type="button" class="sw" id="setsndb" data-set="snd"></button></div></div>`
-            + `<div class="setsec"><h3>Storage</h3><div class="setrow"><div class="sl">Persistent storage<small id="setsto"></small></div><button type="button" id="setstob" data-set="persist">Request</button></div></div>`
-            + `<div class="setsec"><h3>Your data</h3><div class="sub" style="padding:0 0 4px">${n} station${n === 1 ? '' : 's'} in history · ${hearts} ♥ · stored only on this device</div><div class="setdata">`
-            + dbtn('bexp', 'Export backup', 'bexp') + dbtn('bimp', 'Import backup', 'bimp') + dbtn('blog', 'Export log', 'blog') + dbtn('brst', 'Reset history', 'brst', 'danger') + `</div></div>`
-            + `<div class="setsec"><h3>About &amp; Legal</h3><div class="sub" style="padding:0 0 8px">Radio Map · ${window.RMApp && RMApp.version ? 'app ' + esc(String(RMApp.version())) + ' · site build ' : 'build '}${esc(window.RM_V || 'dev')}${appSite() ? ' (' + esc(appSite()) + ')' : ''} · ${N.toLocaleString()} stations · ${esc(backendName)}<br>Made by Zero Ultra Pty Ltd (zeroultra.io) · BSD 2-Clause</div>`
+            langSection
+            + `<div class="setsec"><h3>${esc(tr('word_glosses'))}</h3><div class="setrow"><div class="sl">Gloss button shows on<small id="setrg"></small></div><button type="button" class="sw" id="setrgb" data-set="rgany"></button></div><div class="setrow"><div class="sl">Auto-download transcripts<small id="settx"></small></div><button type="button" class="sw" id="settxb" data-set="txauto" aria-label="Auto-download transcripts"></button></div></div>`
+            + `<div class="setsec"><h3>${esc(tr('sound'))}</h3><div class="setrow"><div class="sl">Sound analysis<small id="setsnd"></small></div><button type="button" class="sw" id="setsndb" data-set="snd"></button></div></div>`
+            + `<div class="setsec"><h3>${esc(tr('storage'))}</h3><div class="setrow"><div class="sl">Persistent storage<small id="setsto"></small></div><button type="button" id="setstob" data-set="persist">Request</button></div></div>`
+            + `<div class="setsec"><h3>${esc(tr('your_data'))}</h3><div class="sub" style="padding:0 0 4px">${n} station${n === 1 ? '' : 's'} in history · ${hearts} ♥ · stored only on this device</div><div class="setdata">`
+            + dbtn('bexp', tr('export_backup'), 'bexp') + dbtn('bimp', tr('import_backup'), 'bimp') + dbtn('blog', tr('export_log'), 'blog') + dbtn('brst', tr('reset_history'), 'brst', 'danger') + `</div></div>`
+            + `<div class="setsec"><h3>${esc(tr('about_legal'))}</h3><div class="sub" style="padding:0 0 8px">Radio Map · ${window.RMApp && RMApp.version ? 'app ' + esc(String(RMApp.version())) + ' · site build ' : 'build '}${esc(window.RM_V || 'dev')}${appSite() ? ' (' + esc(appSite()) + ')' : ''} · ${N.toLocaleString()} stations · ${esc(backendName)}<br>Made by Zero Ultra Pty Ltd (zeroultra.io) · BSD 2-Clause</div>`
             + `<div class="setlegal">${LEGAL_PAGES.map(p => `<a href="${p[0]}" data-legal="${p[0]}" data-title="${esc(p[1])}">${esc(p[1])}</a>`).join('')}</div></div>`
             + `<div class="setcred">Speech gloss credits: ${CREDITS}</div>`
-            + (DONATE_SHOWN ? `<div class="setsupport"><a href="${esc(DONATE_URL)}" target="_blank" rel="noopener noreferrer">Support this project</a></div>` : '');
+            + (DONATE_SHOWN ? `<div class="setsupport"><a href="${esc(DONATE_URL)}" target="_blank" rel="noopener noreferrer">${esc(tr('support_project'))}</a></div>` : '');
+        const sl = $('#setlang');
+        if (sl && window.I18N) {
+            sl.onchange = () => {
+                window.I18N.setLang(sl.value);
+            };
+        }
         bindDataButtons();
         drawSettingsExtra();
-        openSheet();
+        if (!keep) openSheet();
         draw();
     }
 

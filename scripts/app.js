@@ -59,7 +59,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         } else n.hidden = true;
         return n;
     };
-    const tr = (k, fb) => (window.I18N ? window.I18N.t(k, fb) : (fb !== undefined ? fb : k));
+    const tr = (k, p, fb) => (window.I18N ? window.I18N.t(k, p, fb) : (typeof p === 'string' ? p : (fb !== undefined ? fb : k)));
 
     function applyStaticI18n() {
         if (!window.I18N) return;
@@ -70,10 +70,16 @@ if (/[?&]fresh=/.test(location.search)) try {
             el.title = v;
             el.setAttribute('aria-label', v);
         };
+        const setAria = (id, key) => {
+            const el = $(id);
+            if (!el) return;
+            el.setAttribute('aria-label', tr(key));
+        };
         const q = $('#q');
         if (q) q.placeholder = tr('search_placeholder');
         const ssum = $('#ssum');
         if (ssum && !filCountSafe()) ssum.textContent = tr('search');
+        setAria('#sbar', 'search');
         setTip('#mm-sim', 'similarity');
         setTip('#mm-geo', 'geography');
         setTip('#mm-vis', 'visualiser');
@@ -83,10 +89,23 @@ if (/[?&]fresh=/.test(location.search)) try {
         setTip('#nhist', 'history');
         setTip('#ntr', 'trending');
         setTip('#nset', 'settings');
+        setTip('#peek', 'show_panel');
+        setAria('#nprg', 'word_glosses');
+        setAria('#npprev', 'previous_station');
+        setAria('#nptog', 'play_pause');
+        setAria('#npnext', 'next_station');
         const lgt = $('#lgt');
         if (lgt) {
-            const open = lgt.textContent.includes('▴');
+            const leg = $('#legend');
+            const open = leg ? !leg.classList.contains('hide') : lgt.textContent.includes('▴');
             lgt.textContent = tr('legend') + (open ? ' ▴' : ' ▾');
+        }
+        const lgOther = document.querySelector('#legend .lg[data-g="255"]');
+        if (lgOther) {
+            const dot = lgOther.querySelector('.dot');
+            lgOther.textContent = '';
+            if (dot) lgOther.appendChild(dot);
+            lgOther.appendChild(document.createTextNode(tr('other')));
         }
         const loadDiv = $('#loading > div');
         if (loadDiv) loadDiv.textContent = tr('loading_stations');
@@ -100,13 +119,14 @@ if (/[?&]fresh=/.test(location.search)) try {
         if (meta && $$('#title').textContent === 'Radio Map') {
             meta.textContent = tr('map_intro');
         }
+        if (typeof drawSearchBar === 'function') try { drawSearchBar(); } catch {}
     }
     let filCountSafe = () => 0;
+    let onLangChangeExtra = null;
     applyStaticI18n();
     window.addEventListener('radiomap:langchange', () => {
         applyStaticI18n();
-        if (typeof drawQF === 'function') try { drawQF(); } catch {}
-        if (typeof lastView === 'function' && lastView) try { lastView(true); } catch {}
+        if (typeof onLangChangeExtra === 'function') try { onLangChangeExtra(); } catch {}
     });
     const PAL = ['#ff7eb6', '#4da3ff', '#ff4d4d', '#ffcf3f', '#3fe0c5', '#9b8cff', '#ff9f43', '#c8d6e5', '#f368e0', '#7bed9f', '#2ed573', '#1dd1a1', '#a4b0be', '#e1b12c'];
     const GREY = '#4b5262';
@@ -1064,9 +1084,9 @@ if (/[?&]fresh=/.test(location.search)) try {
         if (!tg && A && artoff[i + 1] > artoff[i]) tg = 'played: ' + stationArts(i).slice(0, 3).map(a => ARTISTS[a]).join(', ');
         if (shared && shared.length) tg = `<span class="art">🎤 ${esc(shared.slice(0, 4).map(a => ARTISTS[a]).join(', '))}</span>` + (tg ? ' · ' + esc(tg) : '');
         else tg = esc(tg);
-        if (i >= N) tg = 'Custom stream · ' + esc((CUST.get(i) || {}).u || '');
+        if (i >= N) tg = esc(tr('custom_stream')) + ' · ' + esc((CUST.get(i) || {}).u || '');
         return `<div class="row${playing === i ? ' playing' : ''}" data-i="${i}"><span class="dot" style="background:${color(i)}"></span><div class="nm">${lr && lr.h ? '♥ ' : ''}${esc(names[i])}${flagMark(i)}<div class="sub">${tg}${cc[i] ? ' · ' + cc[i] : ''}${info ? ` <span class="note">· ${esc(info)}</span>` : ''}</div></div>`
-            + (mix ? `<button class="mix" data-mix="${i}" aria-label="Start a mix of stations like ${esc(names[i])}">Start mix</button>` : (extra || '')) + `</div>`;
+            + (mix ? `<button class="mix" data-mix="${i}" aria-label="${esc(tr('start_mix'))}: ${esc(names[i])}">${esc(tr('start_mix'))}</button>` : (extra || '')) + `</div>`;
     }
 
     let lastMs = 0;
@@ -1144,23 +1164,26 @@ if (/[?&]fresh=/.test(location.search)) try {
 
     function status() {
         if (mapMode === 'vis') {
-            $$('#status').textContent = 'Visualiser · ' + (visStyle === 'fft' ? 'FFT' : 'Ring') + ' · press again for ' + (visStyle === 'fft' ? 'Ring' : 'FFT');
+            $$('#status').textContent = tr('vis_status', {
+                cur: visStyle === 'fft' ? 'FFT' : 'Ring',
+                next: visStyle === 'fft' ? 'Ring' : 'FFT'
+            });
             return;
         }
         if (mapMode === 'geo') {
             $$('#status').textContent = geoReady
-                ? `${geoCount.toLocaleString()} with a location · ${geoCountries} countries` + (lastMs ? ` · query ${lastMs.toFixed(2)} ms` : '')
-                : (geoLoading ? 'Loading geography…' : 'Geography failed to load');
+                ? tr('geo_status', {n: geoCount.toLocaleString(), c: geoCountries}) + (lastMs ? ` · ${lastMs.toFixed(2)} ms` : '')
+                : (geoLoading ? tr('loading_geo') : tr('geo_failed'));
             return;
         }
-        $$('#status').textContent = `${N.toLocaleString()} stations · ${backendName}` + (lastMs ? ` · query ${lastMs.toFixed(2)} ms` : '');
+        $$('#status').textContent = `${tr('stations_count', {n: N.toLocaleString()})} · ${backendName}` + (lastMs ? ` · ${lastMs.toFixed(2)} ms` : '');
     }
 
     function showList(title) {
         $$('#tabs').innerHTML = '';
         tabState = null;
         setSource((sel >= 0 && !hitSet.has(sel) ? [sel] : []).concat(hits.map(h => h.i)), $$('#title').textContent);
-        $$('#list').innerHTML = `<div class="sub" style="padding:8px 14px 2px">${title}</div>` + hits.map(h => rowHTML(h.i, `<span class="pill${h.art ? ' artp' : ''}">${h.art ? 'artist ' : ''}${Math.min(100, Math.max(0, Math.round(h.s * 100)))}%</span>`, h.shared)).join('');
+        $$('#list').innerHTML = `<div class="sub" style="padding:8px 14px 2px">${title}</div>` + hits.map(h => rowHTML(h.i, `<span class="pill${h.art ? ' artp' : ''}">${h.art ? esc(tr('artist')) + ' ' : ''}${Math.min(100, Math.max(0, Math.round(h.s * 100)))}%</span>`, h.shared)).join('');
         openSheet();
     }
 
@@ -1181,15 +1204,15 @@ if (/[?&]fresh=/.test(location.search)) try {
         hitSet = new Set(hits.map(h => h.i));
         $$('#title').textContent = names[i];
         const na = A ? artoff[i + 1] - artoff[i] : 0;
-        $$('#meta').textContent = [CNAME[cc[i]] || cc[i], (LI[i] || []).map(l => LANGV[l]).join('/'), (CODEC[codec[i]] || 'AAC') + (isHls(i) ? ' HLS' : '') + ' ' + bitrate[i] + 'k', clicks[i] + ' clicks', grp[i] < 255 ? GROUPS[grp[i]] : '', A ? (na ? `🎤 ${na} sampled artist${na > 1 ? 's' : ''}` : 'no artist data yet') : ''].filter(Boolean).join(' · ');
+        $$('#meta').textContent = [ccName(cc[i]) || CNAME[cc[i]] || cc[i], (LI[i] || []).map(l => LANGV[l]).join('/'), (CODEC[codec[i]] || 'AAC') + (isHls(i) ? ' HLS' : '') + ' ' + bitrate[i] + 'k', clicks[i] + ' clicks', grp[i] < 255 ? GROUPS[grp[i]] : '', A && na ? `🎤 ${na}` : ''].filter(Boolean).join(' · ');
         $$('#chips').innerHTML = stationTags(i).map(t => `<span class="chip" data-t="${t}">${esc(TAGS[t])}</span>`).join('')
             + stationArts(i).map(a => `<span class="chip achip" data-a="${a}">🎤 ${esc(ARTISTS[a])}</span>`).join('');
         const rr = stats.stations[UUID[i]];
-        $$('#btns').innerHTML = `<button class="play" id="bplay">${playing === i ? '■ Stop' : '▶ Play'}</button><button id="bheart">${rr && rr.h ? '♥' : '♡'}</button>` + (onmap(i) ? `<button id="bcenter">Show on map</button>` : `<span class="sub" style="align-self:center">untagged · not on map</span>`);
+        $$('#btns').innerHTML = `<button class="play" id="bplay">${playing === i ? '■ ' + esc(tr('stop')) : '▶ ' + esc(tr('play'))}</button><button id="bheart">${rr && rr.h ? '♥' : '♡'}</button>` + (onmap(i) ? `<button id="bcenter">${esc(tr('show_on_map'))}</button>` : `<span class="sub" style="align-self:center">${esc(tr('untagged_not_on_map'))}</span>`);
         $('#bplay').onclick = () => playing === i ? stop() : playFromList(i);
         $('#bheart').onclick = () => toggleHeart(i);
         if (onmap(i)) $('#bcenter').onclick = () => centerOn(i, 3000);
-        showList(i < NV ? `Stations like ${esc(names[i])}` : `Popular in ${esc(CNAME[cc[i]] || cc[i] || 'the same language')}`);
+        showList(i < NV ? esc(tr('stations_like', {name: names[i]})) : esc(ccName(cc[i]) || CNAME[cc[i]] || cc[i] || tr('similar')));
         if (center) centerOn(i, Math.max(sc, 2000)); else draw();
     }
 
@@ -1204,14 +1227,14 @@ if (/[?&]fresh=/.test(location.search)) try {
         hits = runQuery(tagQuery(ids), 0xffffffff, ids);
         hitSet = new Set(hits.map(h => h.i));
         $$('#title').textContent = ids.map(t => TAGS[t]).join(' + ');
-        $$('#meta').textContent = `${ids.map(t => tagdf[t] + ' tagged ' + TAGS[t]).join(', ')} · tap a chip to add/remove`;
+        $$('#meta').textContent = `${ids.map(t => tagdf[t] + ' ' + TAGS[t]).join(', ')} · ${tr('tag_tap_hint')}`;
         const related = new Map();
         for (const h of hits) for (const t of stationTags(h.i)) if (!ids.includes(t)) related.set(t, (related.get(t) || 0) + 1);
         const rel = [...related].sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => x[0]);
         $$('#chips').innerHTML = ids.map(t => `<span class="chip on" data-t="${t}">${esc(TAGS[t])} ✕</span>`).join('') + rel.map(t => `<span class="chip" data-t="${t}">+ ${esc(TAGS[t])}</span>`).join('');
-        $$('#btns').innerHTML = hits.length ? `<button class="play" id="bplay">▶ Play top match</button>` : '';
+        $$('#btns').innerHTML = hits.length ? `<button class="play" id="bplay">▶ ${esc(tr('play_top_match'))}</button>` : '';
         if (hits.length) $('#bplay').onclick = () => playFromList(hits[0].i);
-        showList('Best matches');
+        showList(esc(tr('best_matches')));
         if (hits.length) centerOn(hits[0].i, Math.max(sc, 1500));
         draw();
     }
@@ -1227,11 +1250,11 @@ if (/[?&]fresh=/.test(location.search)) try {
             .sort((x, y) => y.s - x.s || x.i - y.i).slice(0, K).map(h => ({...h, s: 1}));
         hitSet = new Set(hits.map(h => h.i));
         $$('#title').textContent = '🎤 ' + ARTISTS[a];
-        $$('#meta').textContent = `heard on ${artdf[a]} station${artdf[a] > 1 ? 's' : ''} so far (ICY sampler)`;
+        $$('#meta').textContent = tr('heard_on_stations', {n: artdf[a]});
         $$('#chips').innerHTML = '';
-        $$('#btns').innerHTML = hits.length ? `<button class="play" id="bplay">▶ Play first</button>` : '';
+        $$('#btns').innerHTML = hits.length ? `<button class="play" id="bplay">▶ ${esc(tr('play_first'))}</button>` : '';
         if (hits.length) $('#bplay').onclick = () => playFromList(hits[0].i);
-        showList('Stations that played ' + esc(ARTISTS[a]));
+        showList(esc(tr('stations_that_played', {name: ARTISTS[a]})));
         if (hits.length) centerOn(hits[0].i, Math.max(sc, 1500));
         draw();
     }
@@ -1348,7 +1371,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         if (!s) return;
         const n = typeof filCount === 'function' ? filCount() : 0;
         const qv = (($('#q') || {}).value || '').trim();
-        s.textContent = (qv || 'Search') + (n ? ' · Filters (' + n + ')' : '');
+        s.textContent = (qv || tr('search')) + (n ? ' · ' + tr('filters') + ' (' + n + ')' : '');
     }
 
     function bindSheet(el, opts) {
@@ -1525,7 +1548,7 @@ if (/[?&]fresh=/.test(location.search)) try {
             rows.insertAdjacentHTML('beforeend', items.slice(shown, shown + page).map(rowFn).join(''));
             shown = Math.min(items.length, shown + page);
             if (shown < items.length) {
-                el.insertAdjacentHTML('beforeend', `<button class="more">Show ${Math.min(page, items.length - shown)} more (${items.length - shown} left)</button>`);
+                el.insertAdjacentHTML('beforeend', `<button class="more">${esc(tr('show_more', {n: Math.min(page, items.length - shown), left: items.length - shown}))}</button>`);
                 el.querySelector('.more').onclick = more;
             }
         };
@@ -1559,19 +1582,19 @@ if (/[?&]fresh=/.test(location.search)) try {
         hits = all.slice(0, 200).map(i => ({i, s: 1}));
         hitSet = new Set(hits.map(h => h.i));
         $$('#title').textContent = `“${text.trim()}”`;
-        $$('#meta').textContent = `${all.length} station${all.length === 1 ? '' : 's'} match by name or tag · ${all.filter(i => !onmap(i)).length} not on the map (untagged)`;
+        $$('#meta').textContent = tr('stations_count', {n: all.length});
         $$('#chips').innerHTML = '';
-        $$('#btns').innerHTML = all.length ? `<button class="play" id="bplay">▶ Play first</button>` : '';
+        $$('#btns').innerHTML = all.length ? `<button class="play" id="bplay">▶ ${esc(tr('play_first'))}</button>` : '';
         if (all.length) $('#bplay').onclick = () => playFromList(all[0]);
         const tabs = [{
-            label: `Name matches (${all.length})`,
-            show: () => pagedList(`Every station matching “${esc(text.trim())}”, most popular first`, all, i => rowHTML(i, onmap(i) ? '' : '<span class="pill">off-map</span>'))
+            label: tr('name_matches', {n: all.length}),
+            show: () => pagedList(`“${esc(text.trim())}”`, all, i => rowHTML(i, onmap(i) ? '' : `<span class="pill">${esc(tr('off_map'))}</span>`))
         }];
         const seed = all.find(i => i < NV);
         if (seed !== undefined) tabs.push({
-            label: `Similar to ${names[seed].slice(0, 18)}`, show: () => {
+            label: tr('similar_to', {name: names[seed].slice(0, 18)}), show: () => {
                 const sh = runQuery(stationVec(seed), seed, stationTags(seed), seed);
-                pagedList(`Similar to ${esc(names[seed])} (by tags/artists, not by name)`, sh, h => rowHTML(h.i, `<span class="pill${h.art ? ' artp' : ''}">${h.art ? 'artist ' : ''}${Math.min(100, Math.max(0, Math.round(h.s * 100)))}%</span>`, h.shared));
+                pagedList(esc(tr('similar_to', {name: names[seed]})), sh, h => rowHTML(h.i, `<span class="pill${h.art ? ' artp' : ''}">${h.art ? esc(tr('artist')) + ' ' : ''}${Math.min(100, Math.max(0, Math.round(h.s * 100)))}%</span>`, h.shared));
             }
         });
         setTabs(tabs, 0);
@@ -1623,7 +1646,7 @@ if (/[?&]fresh=/.test(location.search)) try {
             return;
         }
         if (isUrlQuery(q.value)) {
-            sugg.innerHTML = `<div class="row" data-url="1"><span class="pill artp">play</span><div class="nm">Play this address<div class="sub">${esc(q.value.trim())}</div></div></div>`;
+            sugg.innerHTML = `<div class="row" data-url="1"><span class="pill artp">${esc(tr('play'))}</span><div class="nm">${esc(tr('play_this_address'))}<div class="sub">${esc(q.value.trim())}</div></div></div>`;
             sugg.style.display = 'block';
             return;
         }
@@ -1642,14 +1665,14 @@ if (/[?&]fresh=/.test(location.search)) try {
         }
         arts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
         const all = nameMatches(q.value);
-        const countRow = all.length ? `<div class="srow" data-all="1"><span><b style="color:var(--fg)">${all.length}</b> station${all.length === 1 ? '' : 's'} match “${esc(q.value.trim())}”</span><span class="pill artp">Show all ›</span></div>` : '';
+        const countRow = all.length ? `<div class="srow" data-all="1"><span><b style="color:var(--fg)">${esc(tr('stations_count', {n: all.length}))}</b> · “${esc(q.value.trim())}”</span><span class="pill artp">${esc(tr('show_all'))} ›</span></div>` : '';
         const pq = parseQuery(q.value),
             facetRow = (pq.groups.length || pq.boost || (pq.tags.length && pq.words.length) || pq.tags.length > 1)
-                ? `<div class="row" data-f="1"><span class="pill artp">search</span><div class="nm">${esc(q.value.trim())}<div class="sub">${esc(pq.labels.map(l => l[1]).concat(pq.words.map(w => 'name: ' + w)).join(' · '))}</div></div></div>` : '';
-        sugg.innerHTML = facetRow + tags.slice(0, 6).map(([, , t]) => `<div class="row" data-t="${t}"><span class="pill">genre</span><div class="nm">${esc(TAGS[t])}</div><span class="sub">${tagdf[t]}</span></div>`).join('')
-            + arts.slice(0, 4).map(([, , a]) => `<div class="row" data-a="${a}"><span class="pill artp">artist</span><div class="nm">${esc(ARTISTS[a])}</div><span class="sub">${artdf[a]}</span></div>`).join('')
-            + countRow + all.slice(0, 40).map(i => rowHTML(i, onmap(i) ? '' : '<span class="pill">off-map</span>', null, false)).join('')
-            + (all.length > 40 ? `<div class="srow" data-all="1"><span>…and ${all.length - 40} more</span><span class="pill artp">Show all ${all.length} ›</span></div>` : '') || '<div class="row sub">No match</div>';
+                ? `<div class="row" data-f="1"><span class="pill artp">${esc(tr('search'))}</span><div class="nm">${esc(q.value.trim())}<div class="sub">${esc(pq.labels.map(l => l[1]).concat(pq.words.map(w => w)).join(' · '))}</div></div></div>` : '';
+        sugg.innerHTML = facetRow + tags.slice(0, 6).map(([, , t]) => `<div class="row" data-t="${t}"><span class="pill">${esc(tr('genre'))}</span><div class="nm">${esc(TAGS[t])}</div><span class="sub">${tagdf[t]}</span></div>`).join('')
+            + arts.slice(0, 4).map(([, , a]) => `<div class="row" data-a="${a}"><span class="pill artp">${esc(tr('artist'))}</span><div class="nm">${esc(ARTISTS[a])}</div><span class="sub">${artdf[a]}</span></div>`).join('')
+            + countRow + all.slice(0, 40).map(i => rowHTML(i, onmap(i) ? '' : `<span class="pill">${esc(tr('off_map'))}</span>`, null, false)).join('')
+            + (all.length > 40 ? `<div class="srow" data-all="1"><span>…+${all.length - 40}</span><span class="pill artp">${esc(tr('show_all'))} (${all.length}) ›</span></div>` : '') || `<div class="row sub">${esc(tr('no_match'))}</div>`;
         sugg.style.display = 'block';
     }
 
@@ -2291,16 +2314,16 @@ if (/[?&]fresh=/.test(location.search)) try {
         hits = r.hits;
         hitSet = new Set(hits.map(h => h.i));
         $$('#title').textContent = '🔎 ' + text;
-        $$('#meta').textContent = `${r.matched} match${r.matched === 1 ? '' : 'es'}` + (pq.groups.length || pq.words.length ? ` of ${r.total} in filter` : '') + ` · ${hits.filter(h => !onmap(h.i)).length} untagged (not on map)`;
-        $$('#chips').innerHTML = pq.labels.map(([k, v, code]) => `<span class="chip${code ? ' tap' : ''}"${code ? ` data-code="${esc(code)}" title="tap: language only / country only / both"` : ''}><b>${esc(k)}</b> ${esc(v)}</span>`).join('') + pq.words.map(w => `<span class="chip"><b>name</b> ${esc(w)}</span>`).join('');
-        $$('#btns').innerHTML = hits.length ? `<button class="play" id="bplay">▶ Play top match</button>` : '';
+        $$('#meta').textContent = tr('results', {n: r.matched});
+        $$('#chips').innerHTML = pq.labels.map(([k, v, code]) => `<span class="chip${code ? ' tap' : ''}"${code ? ` data-code="${esc(code)}" title="tap: language only / country only / both"` : ''}><b>${esc(k)}</b> ${esc(v)}</span>`).join('') + pq.words.map(w => `<span class="chip"><b>${esc(tr('search'))}</b> ${esc(w)}</span>`).join('');
+        $$('#btns').innerHTML = hits.length ? `<button class="play" id="bplay">▶ ${esc(tr('play_top_match'))}</button>` : '';
         if (hits.length) $('#bplay').onclick = () => playFromList(hits[0].i);
         const all = hits;
         hits = all.slice(0, 200);
         hitSet = new Set(hits.map(h => h.i));
         $$('#tabs').innerHTML = '';
         tabState = null;
-        pagedList(`Results (${all.length})`, all, h => rowHTML(h.i, `<span class="pill">${h.why ? esc(h.why) : ''}${onmap(h.i) ? '' : ' · off-map'}</span>`));
+        pagedList(esc(tr('results', {n: all.length})), all, h => rowHTML(h.i, `<span class="pill">${h.why ? esc(h.why) : ''}${onmap(h.i) ? '' : ' · ' + esc(tr('off_map'))}</span>`));
         const first = hits.find(h => onmap(h.i));
         if (first) centerOn(first.i, Math.max(sc, 1500));
         draw();
@@ -2459,8 +2482,8 @@ if (/[?&]fresh=/.test(location.search)) try {
         hitSet = new Set();
         $$('#tabs').innerHTML = '';
         tabState = null;
-        $$('#title').textContent = '🔗 Custom stream';
-        $$('#meta').textContent = (CUST.get(i) || {}).u + ' · added to History, tap ♡ to keep it';
+        $$('#title').textContent = '🔗 ' + tr('custom_stream');
+        $$('#meta').textContent = (CUST.get(i) || {}).u + ' · ' + tr('custom_stream_meta');
         $$('#chips').innerHTML = '';
         $$('#btns').innerHTML = '';
         $$('#list').innerHTML = rowHTML(i, '', null, false);
@@ -2529,7 +2552,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         $$('#btns').innerHTML = '';
         if (!q) {
             hits = [];
-            $$('#meta').textContent = 'Listen to a few stations (10 s or more) and this fills in.';
+            $$('#meta').textContent = tr('for_you_empty');
             $$('#list').innerHTML = '';
             openSheet();
             draw();
@@ -2551,8 +2574,8 @@ if (/[?&]fresh=/.test(location.search)) try {
         hits = cand.slice(0, K);
         hitSet = new Set(hits.map(h => h.i));
         setSource(hits.map(h => h.i), 'For you');
-        $$('#meta').textContent = `taste from ${listened().length} station(s) · played stations demoted`;
-        $$('#list').innerHTML = `<div class="sub" style="padding:8px 14px 2px">Recommended</div>` + hits.map(h => rowHTML(h.i, `<span class="pill">${h.why} ${Math.round(h.s * 100)}%</span>`)).join('');
+        $$('#meta').textContent = tr('for_you_meta', {n: listened().length});
+        $$('#list').innerHTML = `<div class="sub" style="padding:8px 14px 2px">${esc(tr('recommended'))}</div>` + hits.map(h => rowHTML(h.i, `<span class="pill">${h.why} ${Math.round(h.s * 100)}%</span>`)).join('');
         openSheet();
         const f = hits.find(h => onmap(h.i));
         if (f) centerOn(f.i, Math.max(sc, 1500));
@@ -2575,10 +2598,10 @@ if (/[?&]fresh=/.test(location.search)) try {
         setSource(hits.map(h => h.i), 'history');
         const tot = L.reduce((a, x) => a + (x[1].s || 0), 0);
         $$('#title').textContent = '🕘 ' + tr('history');
-        $$('#meta').textContent = `${L.length} stations · ${fmtT(tot)} listened · ${L.filter(x => x[1].h).length} ♥ · stored only on this device`;
+        $$('#meta').textContent = tr('history_meta', {n: L.length, t: fmtT(tot), h: L.filter(x => x[1].h).length});
         $$('#chips').innerHTML = '';
         $$('#btns').innerHTML = '';
-        $$('#list').innerHTML = L.length ? L.map(([i, r]) => rowHTML(i, `<span class="pill">${r.h ? '♥ ' : ''}${fmtT(r.s || 0)} · ${r.n}×${r.k ? ' · ' + r.k + ' skip' : ''}</span>`)).join('') : '<div class="sub" style="padding:14px">Nothing yet. Tap a station to play it.</div>';
+        $$('#list').innerHTML = L.length ? L.map(([i, r]) => rowHTML(i, `<span class="pill">${r.h ? '♥ ' : ''}${fmtT(r.s || 0)} · ${r.n}×${r.k ? ' · ' + r.k + ' skip' : ''}</span>`)).join('') : `<div class="sub" style="padding:14px">${esc(tr('history_empty'))}</div>`;
         openSheet();
         draw();
     }
@@ -2587,7 +2610,7 @@ if (/[?&]fresh=/.test(location.search)) try {
 // Shape: { generated, since, windows: { '24h': [{uuid, name, language, country, listen_s, sessions}], '7d': [...] } }, best first.
 // A missing, empty or malformed file just shows a friendly note. Rows play like any list; flagged stations keep their ⚠️.
     let TREND = null, trendWin = '24h';
-    const TREND_WINS = [['24h', 'Last 24 h'], ['7d', 'Last 7 days']];
+    const TREND_WINS = [['24h', 'last_24h'], ['7d', 'last_7d']];
     const trendHours = s => s >= 360 ? (s / 3600).toFixed(1) + ' h' : Math.max(1, Math.round(s / 60)) + ' min';
 
     function trendRows(j, win) {   // -> [{i, s, n}] for stations this build knows; tolerant of any junk in the file
@@ -2627,13 +2650,13 @@ if (/[?&]fresh=/.test(location.search)) try {
             hitSet = new Set(hits.map(h => h.i));
             setSource(hits.map(h => h.i), 'trending', true);
             $$('#title').textContent = '🔥 ' + tr('trending');
-            $$('#chips').innerHTML = TREND_WINS.map(([k, t]) => `<span class="chip tap${k === trendWin ? ' on' : ''}" data-win="${k}">${t}</span>`).join('');
+            $$('#chips').innerHTML = TREND_WINS.map(([k, key]) => `<span class="chip tap${k === trendWin ? ' on' : ''}" data-win="${k}">${esc(tr(key))}</span>`).join('');
             $$('#btns').innerHTML = '';
-            const since = TREND && TREND.since ? ' · counted since ' + String(TREND.since).slice(0, 10) : '';
-            $$('#meta').textContent = L.length ? `${L.length} station${L.length === 1 ? '' : 's'} by listening time · updated hourly${since}` : 'Ranked by listening time across all listeners · updated hourly';
-            $$('#list').innerHTML = !TREND ? '<div class="sub" style="padding:14px">Trending isn\'t available right now. Check back soon.</div>'
+            const since = TREND && TREND.since ? ' · ' + String(TREND.since).slice(0, 10) : '';
+            $$('#meta').textContent = L.length ? tr('trending_meta', {n: L.length}) + since : tr('trending_meta_empty');
+            $$('#list').innerHTML = !TREND ? `<div class="sub" style="padding:14px">${esc(tr('trending_unavailable'))}</div>`
                 : L.length ? L.map((x, k) => rowHTML(x.i, `<span class="pill">#${k + 1} · ${trendHours(x.s)}</span>`, null, false)).join('')
-                    : '<div class="sub" style="padding:14px">Nothing trending yet. It fills in as people listen.</div>';
+                    : `<div class="sub" style="padding:14px">${esc(tr('trending_empty'))}</div>`;
             for (const n of $$('#list').querySelectorAll('.row .note')) n.remove();   // rowHTML repeats the pill text as a subtitle note; the pill alone is cleaner
             openSheet();
             draw();
@@ -2647,7 +2670,7 @@ if (/[?&]fresh=/.test(location.search)) try {
             $$('#title').textContent = '🔥 ' + tr('trending');
             $$('#chips').innerHTML = '';
             $$('#btns').innerHTML = '';
-            $$('#meta').textContent = 'Loading…';
+            $$('#meta').textContent = tr('loading');
             $$('#list').innerHTML = '';
             openSheet();
         }
@@ -2851,22 +2874,22 @@ if (/[?&]fresh=/.test(location.search)) try {
                     const r = await restoreBackup(JSON.parse(await f.files[0].text()));
                     diag.push('backup', r);
                     if (r.settings) {
-                        alert(`Restored ${r.format}: ${r.stations} stations merged, ${r.settings} settings${r.transcript ? ', last transcript' : ''}. Reloading to apply the settings.`);
+                        alert(tr('restored_ok', {fmt: r.format, n: r.stations, s: r.settings}));
                         await new Promise(res => setTimeout(res, 300));
                         location.reload();
                     } else {
                         settingsView();
                         draw();
-                        alert(`Imported ${r.format}: ${r.stations} stations merged.`);
+                        alert(tr('imported_ok', {fmt: r.format, n: r.stations}));
                     }
                 } catch (e) {
-                    alert('Import failed: ' + e.message);
+                    alert(tr('import_failed', {err: e.message}));
                 }
             };
             f.click();
         };
         $('#brst').onclick = () => {
-            if (confirm('Delete all listening history and hearts on this device?')) {
+            if (confirm(tr('reset_confirm'))) {
                 stats = {v: 1, stations: {}};
                 saveStats();
                 registerCustoms();
@@ -2927,7 +2950,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         if (i >= N) {
             const c = CUST.get(i) || {};
             setPname(names[i], i);
-            $$('#pmeta').textContent = 'Custom stream · ' + (c.res || c.u || '');
+            $$('#pmeta').textContent = tr('custom_stream') + ' · ' + (c.res || c.u || '');
             art.style.background = 'linear-gradient(135deg, #5b7cfa, #171b24 135%)';
             art.innerHTML = '<b>🔗</b>';
             return;
@@ -2935,7 +2958,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         const ini = (names[i].match(/[\p{L}\p{N}]+/gu) || ['♪']).slice(0, 2).map(w => [...w][0]).join('').toUpperCase(),
             col = color(i);
         setPname(names[i], i);
-        $$('#pmeta').textContent = [CNAME[cc[i]] || cc[i], (LI[i] || []).slice(0, 2).map(l => LANGV[l]).join('/'), (CODEC[codec[i]] || 'AAC') + (isHls(i) ? ' HLS' : '') + ' ' + bitrate[i] + 'k', grp[i] < 255 ? GROUPS[grp[i]] : ''].filter(Boolean).join(' · ');
+        $$('#pmeta').textContent = [ccName(cc[i]) || CNAME[cc[i]] || cc[i], (LI[i] || []).slice(0, 2).map(l => LANGV[l]).join('/'), (CODEC[codec[i]] || 'AAC') + (isHls(i) ? ' HLS' : '') + ' ' + bitrate[i] + 'k', grp[i] < 255 ? GROUPS[grp[i]] : ''].filter(Boolean).join(' · ');
         art.style.background = `linear-gradient(135deg, ${col}, #171b24 135%)`;
         art.innerHTML = `<b>${esc(ini)}</b><i>${flag(cc[i])}</i>`;
     }
@@ -2947,7 +2970,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         b.textContent = on ? '♥' : '♡';
         b.classList.toggle('on', on);
         b.setAttribute('aria-pressed', on);
-        b.setAttribute('aria-label', on ? 'Remove from favourites' : 'Add to favourites');
+        b.setAttribute('aria-label', tr(on ? 'remove_favourite' : 'add_favourite'));
     }
 
     $$('#nlk').onclick = () => liked();
@@ -2993,27 +3016,34 @@ if (/[?&]fresh=/.test(location.search)) try {
         hitSet = new Set(hits.map(h => h.i));
         setSource(hits.map(h => h.i), LIKED, true);
         $$('#title').textContent = '♥ ' + tr('likes');
-        $$('#meta').textContent = `${L.length} liked station${L.length === 1 ? '' : 's'} · most recently liked first` + (filtersActive() ? ' · showing all likes, your filters are not applied here' : '');
+        $$('#meta').textContent = tr('liked_meta', {n: L.length}) + (filtersActive() ? ' · ' + tr('liked_no_filters') : '');
         $$('#chips').innerHTML = '';
         $$('#btns').innerHTML = '';
-        $$('#list').innerHTML = L.length ? L.map(([i, r]) => rowHTML(i, `<span class="pill">♥ ${r.ht ? 'liked ' + new Date(r.ht * 1000).toLocaleDateString() : fmtT(r.s || 0)}</span>`)).join('')
-            : '<div class="sub" style="padding:14px">No liked stations yet. Tap ♡ in the player or on a station to like it.</div>';
+        $$('#list').innerHTML = L.length ? L.map(([i, r]) => rowHTML(i, `<span class="pill">♥ ${r.ht ? new Date(r.ht * 1000).toLocaleDateString() : fmtT(r.s || 0)}</span>`)).join('')
+            : `<div class="sub" style="padding:14px">${esc(tr('liked_empty'))}</div>`;
         if (!keep) openSheet();
         draw();
     }
 
-    const QFS = [['talk', 'Talk only'], ['news', 'News'], ['sport', 'Sport'], ['music', 'Music']];
-    const RGN = (() => {
-        try {
-            return new Intl.DisplayNames(['en'], {type: 'region'});
-        } catch {
-            return null;
+    const QFS = [['talk', 'talk_only'], ['news', 'news'], ['sport', 'sport'], ['music', 'music']];
+    let rgnLang = '', RGN = null;
+    const getRgn = () => {
+        const lg = window.I18N ? window.I18N.getLang() : 'en';
+        if (lg !== rgnLang) {
+            rgnLang = lg;
+            try {
+                RGN = new Intl.DisplayNames([lg], {type: 'region'});
+            } catch {
+                try { RGN = new Intl.DisplayNames(['en'], {type: 'region'}); } catch { RGN = null; }
+            }
         }
-    })();
+        return RGN;
+    };
     const ccName = c => {
         try {
-            if (RGN && /^[A-Z]{2}$/.test(c)) {
-                const n = RGN.of(c);
+            const rgn = getRgn();
+            if (rgn && /^[A-Z]{2}$/.test(c)) {
+                const n = rgn.of(c);
                 if (n && n !== c) return n;
             }
         } catch {
@@ -3026,15 +3056,15 @@ if (/[?&]fresh=/.test(location.search)) try {
     function drawQF() {
         $$('#qf').innerHTML = `<div class="qfrow"><button class="qfc${FIL.cc.length ? ' on' : ''}" data-pick="cc">🌍 ${esc(tr('country'))}${FIL.cc.length ? ' (' + FIL.cc.length + ')' : ''} ▾</button>`
             + `<button class="qfc${FIL.lang.length ? ' on' : ''}" data-pick="lang">🗣 ${esc(tr('language_label'))}${FIL.lang.length ? ' (' + FIL.lang.length + ')' : ''} ▾</button>`
-            + QFS.map(([k, l]) => `<button class="qfc${QF === k ? ' on' : ''}" data-k="${k}">${l}</button>`).join('')
-            + `<button class="qfc${CV ? ' on' : ''}" data-cv="1" title="clear, isolated voice (measured sound profile)">🎙 Clean voice</button>`
-            + `<button class="qfc${EZ ? ' on' : ''}" data-ez="1" title="Easier speech from your own glossing. Only RU, Korean and Mandarin stations you have glossed get a score.">Easy</button></div>`;
+            + QFS.map(([k, key]) => `<button class="qfc${QF === k ? ' on' : ''}" data-k="${k}">${esc(tr(key))}</button>`).join('')
+            + `<button class="qfc${CV ? ' on' : ''}" data-cv="1" title="${esc(tr('clean_voice'))}">🎙 ${esc(tr('clean_voice'))}</button>`
+            + `<button class="qfc${EZ ? ' on' : ''}" data-ez="1" title="${esc(tr('easy_speech'))}">${esc(tr('easy'))}</button></div>`;
         $$('#qfa').innerHTML = FIL.cc.map(c => `<button class="qfx" data-rc="${esc(c)}">${flag(c)} ${esc(ccName(c))} ✕</button>`).join('')
             + FIL.lang.map(g => `<button class="qfx" data-rl="${esc(g)}">${esc(langLabel(g))} ✕</button>`).join('')
-            + (QF ? `<button class="qfx" data-rq="1">${QFS.find(x => x[0] === QF)[1]} ✕</button>` : '')
-            + (CV ? `<button class="qfx" data-rcv="1">🎙 Clean voice ✕</button>` : '')
-            + (EZ ? `<button class="qfx" data-rez="1">Easy ✕</button>` : '')
-            + (CTX ? `<button class="qfx" data-rx="1" title="filters from your search, also used for Start mix and similar stations">🔎 ${esc(CTX.text)} ✕</button>` : '');
+            + (QF ? `<button class="qfx" data-rq="1">${esc(tr(QFS.find(x => x[0] === QF)[1]))} ✕</button>` : '')
+            + (CV ? `<button class="qfx" data-rcv="1">🎙 ${esc(tr('clean_voice'))} ✕</button>` : '')
+            + (EZ ? `<button class="qfx" data-rez="1">${esc(tr('easy'))} ✕</button>` : '')
+            + (CTX ? `<button class="qfx" data-rx="1">🔎 ${esc(CTX.text)} ✕</button>` : '');
         drawSearchBar();
     }
 
@@ -3102,7 +3132,7 @@ if (/[?&]fresh=/.test(location.search)) try {
                     k: c,
                     n,
                     label: flag(c) + ' ' + ccName(c),
-                    q: fold(ccName(c) + ' ' + c)
+                    q: fold(ccName(c) + ' ' + (CNAME[c] || '') + ' ' + c)
                 })),
                 lang: [...lg].filter(x => x[1] >= 3).sort((a, b) => b[1] - a[1]).map(([g, n]) => {
                     const label = langLabel(g);
@@ -3111,10 +3141,10 @@ if (/[?&]fresh=/.test(location.search)) try {
             };
         }
         const opts = pickCounts[kind], chosen = new Set(FIL[kind]), P = $$('#picker');
-        P.innerHTML = `<div class="pk"><div class="pkh"><b>${kind === 'cc' ? 'Country' : 'Language'}</b><input id="pkq" type="search" placeholder="Search ${opts.length} ${kind === 'cc' ? 'countries' : 'languages'}…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button id="pkclr">Clear</button><button id="pkok" class="play">Done</button></div><div id="pkl"></div></div>`;
+        P.innerHTML = `<div class="pk"><div class="pkh"><b>${esc(tr(kind === 'cc' ? 'country' : 'language_label'))}</b><input id="pkq" type="search" placeholder="${esc(tr(kind === 'cc' ? 'search_countries' : 'search_languages', {n: opts.length}))}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button id="pkclr">${esc(tr('clear'))}</button><button id="pkok" class="play">${esc(tr('done'))}</button></div><div id="pkl"></div></div>`;
         const list = () => {
             const q = fold($('#pkq').value.trim());
-            $('#pkl').innerHTML = opts.filter(o => !q || o.q.includes(q)).sort((a, b) => chosen.has(b.k) - chosen.has(a.k) || b.n - a.n).map(o => `<label class="pko"><input type="checkbox" data-k="${esc(o.k)}"${chosen.has(o.k) ? ' checked' : ''}><span>${esc(o.label)}</span><span class="pill">${o.n}</span></label>`).join('') || '<div class="sub" style="padding:12px">No match</div>';
+            $('#pkl').innerHTML = opts.filter(o => !q || o.q.includes(q)).sort((a, b) => chosen.has(b.k) - chosen.has(a.k) || b.n - a.n).map(o => `<label class="pko"><input type="checkbox" data-k="${esc(o.k)}"${chosen.has(o.k) ? ' checked' : ''}><span>${esc(o.label)}</span><span class="pill">${o.n}</span></label>`).join('') || `<div class="sub" style="padding:12px">${esc(tr('no_match'))}</div>`;
         };
         list();
         P.style.display = 'flex';
@@ -3220,16 +3250,17 @@ if (/[?&]fresh=/.test(location.search)) try {
     }
 
     const ERRTXT = {
-        [ERR.NOT_FOUND]: 'not found',
-        [ERR.DENIED]: 'access denied',
-        [ERR.GEO]: 'not available in your region',
-        [ERR.UNSUPPORTED]: 'unplayable format',
-        [ERR.NETWORK]: 'connection problem',
-        [ERR.TIMEOUT]: 'no response',
-        [ERR.OFFLINE]: 'offline',
-        [ERR.INSECURE]: 'http stream blocked on an https page',
-        [ERR.UNKNOWN]: 'cannot connect'
+        [ERR.NOT_FOUND]: 'err_not_found',
+        [ERR.DENIED]: 'err_denied',
+        [ERR.GEO]: 'err_geo',
+        [ERR.UNSUPPORTED]: 'err_unsupported',
+        [ERR.NETWORK]: 'err_network',
+        [ERR.TIMEOUT]: 'err_timeout',
+        [ERR.OFFLINE]: 'err_offline',
+        [ERR.INSECURE]: 'err_insecure',
+        [ERR.UNKNOWN]: 'err_unknown'
     };
+    const errTxt = code => tr(ERRTXT[code] || 'err_unknown');
 // ---------- sound profiles (C core in soundprof_*.wasm, run in an AudioWorklet; docs/SOUNDPROF.md in the radiomap repo) ----------
 // Stored per station in the same stats record: p = merged profile (base64 int8[32]), ps = seconds behind it, f = first-impression
 // profile of the latest listen (first <= 6 s). Taste weights (evaluated offline against the listening history, harness/sp_eval.py):
@@ -3319,7 +3350,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         lastView = easyView;
         sel = -1;
         tagSel = [];
-        $$('#title').textContent = 'Easy speech';
+        $$('#title').textContent = tr('easy_speech');
         $$('#chips').innerHTML = '';
         $$('#btns').innerHTML = '';
         const scored = [], uns = [];
@@ -3336,10 +3367,10 @@ if (/[?&]fresh=/.test(location.search)) try {
         hitSet = new Set(hits.map(h => h.i));
         setSource(hits.map(h => h.i), 'easy speech');
         $$('#meta').textContent = scored.length
-            ? `${scored.length} station${scored.length === 1 ? '' : 's'} you've glossed, easiest first · score is from your own glossing (common words, slower speech, shorter sentences) · stations you haven't glossed are unscored · Russian, Korean and Mandarin talk only`
-            : `No Easy speech score yet. Turn on RU, KO or ZH gloss while you listen: the score is computed on this device from those sessions, and only exists for stations you have glossed.`;
-        $$('#list').innerHTML = rows.map(h => rowHTML(h.i, h.s != null ? `<span class="pill">easy ${Math.round(h.s * 100)}%</span>` : '<span class="pill">unscored</span>')).join('')
-            || '<div class="sub" style="padding:8px 14px">No Russian, Korean or Mandarin talk station matches these filters.</div>';
+            ? `${tr('stations_count', {n: scored.length})} · ${tr('stored_on_device')}`
+            : tr('easy_empty');
+        $$('#list').innerHTML = rows.map(h => rowHTML(h.i, h.s != null ? `<span class="pill">${esc(tr('easy'))} ${Math.round(h.s * 100)}%</span>` : '<span class="pill">—</span>')).join('')
+            || `<div class="sub" style="padding:8px 14px">${esc(tr('easy_no_match'))}</div>`;
         openSheet();
         const f = hits.find(h => onmap(h.i));
         if (f) centerOn(f.i, Math.max(sc, 1500));
@@ -3365,7 +3396,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         await loadSeed();
         sel = -1;
         tagSel = [];
-        $$('#title').textContent = '🎙 Clean voice';
+        $$('#title').textContent = '🎙 ' + tr('clean_voice');
         $$('#chips').innerHTML = '';
         $$('#btns').innerHTML = '';
         const out = [];
@@ -3378,8 +3409,8 @@ if (/[?&]fresh=/.test(location.search)) try {
         hits = out.slice(0, 60);
         hitSet = new Set(hits.map(h => h.i));
         setSource(hits.map(h => h.i), 'clean voice');
-        $$('#meta').textContent = `${out.length} stations score ≥ ${Math.round(CLEAN.MIN * 100)}% clean voice · ${profiledCount()} stations have a measured sound profile (only those can be scored) · combine with the other filters`;
-        $$('#list').innerHTML = hits.map(h => rowHTML(h.i, `<span class="pill">clean voice ${Math.round(h.c * 100)}%</span>`)).join('') || '<div class="sub" style="padding:8px 14px">No profiled station passes these filters.</div>';
+        $$('#meta').textContent = tr('clean_voice_meta', {n: out.length, min: Math.round(CLEAN.MIN * 100), p: profiledCount()});
+        $$('#list').innerHTML = hits.map(h => rowHTML(h.i, `<span class="pill">${esc(tr('clean_voice'))} ${Math.round(h.c * 100)}%</span>`)).join('') || `<div class="sub" style="padding:8px 14px">${esc(tr('clean_voice_empty'))}</div>`;
         openSheet();
         const f = hits.find(h => onmap(h.i));
         if (f) centerOn(f.i, Math.max(sc, 1500));

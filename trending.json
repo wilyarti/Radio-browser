@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T00:14:03Z",
+ "generated": "2026-12-11T15:17:20Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -8,24 +8,8 @@
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 2496,
-    "sessions": 9
-   },
-   {
-    "uuid": "b4fc1d10-6a5f-4b9b-9610-ea4f0e8befd0",
-    "name": "ГУСЬ.Драм",
-    "language": "",
-    "country": "RU",
-    "listen_s": 1547,
-    "sessions": 2
-   },
-   {
-    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
-    "name": "ГУСЬ.Фонк",
-    "language": "",
-    "country": "RU",
-    "listen_s": 1055,
-    "sessions": 3
+    "listen_s": 3391,
+    "sessions": 7
    },
    {
     "uuid": "a8b3b57d-1c9f-42e4-8e67-766911f20440",
@@ -33,6 +17,14 @@
     "language": "english",
     "country": "US",
     "listen_s": 1001,
+    "sessions": 1
+   },
+   {
+    "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
+    "name": "Classic Vinyl HD",
+    "language": "english",
+    "country": "US",
+    "listen_s": 478,
     "sessions": 1
    },
    {
@@ -44,19 +36,35 @@
     "sessions": 1
    },
    {
-    "uuid": "becb9341-6e9f-47c7-a7f6-7ecfc449b320",
-    "name": "SOULLESS",
-    "language": "english",
-    "country": "UA",
-    "listen_s": 317,
-    "sessions": 5
+    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
+    "name": "ГУСЬ.Фонк",
+    "language": "",
+    "country": "RU",
+    "listen_s": 318,
+    "sessions": 3
    },
    {
     "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
     "name": "Sud Radio",
     "language": "french",
     "country": "FR",
-    "listen_s": 275,
+    "listen_s": 201,
+    "sessions": 1
+   },
+   {
+    "uuid": "becb9341-6e9f-47c7-a7f6-7ecfc449b320",
+    "name": "SOULLESS",
+    "language": "english",
+    "country": "UA",
+    "listen_s": 182,
+    "sessions": 2
+   },
+   {
+    "uuid": "04eee180-425c-445d-8c62-0755623d863a",
+    "name": "Record Neurofunk",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 130,
     "sessions": 1
    },
    {
@@ -68,51 +76,19 @@
     "sessions": 1
    },
    {
-    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
-    "name": "France Inter",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 124,
-    "sessions": 1
-   },
-   {
-    "uuid": "17e85b1e-1eaf-465e-8753-4178e605f7b9",
-    "name": "Arab Mix 256",
+    "uuid": "e928bf7b-7de2-4447-87ec-369d1be1b9f5",
+    "name": "Bollywood Gaane Purane",
     "language": "",
-    "country": "EG",
-    "listen_s": 100,
+    "country": "IN",
+    "listen_s": 68,
     "sessions": 1
    },
    {
-    "uuid": "af55bae9-259a-11e9-a80b-52543be04c81",
-    "name": "Bassdrive AAC 56k",
-    "language": "english",
-    "country": "US",
-    "listen_s": 89,
-    "sessions": 4
-   },
-   {
-    "uuid": "86fed58e-f579-4122-9d14-8eec9fd1e532",
-    "name": "Radio Latino Usa",
-    "language": "spanish",
-    "country": "US",
-    "listen_s": 86,
-    "sessions": 1
-   },
-   {
-    "uuid": "22551760-3a87-11ea-8dd7-52543be04c81",
-    "name": "SLAM! HARDSTYLE",
-    "language": "dutch",
-    "country": "",
-    "listen_s": 60,
-    "sessions": 1
-   },
-   {
-    "uuid": "33eb7f6a-bb3a-4bb4-a5fb-56c9fb5143b0",
-    "name": "Hotmix Salsa",
-    "language": "",
-    "country": "FR",
-    "listen_s": 57,
+    "uuid": "b236ea2c-035a-4bc0-a659-63b6aae1819c",
+    "name": "Radio Sangwari",
+    "language": "hindi",
+    "country": "IN",
+    "listen_s": 44,
     "sessions": 1
    },
    {
@@ -124,28 +100,12 @@
     "sessions": 1
    },
    {
-    "uuid": "df64368c-e3db-4496-9baa-36cf667c0db2",
-    "name": "La Grande  (Río Grande) - 97.1 FM - XHZC-FM - Río Grande, ZA",
-    "language": "spanish",
-    "country": "MX",
-    "listen_s": 40,
-    "sessions": 1
-   },
-   {
-    "uuid": "bd1c441c-132a-4d48-a3f3-bdb386f4b09a",
-    "name": "Classic FM HD",
+    "uuid": "7f246352-9727-4f83-bac1-f67c8b827fce",
+    "name": "93.5 jamshedpur",
     "language": "english",
-    "country": "GB",
+    "country": "IN",
     "listen_s": 40,
     "sessions": 1
-   },
-   {
-    "uuid": "e23a948f-b571-49be-85a2-4f6df822fc00",
-    "name": "Европа плюс",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 38,
-    "sessions": 2
    },
    {
     "uuid": "406b6273-5994-41e2-b130-8014230873db",
@@ -156,38 +116,6 @@
     "sessions": 1
    },
    {
-    "uuid": "32da2113-229c-11e9-a80b-52543be04c81",
-    "name": "Classic FM",
-    "language": "english",
-    "country": "GB",
-    "listen_s": 35,
-    "sessions": 1
-   },
-   {
-    "uuid": "2b1ebb09-0c2e-4a0d-b27b-18c736f917cb",
-    "name": "JESUS IS LORD radio",
-    "language": "dutch",
-    "country": "KE",
-    "listen_s": 35,
-    "sessions": 1
-   },
-   {
-    "uuid": "4b1c00b7-53ef-4168-bf8e-1a0fa6a9298c",
-    "name": "Fox news",
-    "language": "",
-    "country": "AS",
-    "listen_s": 32,
-    "sessions": 1
-   },
-   {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 29,
-    "sessions": 4
-   },
-   {
     "uuid": "4d68b8eb-94d3-4a7b-a319-263d36b1d920",
     "name": "MyFM 101.3",
     "language": "english",
@@ -196,11 +124,19 @@
     "sessions": 1
    },
    {
-    "uuid": "961362ef-0601-11e8-ae97-52543be04c81",
-    "name": "Jazz Radio Gospel",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 24,
+    "uuid": "4b1c00b7-53ef-4168-bf8e-1a0fa6a9298c",
+    "name": "Fox news",
+    "language": "",
+    "country": "AS",
+    "listen_s": 25,
+    "sessions": 1
+   },
+   {
+    "uuid": "f758776d-230e-4237-a426-93005a478ca0",
+    "name": "Radio Red Phuket",
+    "language": "english",
+    "country": "TH",
+    "listen_s": 25,
     "sessions": 1
    },
    {
@@ -212,19 +148,19 @@
     "sessions": 1
    },
    {
-    "uuid": "c2b1c572-59f5-4334-a17f-9e04fcd682a2",
-    "name": "Gen 98.7 FM Jakarta",
-    "language": "indonesian",
-    "country": "ID",
+    "uuid": "d668a92f-5d9e-474b-9eaf-d10e20f2800e",
+    "name": "Star FM Maximum Rock | National",
+    "language": "german",
+    "country": "DE",
     "listen_s": 20,
     "sessions": 1
    },
    {
-    "uuid": "8e63e8b6-4e70-4bc0-9f5d-07e8477a4480",
-    "name": "إذاعة القرآن الكريم من القاهرة",
-    "language": "arabic",
+    "uuid": "17e85b1e-1eaf-465e-8753-4178e605f7b9",
+    "name": "Arab Mix 256",
+    "language": "",
     "country": "EG",
-    "listen_s": 17,
+    "listen_s": 19,
     "sessions": 1
    },
    {
@@ -232,14 +168,6 @@
     "name": "Radio Liban Libre",
     "language": "arabic",
     "country": "LB",
-    "listen_s": 16,
-    "sessions": 1
-   },
-   {
-    "uuid": "b94b5e28-8fb4-445f-81c3-ad8526fc34b9",
-    "name": "ProgressiveUA",
-    "language": "",
-    "country": "UA",
     "listen_s": 16,
     "sessions": 1
    },
@@ -252,34 +180,26 @@
     "sessions": 1
    },
    {
-    "uuid": "b87f6928-25c8-43db-b2a8-8b1cc4cf4a5c",
-    "name": "Radio Fórmula 24",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 16,
-    "sessions": 1
-   },
-   {
-    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
-    "name": "Misterio FM",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 14,
-    "sessions": 1
-   },
-   {
-    "uuid": "d0a1da9f-46b3-11e9-aa55-52543be04c81",
-    "name": "Today FM",
+    "uuid": "36dbd9a6-7dd4-4685-98cf-c1ac7a8962ed",
+    "name": "Tree Country 1330 WTRE - Greensburg, IN",
     "language": "english",
-    "country": "IE",
-    "listen_s": 14,
+    "country": "US",
+    "listen_s": 15,
     "sessions": 1
    },
    {
-    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
-    "name": "Radio Armisa",
-    "language": "english",
-    "country": "IT",
+    "uuid": "fd049b63-efea-443b-bcb8-be830ff73e0f",
+    "name": "Harrish Jayaraj",
+    "language": "",
+    "country": "IN",
+    "listen_s": 15,
+    "sessions": 1
+   },
+   {
+    "uuid": "b94b5e28-8fb4-445f-81c3-ad8526fc34b9",
+    "name": "ProgressiveUA",
+    "language": "",
+    "country": "UA",
     "listen_s": 13,
     "sessions": 1
    },
@@ -288,6 +208,14 @@
     "name": "Kosh Radio اذاعة كوش",
     "language": "arabic",
     "country": "SD",
+    "listen_s": 12,
+    "sessions": 1
+   },
+   {
+    "uuid": "8e63e8b6-4e70-4bc0-9f5d-07e8477a4480",
+    "name": "إذاعة القرآن الكريم من القاهرة",
+    "language": "arabic",
+    "country": "EG",
     "listen_s": 12,
     "sessions": 1
    },
@@ -308,14 +236,6 @@
     "sessions": 1
    },
    {
-    "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
-    "name": "Classic Vinyl HD",
-    "language": "english",
-    "country": "US",
-    "listen_s": 9,
-    "sessions": 1
-   },
-   {
     "uuid": "d9bbea87-9051-45cb-abe6-8992a7a76cf1",
     "name": "Universal Health Radio (العربية)",
     "language": "arabic",
@@ -324,27 +244,19 @@
     "sessions": 1
    },
    {
-    "uuid": "43c45f92-abe2-416d-af7a-57957dfb5302",
-    "name": "VALLES DIGITAL RADIO 1210 (El Arenal) - 1210 AM - XECSAC-AM - El Arenal, Jalisco",
-    "language": "spanish",
-    "country": "MX",
-    "listen_s": 9,
-    "sessions": 1
-   },
-   {
-    "uuid": "1c7e0fe0-22df-4487-a2f0-66414ce6aef2",
-    "name": "Drum & Bass on Party Vibe Radio",
-    "language": "english",
-    "country": "GB",
-    "listen_s": 8,
-    "sessions": 1
-   },
-   {
     "uuid": "961fa34a-0601-11e8-ae97-52543be04c81",
     "name": "181.FM - Classic Hits 181",
     "language": "english",
     "country": "US",
     "listen_s": 8,
+    "sessions": 1
+   },
+   {
+    "uuid": "a6d3e86c-0d17-4dd5-a587-5b30f31fd837",
+    "name": "NHK WORLD RADIO",
+    "language": "chinese",
+    "country": "JP",
+    "listen_s": 7,
     "sessions": 1
    },
    {
@@ -380,14 +292,6 @@
     "sessions": 1
    },
    {
-    "uuid": "eeebf3a9-34b7-49d0-8d6f-b270d8a7e775",
-    "name": "Радио RDTK",
-    "language": "russian",
-    "country": "LT",
-    "listen_s": 6,
-    "sessions": 1
-   },
-   {
     "uuid": "03a387f6-430f-49b4-b540-e039d71341fe",
     "name": "La Comadre 100.3 (Orizaba) - 100.3 FM - XHPP-FM - Grupo Radio Digital - Orizaba,",
     "language": "spanish",
@@ -402,6 +306,102 @@
     "country": "US",
     "listen_s": 6,
     "sessions": 1
+   },
+   {
+    "uuid": "e75f5903-203a-4aab-9562-d0c26a1a2f84",
+    "name": "\"The Mighty\"1290 GLI",
+    "language": "english",
+    "country": "US",
+    "listen_s": 6,
+    "sessions": 1
+   },
+   {
+    "uuid": "d1e50b43-fcd1-412c-9863-c2707cd5e00d",
+    "name": "1220 WATX",
+    "language": "english",
+    "country": "US",
+    "listen_s": 5,
+    "sessions": 1
+   },
+   {
+    "uuid": "b293d728-f748-4919-833f-41a541102a2a",
+    "name": "93.3 WBZD Classic Hits",
+    "language": "english",
+    "country": "US",
+    "listen_s": 5,
+    "sessions": 1
+   },
+   {
+    "uuid": "5da686e7-99cf-44b7-8e2f-62eac029500c",
+    "name": "Doğan 22",
+    "language": "",
+    "country": "TR",
+    "listen_s": 5,
+    "sessions": 1
+   },
+   {
+    "uuid": "345ac4eb-6671-49f4-9cbe-54ec04d58b69",
+    "name": "105.1 FM WKCE",
+    "language": "english",
+    "country": "US",
+    "listen_s": 5,
+    "sessions": 1
+   },
+   {
+    "uuid": "96247d80-0601-11e8-ae97-52543be04c81",
+    "name": "WOLV 97.7 \"The Wolf\" Houghton, MI",
+    "language": "english",
+    "country": "US",
+    "listen_s": 5,
+    "sessions": 1
+   },
+   {
+    "uuid": "abda39c5-e3c0-4143-87d2-3365e56d33a5",
+    "name": "Downtown Radio 97.7",
+    "language": "english",
+    "country": "US",
+    "listen_s": 5,
+    "sessions": 1
+   },
+   {
+    "uuid": "e237dbb0-8814-4ed9-9139-105ead401e1b",
+    "name": "ABC 540kHz AM Longreach QLD Western Queensland Local Radio 20220701",
+    "language": "english",
+    "country": "AU",
+    "listen_s": 4,
+    "sessions": 1
+   },
+   {
+    "uuid": "4112e70e-bc46-462a-8d83-2ca8aca61947",
+    "name": "100.3 The River - WQRV - Meridianville/Huntsville, AL",
+    "language": "english",
+    "country": "US",
+    "listen_s": 4,
+    "sessions": 1
+   },
+   {
+    "uuid": "dd90d5dd-2ab8-461f-a03d-fac11006bd3c",
+    "name": "Radio QUÂNTICA",
+    "language": "portuguese",
+    "country": "PT",
+    "listen_s": 4,
+    "sessions": 1
+   },
+   {
+    "uuid": "14b0fe6c-eddf-411a-8cee-3c100da950fc",
+    "name": "Radio Caprice - Drum 'n' Bass [2]",
+    "language": "",
+    "country": "RU",
+    "listen_s": 4,
+    "sessions": 1
+   },
+   {
+    "uuid": "3d48e9ab-9c29-4dec-a178-842cc88d4552",
+    "name": "WNAV",
+    "language": "english",
+    "country": "US",
+    "listen_s": 4,
+    "sessions": 1
    }
   ],
   "7d": [
@@ -410,8 +410,8 @@
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 7887,
-    "sessions": 18
+    "listen_s": 9127,
+    "sessions": 23
    },
    {
     "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
@@ -422,27 +422,35 @@
     "sessions": 16
    },
    {
-    "uuid": "b4fc1d10-6a5f-4b9b-9610-ea4f0e8befd0",
-    "name": "ГУСЬ.Драм",
-    "language": "",
-    "country": "RU",
-    "listen_s": 2061,
-    "sessions": 4
-   },
-   {
     "uuid": "becb9341-6e9f-47c7-a7f6-7ecfc449b320",
     "name": "SOULLESS",
     "language": "english",
     "country": "UA",
-    "listen_s": 1851,
+    "listen_s": 1850,
     "sessions": 9
+   },
+   {
+    "uuid": "b4fc1d10-6a5f-4b9b-9610-ea4f0e8befd0",
+    "name": "ГУСЬ.Драм",
+    "language": "",
+    "country": "RU",
+    "listen_s": 1547,
+    "sessions": 2
    },
    {
     "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
     "name": "Sud Radio",
     "language": "french",
     "country": "FR",
-    "listen_s": 1801,
+    "listen_s": 1474,
+    "sessions": 6
+   },
+   {
+    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
+    "name": "ГУСЬ.Фонк",
+    "language": "",
+    "country": "RU",
+    "listen_s": 1470,
     "sessions": 7
    },
    {
@@ -452,14 +460,6 @@
     "country": "FR",
     "listen_s": 1169,
     "sessions": 9
-   },
-   {
-    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
-    "name": "ГУСЬ.Фонк",
-    "language": "",
-    "country": "RU",
-    "listen_s": 1152,
-    "sessions": 4
    },
    {
     "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
@@ -476,6 +476,14 @@
     "country": "US",
     "listen_s": 1001,
     "sessions": 1
+   },
+   {
+    "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
+    "name": "Classic Vinyl HD",
+    "language": "english",
+    "country": "US",
+    "listen_s": 711,
+    "sessions": 7
    },
    {
     "uuid": "4d259d0d-9d4a-4188-9a51-de723257488f",
@@ -518,28 +526,12 @@
     "sessions": 6
    },
    {
-    "uuid": "edbb4c24-20ff-49a9-889e-7faeaa98c2cd",
-    "name": "PHONK RADIO",
-    "language": "english",
-    "country": "CZ",
-    "listen_s": 505,
-    "sessions": 1
-   },
-   {
     "uuid": "042d3140-227c-4fac-9387-4903b692d5f2",
     "name": "RTL",
     "language": "",
     "country": "FR",
     "listen_s": 494,
     "sessions": 3
-   },
-   {
-    "uuid": "303dd948-33e3-4df2-92ff-f7172ad0eda0",
-    "name": "DFM - Slap Bass",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 476,
-    "sessions": 1
    },
    {
     "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
@@ -630,14 +622,6 @@
     "sessions": 1
    },
    {
-    "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
-    "name": "Classic Vinyl HD",
-    "language": "english",
-    "country": "US",
-    "listen_s": 233,
-    "sessions": 6
-   },
-   {
     "uuid": "961362ef-0601-11e8-ae97-52543be04c81",
     "name": "Jazz Radio Gospel",
     "language": "french",
@@ -654,6 +638,14 @@
     "sessions": 1
    },
    {
+    "uuid": "04eee180-425c-445d-8c62-0755623d863a",
+    "name": "Record Neurofunk",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 130,
+    "sessions": 1
+   },
+   {
     "uuid": "a56fe78e-d685-4b17-8da4-16ce1fcdb31c",
     "name": "94 Rock",
     "language": "english",
@@ -667,14 +659,6 @@
     "language": "italian",
     "country": "IT",
     "listen_s": 127,
-    "sessions": 1
-   },
-   {
-    "uuid": "4dc43a39-10ac-4e62-8946-1f3326d60854",
-    "name": "Radio Caprice LIQUID FUNK / INTELLIGENT / ATMOSPHERIC DRUM'n'BASS",
-    "language": "",
-    "country": "RU",
-    "listen_s": 113,
     "sessions": 1
    },
    {
@@ -782,6 +766,14 @@
     "sessions": 4
    },
    {
+    "uuid": "a6d3e86c-0d17-4dd5-a587-5b30f31fd837",
+    "name": "NHK WORLD RADIO",
+    "language": "chinese",
+    "country": "JP",
+    "listen_s": 69,
+    "sessions": 3
+   },
+   {
     "uuid": "a3cfc26f-09ec-405b-b2ba-76354cc5f912",
     "name": "Phonkio Radio",
     "language": "",
@@ -790,12 +782,12 @@
     "sessions": 1
    },
    {
-    "uuid": "4ee5a87d-e445-4ce2-8cad-da534e8be10b",
-    "name": "Phonk Nation Radio",
-    "language": "english",
-    "country": "CZ",
-    "listen_s": 67,
-    "sessions": 2
+    "uuid": "e928bf7b-7de2-4447-87ec-369d1be1b9f5",
+    "name": "Bollywood Gaane Purane",
+    "language": "",
+    "country": "IN",
+    "listen_s": 68,
+    "sessions": 1
    },
    {
     "uuid": "962a8d6a-0601-11e8-ae97-52543be04c81",
@@ -803,6 +795,14 @@
     "language": "english",
     "country": "CH",
     "listen_s": 67,
+    "sessions": 2
+   },
+   {
+    "uuid": "86b43010-44eb-4540-9352-d3fc6a2ba26d",
+    "name": "Радио РБЖ",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 65,
     "sessions": 2
    }
   ]

@@ -33,6 +33,7 @@
         <div id="sgrab"></div>
     </div>
 </div>
+<div id="topbar">
 <div id="mmap" role="group" aria-label="Map mode">
     <button type="button" id="mm-sim" class="on" aria-pressed="true" aria-label="Similarity" title="Similarity">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -64,10 +65,7 @@
         </svg>
     </button>
 </div>
-<div id="legend">
-    <div id="lgt">Legend ▾</div>
-</div>
-<div id="status"></div>
+    <div class="tb-sep" aria-hidden="true"></div>
 <div id="nav" role="group" aria-label="Panels">
     <button type="button" id="nfy" aria-label="For you" title="For you">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -93,6 +91,12 @@
             <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 9v4l3 2M5 5l-2 3h4"/>
         </svg>
     </button>
+    <button type="button" id="nsongs" aria-label="Hearted songs" title="Hearted songs">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#F5B73B"
+                  d="M12 21S2.5 14.5 2.5 8.7A5.2 5.2 0 0 1 12 5.8a5.2 5.2 0 0 1 9.5 2.9C21.5 14.5 12 21 12 21z"/>
+        </svg>
+    </button>
     <button type="button" id="ntr" aria-label="Trending" title="Trending">
         <svg viewBox="0 0 24 24" aria-hidden="true">
             <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -106,6 +110,11 @@
         </svg>
     </button>
 </div>
+</div>
+<div id="legend">
+    <div id="lgt">Legend ▾</div>
+</div>
+<div id="status"></div>
 <div id="picker"></div>
 <button type="button" id="peek" aria-label="Show player panel" title="Show panel">
     <svg viewBox="0 0 26 14" aria-hidden="true">
@@ -132,6 +141,10 @@
                                                                                       aria-label="Next station">⏭</button><button
                     id="npheart" class="npb" aria-label="Add to favourites" aria-pressed="false">♡</button></span>
         </div>
+        <div id="npsong" hidden>
+            <div id="npsong-track"><span id="npsong-text"></span></div>
+            <button type="button" id="npsong-heart" aria-label="Heart this song" aria-pressed="false">♡</button>
+        </div>
         <div id="snd"></div>
         <div id="gl" aria-live="off"></div>
         <div id="hsec">
@@ -156,7 +169,7 @@
 </script>
 <script src="scripts/sentry.min.js?v=74ae02e015"></script>
 <script>
-    window.RM_V = "c8bd7437f5"; window.RM_H = {"flagged.json":"2cf550f468","bin/search_simd.wasm":"2977b115e5","bin/search_scalar.wasm":"a70da6ca4b","bin/stations.bin.gz":"493859bb66","bin/geo.bin.gz":"54b1fb0234","bin/world.bin.gz":"dd79e69305","scripts/hls.min.js":"7c47cd97d7","scripts/sentry.min.js":"74ae02e015","bin/soundprof_simd.wasm":"30deb7fba7","bin/soundprof_scalar.wasm":"c492535a29","bin/sound_seed.bin.gz":"252c96748f","bin/gloss.wasm":"2c73ff308e","translation/gloss_ru.bin.gz":"618780c5b4","translation/gloss_ko.bin.gz":"568ffb59c6","bin/clockvis.wasm":"ac1b002ad5","scripts/sherpa-asr.js":"eeedb2e25e","scripts/sherpa-onnx-wasm-combined.js":"6fc0d68e01","translation/sherpa-onnx-wasm-combined.wasm.gz":"1226f38c5b","translation/sherpa-ru-small-int8.tar.gz":"ff5ef0b6c9","translation/sherpa-ko-72m-c64.tar.gz":"ea5af3276e","translation/gloss_zh.bin.gz":"404a6f4bfc","translation/sherpa-zh-multi-int8.tar.gz":"e97bbe5767","translation/gloss_es.bin.gz":"ae72794704","translation/sherpa-es-kroko-int8.tar.part1.gz":"7bbc1e89ac","translation/sherpa-es-kroko-int8.tar.part2.gz":"9aac7333c4","icons/icon-192.png":"6d72ab37ca","icons/icon-512.png":"45186ddd4b","icons/icon-maskable-512.png":"dfe7c7f551","icons/apple-touch-icon.png":"1a35f1f652"};   // asset version, stamped on every deploy
+    window.RM_V = "v1.5.59"; window.RM_H = {"flagged.json":"2cf550f468","bin/search_simd.wasm":"f0e5aaa3d4","bin/search_scalar.wasm":"06a38789b9","bin/stations.bin.gz":"493859bb66","bin/geo.bin.gz":"54b1fb0234","bin/world.bin.gz":"dd79e69305","scripts/hls.min.js":"7c47cd97d7","scripts/sentry.min.js":"74ae02e015","bin/soundprof_simd.wasm":"cc87069528","bin/soundprof_scalar.wasm":"99f4903db1","bin/sound_seed.bin.gz":"252c96748f","bin/gloss.wasm":"fdb0de1fa0","bin/audio_engine.wasm":"ee741e0212","translation/gloss_ru.bin.gz":"618780c5b4","translation/gloss_ko.bin.gz":"568ffb59c6","bin/clockvis.wasm":"8bb51b7e2a","scripts/sherpa-asr.js":"eeedb2e25e","scripts/sherpa-onnx-wasm-combined.js":"6fc0d68e01","translation/sherpa-onnx-wasm-combined.wasm.gz":"1226f38c5b","translation/sherpa-ru-small-int8.tar.gz":"ff5ef0b6c9","translation/sherpa-ko-72m-c64.tar.gz":"ea5af3276e","translation/gloss_zh.bin.gz":"404a6f4bfc","translation/sherpa-zh-multi-int8.tar.gz":"e97bbe5767","translation/gloss_es.bin.gz":"ae72794704","translation/sherpa-es-kroko-int8.tar.part1.gz":"7bbc1e89ac","translation/sherpa-es-kroko-int8.tar.part2.gz":"9aac7333c4","icons/icon-192.png":"6d72ab37ca","icons/icon-512.png":"45186ddd4b","icons/icon-maskable-512.png":"dfe7c7f551","icons/apple-touch-icon.png":"1a35f1f652"};   // asset version, stamped on every deploy
     (function () {
         if (!window.Sentry) return;
 
@@ -246,7 +259,12 @@
 </script>
 <script src="scripts/radiocore.js?v=c8bd7437f5" defer></script>
 <script src="scripts/sound.js?v=c8bd7437f5" defer></script>
+<script src="scripts/audio_engine.js?v=c8bd7437f5" defer></script>
 <script src="scripts/clockvis.js?v=c8bd7437f5" defer></script>
+<script src="scripts/blobvis.js?v=c8bd7437f5" defer></script>
+<script src="scripts/flamevis.js?v=c8bd7437f5" defer></script>
+<script src="scripts/meshvis.js?v=c8bd7437f5" defer></script>
+<script src="scripts/ekgvis.js?v=c8bd7437f5" defer></script>
 <script src="scripts/rugloss.js?v=c8bd7437f5" defer></script>
 <script src="scripts/i18n.js?v=c8bd7437f5" defer></script>
 <script src="scripts/app.js?v=c8bd7437f5" defer></script>

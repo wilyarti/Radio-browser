@@ -1254,3 +1254,121 @@ html[dir="rtl"] #gl {
     direction: ltr
 }
 
+
+/* Scrolling live song/program bar (hidden when stream sends no song metadata) */
+#npsong {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 5px 8px 5px 11px;
+    border-radius: 10px;
+    background: #171c28;
+    border: 1px solid #283247;
+    cursor: pointer;
+}
+
+#npsong[hidden] {
+    display: none;
+}
+
+#npsong-track {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+#npsong-text {
+    display: inline-block;
+    font-size: 13px;
+    color: #f0f4ff;
+    will-change: transform;
+}
+
+#npsong-text.marquee {
+    padding-right: 32px;
+    animation: npsong-marquee 12s linear infinite;
+}
+
+@keyframes npsong-marquee {
+    0%, 15% { transform: translateX(0); }
+    85%, 100% { transform: translateX(var(--marquee-shift, -40%)); }
+}
+
+#npsong-heart {
+    flex: none;
+    background: none;
+    border: 0;
+    padding: 0 4px;
+    font-size: 18px;
+    line-height: 1;
+    color: #F5B73B;
+    cursor: pointer;
+    opacity: .72;
+}
+
+#npsong-heart.on {
+    opacity: 1;
+}
+
+.song-heart-btn {
+    flex: none;
+    background: none;
+    border: 0;
+    padding: 4px 8px;
+    font-size: 18px;
+    line-height: 1;
+    color: #F5B73B;
+    cursor: pointer;
+}
+
+/* Unified horizontally scrollable top control bar (Map mode + Panel nav) */
+#topbar {
+    position: fixed;
+    z-index: 4;
+    left: 10px;
+    top: calc(env(safe-area-inset-top) + 62px);
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    max-width: calc(100vw - 20px);
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    background: #0d0f14c0;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+}
+
+#topbar::-webkit-scrollbar {
+    display: none;
+}
+
+#topbar #mmap, #topbar #nav {
+    position: static;
+    left: auto;
+    right: auto;
+    top: auto;
+    display: inline-flex;
+    flex: none;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+}
+
+#topbar .tb-sep {
+    flex: none;
+    width: 1px;
+    height: 22px;
+    background: var(--line);
+    margin: 0 2px;
+}
+
+html[dir="rtl"] #topbar {
+    left: auto;
+    right: 10px;
+}

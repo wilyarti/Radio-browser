@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Radio-Browser C99 Audio Engine (WASM)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #0b0f17; color: #e2e8f0; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    input[type="range"] { accent-color: #38bdf8; }
+    canvas { touch-action: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-10">
+  <div class="max-w-xl mx-auto px-4 pt-4 space-y-4">
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight text-white">core/audio_engine <span class="text-sky-400">WASM</span></h1>
+        <p class="text-xs text-slate-400">Pure C99 fat-struct engine · 3-tap PCM fan-out</p>
+      </div>
+      <span id="wasmBadge" class="mono text-[11px] px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+        Loading WASM…
+      </span>
+    </header>
+
+    <!-- ICY Metadata Ticker -->
+    <section class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">ICY StreamTitle (Demuxed in C99)</div>
+        <div id="icyTitle" class="text-sm font-medium text-sky-300 truncate mt-0.5">Waiting for stream…</div>
+      </div>
+      <span id="fmtBadge" class="mono text-[11px] shrink-0 px-2 py-1 rounded bg-slate-800 text-slate-300">-- Hz · --ch</span>
+    </section>
+
+    <!-- Source Selector Tabs -->
+    <section class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 space-y-3">
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-lg">
+        <button id="tabSynth" type="button" class="py-2 text-xs font-semibold rounded-md bg-sky-500 text-slate-950 transition">Synth + ICY</button>
+        <button id="tabFile"  type="button" class="py-2 text-xs font-semibold rounded-md text-slate-400 hover:text-white transition">WAV File</button>
+        <button id="tabMic"   type="button" class="py-2 text-xs font-semibold rounded-md text-slate-400 hover:text-white transition">Phone Mic</button>
+      </div>
+
+      <!-- Synth Controls -->
+      <div id="panelSynth" class="space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="synthRate" class="block text-[11px] text-slate-400 mb-1">Stream Sample Rate</label>
+            <select id="synthRate" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-white">
+              <option value="48000" selected>48,000 Hz Stereo</option>
+              <option value="44100">44,100 Hz Stereo</option>
+            </select>
+          </div>
+          <div>
+            <label for="synthMode" class="block text-[11px] text-slate-400 mb-1">Signal Generator</label>
+            <select id="synthMode" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-white">
+              <option value="chord" selected>Radio Chord (440+660 Hz)</option>
+              <option value="voice">Voice-Band Sweep (300–3.4 kHz)</option>
+              <option value="alias">14 kHz Stopband Alias Test</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button id="btnStartSynth" type="button" class="flex-1 py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 active:scale-[0.99] text-slate-950 font-semibold text-sm transition">
+            Start WASM Stream
+          </button>
+          <button id="btnStopAll" type="button" class="px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
+            Stop
+          </button>
+        </div>
+      </div>
+
+      <!-- File Controls -->
+      <div id="panelFile" class="hidden space-y-2.5">
+        <label class="block w-full text-center py-4 px-3 rounded-lg border border-dashed border-slate-700 bg-slate-950/60 hover:border-sky-500 cursor-pointer transition">
+          <span id="fileLabel" class="text-xs text-slate-300 font-medium">Tap to choose a .WAV file from your phone</span>
+          <input id="wavFileInput" type="file" accept=".wav,audio/wav" class="hidden" />
+        </label>
+        <div class="flex gap-2">
+          <button id="btnPlayFile" type="button" class="flex-1 py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition disabled:opacity-40" disabled>
+            Decode &amp; Play via WASM
+          </button>
+          <button id="btnStopFile" type="button" class="px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
+            Stop
+          </button>
+        </div>
+      </div>
+
+      <!-- Mic Controls -->
+      <div id="panelMic" class="hidden space-y-2.5">
+        <p class="text-xs text-slate-400">Feeds live microphone audio directly into the WASM 32-tap Q15 FIR resampler to produce 16 kHz mono 20 ms chunks for translation/STT.</p>
+        <div class="flex gap-2">
+          <button id="btnStartMic" type="button" class="flex-1 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition">
+            Start Live Mic → 16 kHz STT
+          </button>
+          <button id="btnStopMic" type="button" class="px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
+            Stop
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tap 1: Playback Gain & Mono -->
+    <section class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-slate-200">Tap 1 · Playback (Q15 Gain in WASM)</span>
+        <span id="volLabel" class="mono text-xs text-sky-400">18 / 21 (0.62×)</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <input id="volSlider" type="range" min="0" max="21" value="18" class="flex-1 h-2 bg-slate-800 rounded-lg cursor-pointer" />
+        <label class="flex items-center gap-1.5 text-xs text-slate-300 select-none cursor-pointer">
+          <input id="forceMono" type="checkbox" class="rounded border-slate-600 bg-slate-950 text-sky-500" />
+          Mono
+        </label>
+      </div>
+      <p class="text-[11px] text-slate-400">Notice Tap 2 (Analysis) and Tap 3 (16 kHz STT) stay full-scale even when Playback volume is muted.</p>
+    </section>
+
+    <!-- Tap 2 & Tap 3 Dual Live Visualiser -->
+    <section class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 space-y-2">
+      <div class="flex items-center justify-between text-xs">
+        <span class="font-semibold text-slate-200">Tap 2 (Native) &amp; Tap 3 (16 kHz Mono STT)</span>
+        <span id="rmsReadout" class="mono text-[11px] text-emerald-400">PB: -- · STT: --</span>
+      </div>
+      <div class="relative w-full h-44 rounded-lg overflow-hidden bg-slate-950 border border-slate-800">
+        <canvas id="scopeCanvas" class="w-full h-full block"></canvas>
+      </div>
+      <div class="flex items-center justify-between text-[11px] text-slate-400">
+        <span class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-sky-400"></span>Tap 2: Native PCM (Pre-Vol)</span>
+        <span class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>Tap 3: 16 kHz Mono STT</span>
+      </div>
+    </section>
+
+    <!-- Tap 3: 16 kHz Mono STT Capture & Export -->
+    <section class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-xs font-semibold text-slate-200">Tap 3 · 16 kHz Mono Translation / STT Capture</div>
+          <div id="sttCapStatus" class="mono text-[11px] text-slate-400 mt-0.5">0.00 s captured (0 chunks × 320 samples)</div>
+        </div>
+        <span id="vadBadge" class="mono text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">IDLE</span>
+      </div>
+      <div class="flex gap-2">
+        <button id="btnRecStt" type="button" class="flex-1 py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 font-semibold text-xs transition">
+          Record 16 kHz Tap
+        </button>
+        <button id="btnDlStt" type="button" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition disabled:opacity-40" disabled>
+          Download 16 kHz WAV
+        </button>
+      </div>
+    </section>
+
+    <!-- WASM Telemetry -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-2.5">
+        <div class="text-[10px] uppercase text-slate-400">Frames Decoded</div>
+        <div id="statFrames" class="mono text-sm font-semibold text-white mt-0.5">0</div>
+      </div>
+      <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-2.5">
+        <div class="text-[10px] uppercase text-slate-400">16k STT Samples</div>
+        <div id="statStt" class="mono text-sm font-semibold text-emerald-400 mt-0.5">0</div>
+      </div>
+      <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-2.5">
+        <div class="text-[10px] uppercase text-slate-400">ICY Updates</div>
+        <div id="statIcy" class="mono text-sm font-semibold text-sky-400 mt-0.5">0</div>
+      </div>
+      <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-2.5">
+        <div class="text-[10px] uppercase text-slate-400">ae_state_t</div>
+        <div id="statSize" class="mono text-sm font-semibold text-slate-200 mt-0.5">-- B</div>
+      </div>
+    </section>
+
+    <!-- Toast / Status message -->
+    <div id="toast" class="hidden rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-xs text-slate-200"></div>
+  </div>
+
+  <script>
+    const WASM_B64 = "AGFzbQEAAAABTQtgAX8AYAJ/fwF/YAh/f39/f39/fwF/YAN/f38AYAV/f39/fwBgAn9/AGADf39/AX9gAX8Bf2AAAX9gBH9/f38Bf2AIf39/f39/f38AAzY1BgYGBgcBAQcEBAgICAgICAgHCAcBBQAICAgICAgICAgGAQkGAQMDBgYHBQIFCggBAgAICAgEBQFwAQYGBQMBAAYGCAF/AUGQ6xULB8sDGAZtZW1vcnkCAAxhZV93YXNtX2luaXQABw5hZV93YXNtX2luX3B0cgAKDmFlX3dhc21faW5fY2FwAAsOYWVfd2FzbV9wYl9wdHIADA5hZV93YXNtX2FuX3B0cgAND2FlX3dhc21fc3R0X3B0cgAOD2FlX3dhc21fbWljX3B0cgAPEWFlX3dhc21fdGl0bGVfcHRyABAMYWVfd2FzbV9wdXNoABEMYWVfd2FzbV9zdGVwABIQYWVfd2FzbV9wdWxsX3N0dAATFWFlX3dhc21fcHVzaF9taWNfbW9ubwAUEGFlX3dhc21fc2V0X2dhaW4AFRZhZV93YXNtX3NldF9mb3JjZV9tb25vABYRYWVfd2FzbV9wYl9mcmFtZXMAFxFhZV93YXNtX2FuX2ZyYW1lcwAYE2FlX3dhc21fc2FtcGxlX3JhdGUAGRBhZV93YXNtX2NoYW5uZWxzABoVYWVfd2FzbV90aXRsZV91cGRhdGVzABsWYWVfd2FzbV9mcmFtZXNfZGVjb2RlZAAcE2FlX3dhc21fc3R0X2VtaXR0ZWQAHRFhZV93YXNtX3JpbmdfdXNlZAAeEmFlX3dhc21fc3RhdGVfc2l6ZQAfCQsBAEEBCwUICS8wMQqbVzW7AQEEfwJAIAJFDQAgAkEDcSEDQQAhBAJAIAJBf2pBA0kNACACQXxxIQVBACEEA0AgACAEaiICIAEgBGoiBi0AADoAACACQQFqIAZBAWotAAA6AAAgAkECaiAGQQJqLQAAOgAAIAJBA2ogBkEDai0AADoAACAFIARBBGoiBEcNAAsLIANFDQAgASAEaiECIAAgBGohBANAIAQgAi0AADoAACACQQFqIQIgBEEBaiEEIANBf2oiAw0ACwsgAAv9AgEEfwJAAkAgACABTw0AIAJFDQEgAkEDcSEDQQAhBAJAIAJBf2pBA0kNACACQXxxIQVBACEEA0AgACAEaiICIAEgBGoiBi0AADoAACACQQFqIAZBAWotAAA6AAAgAkECaiAGQQJqLQAAOgAAIAJBA2ogBkEDai0AADoAACAFIARBBGoiBEcNAAsLIANFDQEgASAEaiECIAAgBGohBANAIAQgAi0AADoAACACQQFqIQIgBEEBaiEEIANBf2oiAw0ADAILCyAAIAFNDQAgAkUNACACQX9qIQUCQCACQQNxIgRFDQAgAUF/aiEGIABBf2ohAwNAIAMgAmogBiACai0AADoAACACQX9qIQIgBEF/aiIEDQALCyAFQQNJDQAgAUF8aiEDIABBfGohAQNAIAEgAmoiBEEDaiADIAJqIgZBA2otAAA6AAAgBEECaiAGQQJqLQAAOgAAIARBAWogBkEBai0AADoAACAEIAYtAAA6AAAgAkF8aiICDQALCyAAC7gBAQN/AkAgAkUNACACQQdxIQNBACEEAkAgAkF/akEHSQ0AIAJBeHEhBUEAIQQDQCAAIARqIgIgAToAACACQQdqIAE6AAAgAkEGaiABOgAAIAJBBWogAToAACACQQRqIAE6AAAgAkEDaiABOgAAIAJBAmogAToAACACQQFqIAE6AAAgBSAEQQhqIgRHDQALCyADRQ0AIAAgBGohAgNAIAIgAToAACACQQFqIQIgA0F/aiIDDQALCyAAC0oBA39BACEDAkAgAkUNAAJAA0AgAC0AACIEIAEtAAAiBUcNASAAQQFqIQAgAUEBaiEBIAJBf2oiAkUNAgwACwsgBCAFayEDCyADCycBA39BACEBA0AgACABaiECIAFBAWoiAyEBIAItAAANAAsgA0F/ags/AQF/AkACQCAALQAAIgJFDQADQCACQf8BcSABQf8BcUYNAiAAQQFqIgAtAAAiAg0ACwtBACAAIAEbIQALIAALiAEBA38CQCABLQAARQ0AAkAgAC0AACICRQ0AA0BBACEDAkADQCABIANqLQAAIgRFDQEgAkH/AXEgBEcNASAAIANqIQIgA0EBaiIEIQMgAkEBai0AACICDQALIAEgBGotAAAhBAsgBEH/AXFFDQIgAC0AASECIABBAWohACACDQALC0EAIQALIAALswEBAn8jgICAgABBIGsiASSAgICAACABQRhqQgA3AwAgAUIANwMQIAFBgYCAgAA2AgwgAUGCgICAADYCCEF/IQICQEGQiYCAAEGA24KAAEGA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AgAgByAALwEEIgI6AAQgByAAKAIIIgU2AgAgByAFIAJsIAAvAQxsNgIIQQAhCAsgCA8LIAMgCDYCAEEBCx0AIABCADcAACAAQRBqQQA2AAAgAEEIakIANwAACwQAQQALBABBAAsEAEEACwuUAQEAQYAIC4wBYXVkaW8vd2F2AGF1ZGlvL3gtd2F2AGF1ZGlvL2FhY3AAYXVkaW8vbXBlZwBhdWRpby93YXZlAGF1ZGlvL2ZsYWMAYXVkaW8veC1mbGFjACc7AGF1ZGlvL21wNABJRDMAU3RyZWFtVGl0bGU9JwAAAAEAAAASBAAAFAAAAAMAAAAEAAAABQAAAAAAAAAA7gYEbmFtZQHGBjUABm1lbWNweQEHbWVtbW92ZQIGbWVtc2V0AwZtZW1jbXAEBnN0cmxlbgUGc3RyY2hyBgZzdHJzdHIHDGFlX3dhc21faW5pdAgKd2FzbV9vbl9hbgkKd2FzbV9vbl9wYgoOYWVfd2FzbV9pbl9wdHILDmFlX3dhc21faW5fY2FwDA5hZV93YXNtX3BiX3B0cg0OYWVfd2FzbV9hbl9wdHIOD2FlX3dhc21fc3R0X3B0cg8PYWVfd2FzbV9taWNfcHRyEBFhZV93YXNtX3RpdGxlX3B0chEMYWVfd2FzbV9wdXNoEgxhZV93YXNtX3N0ZXATEGFlX3dhc21fcHVsbF9zdHQUFWFlX3dhc21fcHVzaF9taWNfbW9ubxUQYWVfd2FzbV9zZXRfZ2FpbhYWYWVfd2FzbV9zZXRfZm9yY2VfbW9ubxcRYWVfd2FzbV9wYl9mcmFtZXMYEWFlX3dhc21fYW5fZnJhbWVzGRNhZV93YXNtX3NhbXBsZV9yYXRlGhBhZV93YXNtX2NoYW5uZWxzGxVhZV93YXNtX3RpdGxlX3VwZGF0ZXMcFmFlX3dhc21fZnJhbWVzX2RlY29kZWQdE2FlX3dhc21fc3R0X2VtaXR0ZWQeEWFlX3dhc21fcmluZ191c2VkHxJhZV93YXNtX3N0YXRlX3NpemUgD2FlX2NvZGVjX2RldGVjdCELY2lfY29udGFpbnMiB2FlX2luaXQjEmFlX2F0dGFjaF9zdHRfcmluZyQMYWVfc2V0X2NvZGVjJQ9hZV9yZXNldF9zdHJlYW0mD2FlX3NldF9nYWluX3ExNScNYWVfcHVzaF9ieXRlcygQYWVfcHVsbF8xNmtfbW9ubykHYWVfc3RlcCoLYWVfaWN5X2luaXQrDGFlX2ljeV9kZW11eCwQYWVfcmVzYW1wbGVfaW5pdC0QYWVfcmVzYW1wbGVfcHVzaC4TYWVfY29kZWNfd2F2X3Z0YWJsZS8Id2F2X2luaXQwCndhdl9kZWNvZGUxCXdhdl9yZXNldDITYWVfY29kZWNfbXAzX3Z0YWJsZTMUYWVfY29kZWNfZmxhY192dGFibGU0E2FlX2NvZGVjX2FhY192dGFibGUHEgEAD19fc3RhY2tfcG9pbnRlcgkKAQAHLnJvZGF0YQAtCXByb2R1Y2VycwEMcHJvY2Vzc2VkLWJ5AQxEZWJpYW4gY2xhbmcGMTQuMC42";
+    const K_VOL_Q15 = [
+      0, 128, 256, 410, 614, 896, 1280, 1792,
+      2458, 3328, 4454, 5888, 7680, 9933, 12749, 16230,
+      20480, 23552, 26624, 29184, 31232, 32768
+    ];
+
+    const state = {
+      wasm: null,
+      mem: null,
+      audioCtx: null,
+      nextPlayTime: 0,
+      timerId: null,
+      rafId: null,
+      running: false,
+      activeTab: 'synth',
+      synthPhase: 0,
+      synthSampleIdx: 0,
+      synthHeaderSent: false,
+      synthMetaint: 16384,
+      synthBytesUntilMeta: 16384,
+      synthTrackIdx: 0,
+      fileBytes: null,
+      fileOffset: 0,
+      micStream: null,
+      micNode: null,
+      micSource: null,
+      lastAnSamples: new Int16Array(512),
+      lastSttSamples: new Int16Array(320),
+      lastPbRms: 0,
+      lastSttRms: 0,
+      recordingStt: false,
+      sttRecChunks: [],
+      sttRecTotal: 0
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+
+    function decodeBase64(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function bootWasm() {
+      try {
+        const bytes = decodeBase64(WASM_B64);
+        const { instance } = await WebAssembly.instantiate(bytes, {});
+        state.wasm = instance.exports;
+        state.mem  = instance.exports.memory;
+        state.wasm.ae_wasm_init(0);
+        applyVolume();
+        const sz = state.wasm.ae_wasm_state_size();
+        $('statSize').textContent = sz.toLocaleString() + ' B';
+        $('wasmBadge').textContent = 'WASM READY · ' + (bytes.length / 1024).toFixed(1) + ' KB';
+        $('wasmBadge').className = 'mono text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      } catch (err) {
+        $('wasmBadge').textContent = 'WASM Error';
+        showToast('Failed to load WebAssembly: ' + err.message);
+      }
+    }
+
+    function ensureAudioCtx() {
+      if (!state.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new AC();
+      }
+      if (state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+      }
+    }
+
+    function applyVolume() {
+      const step = parseInt($('volSlider').value, 10);
+      const q15 = K_VOL_Q15[step];
+      $('volLabel').textContent = `${step} / 21 (${(q15 / 32768).toFixed(2)}×)`;
+      if (state.wasm) {
+        state.wasm.ae_wasm_set_gain(q15, q15);
+        state.wasm.ae_wasm_set_force_mono($('forceMono').checked ? 1 : 0);
+      }
+    }
+
+    function readCString(ptr, maxLen) {
+      const view = new Uint8Array(state.mem.buffer, ptr, maxLen);
+      let end = 0;
+      while (end < maxLen && view[end] !== 0) end++;
+      return new TextDecoder().decode(view.subarray(0, end));
+    }
+
+    function makeWavHeader(sampleRate, channels) {
+      const h = new Uint8Array(44);
+      const dv = new DataView(h.buffer);
+      h.set([0x52,0x49,0x46,0x46], 0); // RIFF
+      dv.setUint32(4, 0x7FFFFFF0, true);
+      h.set([0x57,0x41,0x56,0x45], 8); // WAVE
+      h.set([0x66,0x6d,0x74,0x20], 12); // fmt
+      dv.setUint32(16, 16, true);
+      dv.setUint16(20, 1, true);
+      dv.setUint16(22, channels, true);
+      dv.setUint32(24, sampleRate, true);
+      dv.setUint32(28, sampleRate * channels * 2, true);
+      dv.setUint16(32, channels * 2, true);
+      dv.setUint16(34, 16, true);
+      h.set([0x64,0x61,0x74,0x61], 36); // data
+      dv.setUint32(40, 0x7FFFFFC0, true);
+      return h;
+    }
+
+    const DEMO_TITLES = [
+      "Radio Browser Live - Synth Chord 440Hz",
+      "ESP32-P4 C99 Engine - ICY Demux Active",
+      "Don't Stop Believin' (ICY Apostrophe Test)",
+      "16 kHz Mono STT Tap - Zero Aliasing"
+    ];
+
+    function pushStreamWithIcy(audioBytes) {
+      const w = state.wasm;
+      const inPtr = w.ae_wasm_in_ptr();
+      const inCap = w.ae_wasm_in_cap();
+      let off = 0;
+      while (off < audioBytes.length) {
+        const take = Math.min(audioBytes.length - off, state.synthBytesUntilMeta, inCap);
+        const memU8 = new Uint8Array(state.mem.buffer, inPtr, take);
+        memU8.set(audioBytes.subarray(off, off + take));
+        w.ae_wasm_push(take);
+        off += take;
+        state.synthBytesUntilMeta -= take;
+        if (state.synthBytesUntilMeta === 0) {
+          const title = DEMO_TITLES[state.synthTrackIdx % DEMO_TITLES.length];
+          state.synthTrackIdx++;
+          const metaStr = `StreamTitle='${title}';`;
+          const blocks = Math.ceil((metaStr.length + 1) / 16);
+          const metaPacket = new Uint8Array(1 + blocks * 16);
+          metaPacket[0] = blocks;
+          for (let i = 0; i < metaStr.length; i++) metaPacket[1 + i] = metaStr.charCodeAt(i);
+          new Uint8Array(state.mem.buffer, inPtr, metaPacket.length).set(metaPacket);
+          w.ae_wasm_push(metaPacket.length);
+          state.synthBytesUntilMeta = state.synthMetaint;
+        }
+      }
+    }
+
+    function schedulePlayback(pcmInt16, frames, sampleRate, channels) {
+      if (!state.audioCtx || frames <= 0) return;
+      const buf = state.audioCtx.createBuffer(channels, frames, sampleRate);
+      if (channels === 2) {
+        const chL = buf.getChannelData(0);
+        const chR = buf.getChannelData(1);
+        for (let i = 0; i < frames; i++) {
+          chL[i] = pcmInt16[2 * i] / 32768;
+          chR[i] = pcmInt16[2 * i + 1] / 32768;
+        }
+      } else {
+        const ch0 = buf.getChannelData(0);
+        for (let i = 0; i < frames; i++) ch0[i] = pcmInt16[i] / 32768;
+      }
+      const src = state.audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(state.audioCtx.destination);
+      const now = state.audioCtx.currentTime;
+      if (state.nextPlayTime < now + 0.02) state.nextPlayTime = now + 0.05;
+      src.start(state.nextPlayTime);
+      state.nextPlayTime += frames / sampleRate;
+    }
+
+    function drainWasmEngine() {
+      const w = state.wasm;
+      let loops = 0;
+      while (loops < 8) {
+        const frames = w.ae_wasm_step();
+        if (frames <= 0) break;
+        loops++;
+        const sr = w.ae_wasm_sample_rate() || 48000;
+        const ch = w.ae_wasm_channels() || 2;
+        $('fmtBadge').textContent = `${sr} Hz · ${ch}ch`;
+
+        const pbPtr = w.ae_wasm_pb_ptr();
+        const anPtr = w.ae_wasm_an_ptr();
+        const pbView = new Int16Array(state.mem.buffer, pbPtr, frames * ch);
+        const anView = new Int16Array(state.mem.buffer, anPtr, frames * ch);
+
+        // Compute playback RMS
+        let sumPb = 0;
+        for (let i = 0; i < pbView.length; i++) sumPb += pbView[i] * pbView[i];
+        state.lastPbRms = Math.sqrt(sumPb / Math.max(1, pbView.length)) / 32768;
+
+        // Snapshot mono analysis samples for canvas
+        const copyN = Math.min(state.lastAnSamples.length, frames);
+        for (let i = 0; i < copyN; i++) {
+          state.lastAnSamples[i] = ch === 2 ? ((anView[2 * i] + anView[2 * i + 1]) >> 1) : anView[i];
+        }
+
+        // Schedule Web Audio playback
+        schedulePlayback(new Int16Array(pbView), frames, sr, ch);
+      }
+
+      // Pull 16 kHz mono STT chunks from WASM ring
+      drainSttRing();
+      updateTelemetry();
+    }
+
+    function drainSttRing() {
+      const w = state.wasm;
+      const sttPtr = w.ae_wasm_stt_ptr();
+      let pulled;
+      while ((pulled = w.ae_wasm_pull_stt(320)) > 0) {
+        const view = new Int16Array(state.mem.buffer, sttPtr, pulled);
+        const copy = new Int16Array(view);
+        if (pulled <= state.lastSttSamples.length) {
+          state.lastSttSamples.set(copy.subarray(0, Math.min(320, copy.length)));
+        }
+        let sum = 0;
+        for (let i = 0; i < copy.length; i++) sum += copy[i] * copy[i];
+        state.lastSttRms = Math.sqrt(sum / Math.max(1, copy.length)) / 32768;
+
+        if (state.recordingStt) {
+          state.sttRecChunks.push(copy);
+          state.sttRecTotal += copy.length;
+          $('sttCapStatus').textContent = `${(state.sttRecTotal / 16000).toFixed(2)} s captured (${state.sttRecChunks.length} chunks × 320)`;
+          $('btnDlStt').disabled = false;
+        }
+      }
+    }
+
+    function updateTelemetry() {
+      const w = state.wasm;
+      $('statFrames').textContent = w.ae_wasm_frames_decoded().toLocaleString();
+      $('statStt').textContent    = w.ae_wasm_stt_emitted().toLocaleString();
+      $('statIcy').textContent    = w.ae_wasm_title_updates().toLocaleString();
+      const title = readCString(w.ae_wasm_title_ptr(), 256);
+      if (title) $('icyTitle').textContent = title;
+      $('rmsReadout').textContent = `PB: ${(state.lastPbRms * 100).toFixed(0)}% · STT: ${(state.lastSttRms * 100).toFixed(0)}%`;
+
+      const vad = $('vadBadge');
+      if (state.lastSttRms > 0.03) {
+        vad.textContent = 'SIGNAL';
+        vad.className = 'mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      } else {
+        vad.textContent = state.running ? 'QUIET' : 'IDLE';
+        vad.className = 'mono text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400';
+      }
+    }
+
+    function stopEverything() {
+      state.running = false;
+      if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+      if (state.micNode) { state.micNode.disconnect(); state.micNode = null; }
+      if (state.micSource) { state.micSource.disconnect(); state.micSource = null; }
+      if (state.micStream) { state.micStream.getTracks().forEach(t => t.stop()); state.micStream = null; }
+      state.nextPlayTime = 0;
+      $('vadBadge').textContent = 'IDLE';
+    }
+
+    function startSynthStream() {
+      if (!state.wasm) return;
+      stopEverything();
+      ensureAudioCtx();
+      const sr = parseInt($('synthRate').value, 10);
+      state.synthMetaint = 16384;
+      state.synthBytesUntilMeta = state.synthMetaint;
+      state.synthHeaderSent = false;
+      state.synthSampleIdx = 0;
+      state.synthTrackIdx = 0;
+      state.wasm.ae_wasm_init(state.synthMetaint);
+      applyVolume();
+      state.running = true;
+
+      state.timerId = setInterval(() => {
+        if (!state.running) return;
+        if (!state.synthHeaderSent) {
+          pushStreamWithIcy(makeWavHeader(sr, 2));
+          state.synthHeaderSent = true;
+        }
+        // Generate ~40 ms of stereo 16-bit PCM
+        const frames = Math.floor(sr * 0.04);
+        const pcmBytes = new Uint8Array(frames * 4);
+        const dv = new DataView(pcmBytes.buffer);
+        const mode = $('synthMode').value;
+        for (let i = 0; i < frames; i++) {
+          const t = (state.synthSampleIdx + i) / sr;
+          let vL = 0, vR = 0;
+          if (mode === 'chord') {
+            vL = 0.45 * Math.sin(2 * Math.PI * 440 * t) + 0.30 * Math.sin(2 * Math.PI * 660 * t);
+            vR = 0.45 * Math.sin(2 * Math.PI * 440 * t) + 0.30 * Math.sin(2 * Math.PI * 554.37 * t);
+          } else if (mode === 'voice') {
+            const f = 300 + 1500 * (0.5 + 0.5 * Math.sin(2 * Math.PI * 0.6 * t));
+            vL = vR = 0.65 * Math.sin(2 * Math.PI * f * t);
+          } else {
+            // 14 kHz stopband alias test (should be ~-78 dB in Tap 3!)
+            vL = vR = 0.70 * Math.sin(2 * Math.PI * 14000 * t);
+          }
+          dv.setInt16(i * 4,     Math.max(-32768, Math.min(32767, Math.round(vL * 32767))), true);
+          dv.setInt16(i * 4 + 2, Math.max(-32768, Math.min(32767, Math.round(vR * 32767))), true);
+        }
+        state.synthSampleIdx += frames;
+        pushStreamWithIcy(pcmBytes);
+        drainWasmEngine();
+      }, 35);
+    }
+
+    function startFileStream() {
+      if (!state.wasm || !state.fileBytes) return;
+      stopEverything();
+      ensureAudioCtx();
+      state.wasm.ae_wasm_init(0);
+      applyVolume();
+      state.fileOffset = 0;
+      state.running = true;
+      $('icyTitle').textContent = $('fileLabel').textContent;
+
+      state.timerId = setInterval(() => {
+        if (!state.running) return;
+        const w = state.wasm;
+        const inPtr = w.ae_wasm_in_ptr();
+        const take = Math.min(8192, state.fileBytes.length - state.fileOffset);
+        if (take > 0 && w.ae_wasm_ring_used() < 65536) {
+          new Uint8Array(state.mem.buffer, inPtr, take).set(state.fileBytes.subarray(state.fileOffset, state.fileOffset + take));
+          state.fileOffset += w.ae_wasm_push(take);
+        }
+        drainWasmEngine();
+        if (state.fileOffset >= state.fileBytes.length && w.ae_wasm_ring_used() === 0) {
+          stopEverything();
+          showToast('Finished decoding WAV file via WASM');
+        }
+      }, 30);
+    }
+
+    async function startMicStream() {
+      if (!state.wasm) return;
+      stopEverything();
+      ensureAudioCtx();
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.micStream = stream;
+        state.wasm.ae_wasm_init(0);
+        const sr = Math.round(state.audioCtx.sampleRate);
+        $('fmtBadge').textContent = `${sr} Hz · Mic 1ch`;
+        $('icyTitle').textContent = 'Live Phone Microphone → WASM 16 kHz FIR';
+        state.running = true;
+
+        const src = state.audioCtx.createMediaStreamSource(stream);
+        const proc = state.audioCtx.createScriptProcessor(1024, 1, 1);
+        proc.onaudioprocess = (ev) => {
+          if (!state.running) return;
+          const f32 = ev.inputBuffer.getChannelData(0);
+          const micPtr = state.wasm.ae_wasm_mic_ptr();
+          const micI16 = new Int16Array(state.mem.buffer, micPtr, f32.length);
+          for (let i = 0; i < f32.length; i++) {
+            const s = Math.max(-1, Math.min(1, f32[i]));
+            micI16[i] = Math.round(s * 32767);
+          }
+          state.lastAnSamples.set(micI16.subarray(0, Math.min(512, micI16.length)));
+          state.wasm.ae_wasm_push_mic_mono(sr, f32.length);
+          drainSttRing();
+          updateTelemetry();
+        };
+        src.connect(proc);
+        proc.connect(state.audioCtx.destination);
+        state.micSource = src;
+        state.micNode = proc;
+      } catch (err) {
+        showToast('Microphone unavailable: ' + err.message);
+      }
+    }
+
+    function downloadSttWav() {
+      if (state.sttRecTotal === 0) return;
+      const hdr = makeWavHeader(16000, 1);
+      const dataBytes = state.sttRecTotal * 2;
+      const dv = new DataView(hdr.buffer);
+      dv.setUint32(4, 36 + dataBytes, true);
+      dv.setUint32(40, dataBytes, true);
+
+      const out = new Uint8Array(44 + dataBytes);
+      out.set(hdr, 0);
+      let pos = 44;
+      for (const ch of state.sttRecChunks) {
+        out.set(new Uint8Array(ch.buffer, ch.byteOffset, ch.byteLength), pos);
+        pos += ch.byteLength;
+      }
+      const blob = new Blob([out], { type: 'audio/wav' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'tap3_16khz_mono_stt.wav';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    function drawScope() {
+      const canvas = $('scopeCanvas');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width  = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0, 0, w, h);
+
+      // Center grid lines
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = dpr;
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.28); ctx.lineTo(w, h * 0.28);
+      ctx.moveTo(0, h * 0.72); ctx.lineTo(w, h * 0.72);
+      ctx.stroke();
+
+      // Tap 2 (Native-rate Analysis) - top half
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.6 * dpr;
+      ctx.beginPath();
+      const n2 = state.lastAnSamples.length;
+      for (let i = 0; i < n2; i++) {
+        const x = (i / (n2 - 1)) * w;
+        const y = h * 0.28 - (state.lastAnSamples[i] / 32768) * (h * 0.22);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Tap 3 (16 kHz Mono STT) - bottom half
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 1.6 * dpr;
+      ctx.beginPath();
+      const n3 = state.lastSttSamples.length;
+      for (let i = 0; i < n3; i++) {
+        const x = (i / (n3 - 1)) * w;
+        const y = h * 0.72 - (state.lastSttSamples[i] / 32768) * (h * 0.22);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      state.rafId = requestAnimationFrame(drawScope);
+    }
+
+    function setTab(tab) {
+      state.activeTab = tab;
+      const tabs = { synth: ['tabSynth', 'panelSynth'], file: ['tabFile', 'panelFile'], mic: ['tabMic', 'panelMic'] };
+      for (const [k, [btnId, panelId]] of Object.entries(tabs)) {
+        const active = (k === tab);
+        $(btnId).className = active
+          ? 'py-2 text-xs font-semibold rounded-md bg-sky-500 text-slate-950 transition'
+          : 'py-2 text-xs font-semibold rounded-md text-slate-400 hover:text-white transition';
+        $(panelId).classList.toggle('hidden', !active);
+      }
+    }
+
+    // Wire events
+    $('tabSynth').addEventListener('click', () => setTab('synth'));
+    $('tabFile').addEventListener('click',  () => setTab('file'));
+    $('tabMic').addEventListener('click',   () => setTab('mic'));
+    $('volSlider').addEventListener('input', applyVolume);
+    $('forceMono').addEventListener('change', applyVolume);
+    $('btnStartSynth').addEventListener('click', startSynthStream);
+    $('btnStopAll').addEventListener('click', stopEverything);
+    $('btnPlayFile').addEventListener('click', startFileStream);
+    $('btnStopFile').addEventListener('click', stopEverything);
+    $('btnStartMic').addEventListener('click', startMicStream);
+    $('btnStopMic').addEventListener('click', stopEverything);
+
+    $('wavFileInput').addEventListener('change', async (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const ab = await f.arrayBuffer();
+      state.fileBytes = new Uint8Array(ab);
+      $('fileLabel').textContent = `${f.name} (${(f.size / 1024).toFixed(1)} KB)`;
+      $('btnPlayFile').disabled = false;
+    });
+
+    $('btnRecStt').addEventListener('click', () => {
+      state.recordingStt = !state.recordingStt;
+      if (state.recordingStt) {
+        state.sttRecChunks = [];
+        state.sttRecTotal = 0;
+        $('btnRecStt').textContent = 'Stop Recording';
+        $('btnRecStt').className = 'flex-1 py-2 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 font-semibold text-xs transition';
+        $('sttCapStatus').textContent = 'Recording 16 kHz mono chunks…';
+      } else {
+        $('btnRecStt').textContent = 'Record 16 kHz Tap';
+        $('btnRecStt').className = 'flex-1 py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-semibold text-xs transition';
+      }
+    });
+
+    $('btnDlStt').addEventListener('click', downloadSttWav);
+
+    window.addEventListener('load', () => {
+      bootWasm();
+      drawScope();
+    });
+  </script>
+</body>
+</html>

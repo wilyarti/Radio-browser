@@ -758,15 +758,18 @@ window.RuGloss = function (o) {
             draw();
             return;
         }
-        try {
-            await g.ctx.audioWorklet.addModule(o.worklet);
-        } catch (e) {
-            state = 'error';
-            msg = trG('gloss_capture_fail', {code: L.code}, L.code + ' gloss: capture failed');
-            draw();
-            return;
+        const useAeTap3 = !!(o.snd.aeActive && o.snd.aeActive() && o.snd.onStt);
+        if (!useAeTap3) {
+            try {
+                await g.ctx.audioWorklet.addModule(o.worklet);
+            } catch (e) {
+                state = 'error';
+                msg = trG('gloss_capture_fail', {code: L.code}, L.code + ' gloss: capture failed');
+                draw();
+                return;
+            }
+            if (my !== session || !want()) return;
         }
-        if (my !== session || !want()) return;
         const sherpa = L.engine === 'sherpa';
         if (!sherpa) throw new Error('unsupported engine ' + L.engine);
         if (sherpaStream) {
@@ -789,16 +792,9 @@ window.RuGloss = function (o) {
         recMs = 0;
         recAud = 0;
         skipAud = 0;
-        node = new AudioWorkletNode(g.ctx, 'rugloss-capture', {
-            numberOfInputs: 1,
-            numberOfOutputs: 1,
-            outputChannelCount: [1],
-            channelCount: 2,
-            channelCountMode: 'explicit'
-        });
-        node.port.onmessage = e => {
+        const onPcm = m => {
             if (my !== session || !rec) return;
-            const m = e.data, sec = m.pcm.length / 16000;
+            const sec = m.pcm.length / 16000;
             chunks.push({fed, t0: m.t0});
             if (chunks.length > 400) chunks.splice(0, 200);
             const backlog = fed - lastAsr, sp = o.snd.lastSpeech ? o.snd.lastSpeech() : null;
@@ -851,12 +847,25 @@ window.RuGloss = function (o) {
                 recAud = 0;
             }
         };
-        g.src.connect(node);
-        node.connect(g.ctx.destination);
+        if (useAeTap3) {
+            const unsub = o.snd.onStt(onPcm);
+            node = {_aeUnsub: unsub};
+        } else {
+            node = new AudioWorkletNode(g.ctx, 'rugloss-capture', {
+                numberOfInputs: 1,
+                numberOfOutputs: 1,
+                outputChannelCount: [1],
+                channelCount: 2,
+                channelCountMode: 'explicit'
+            });
+            node.port.onmessage = e => onPcm(e.data);
+            g.src.connect(node);
+            node.connect(g.ctx.destination);
+        }
         o.snd.setDelay(L.delay);
         state = 'run';
         msg = '';
-        o.log(L.code + ' gloss on (audio delayed ' + L.delay + ' s, ' + L.mode + ')');
+        o.log(L.code + ' gloss on (audio delayed ' + L.delay + ' s, ' + L.mode + (useAeTap3 ? ', audio_engine Tap 3' : '') + ')');
         diag('start', {mode: L.mode, delay: L.delay, chunk: L.chunk || 0, ...stInfo()});
         loop();
     }
@@ -874,18 +883,22 @@ window.RuGloss = function (o) {
         if (node) {
             const n = node;
             node = null;
-            try {
-                n.port.postMessage('stop');
-            } catch {
-            }
-            try {
-                n.disconnect();
-            } catch {
-            }
-            const g = o.snd.graph(true);
-            if (g) try {
-                g.src.disconnect(n);
-            } catch {
+            if (n._aeUnsub) {
+                try { n._aeUnsub(); } catch {}
+            } else {
+                try {
+                    n.port.postMessage('stop');
+                } catch {
+                }
+                try {
+                    n.disconnect();
+                } catch {
+                }
+                const g = o.snd.graph(true);
+                if (g) try {
+                    g.src.disconnect(n);
+                } catch {
+                }
             }
         }
         if (sherpaStream) {

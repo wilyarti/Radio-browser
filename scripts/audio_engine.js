@@ -128,6 +128,7 @@ window.RadioAudioEngine = function (o) {
                 }
             } catch (err) {
                 if (my !== session) return false;
+                window.SysLog && window.SysLog.w('NET', 'WASM fetch CORS/network error -> <audio> fallback');
                 cb && cb.onFallback && cb.onFallback('fetch-cors');
                 return false;
             }
@@ -137,12 +138,14 @@ window.RadioAudioEngine = function (o) {
             }
             if (!resp.ok || !resp.body) {
                 try { ctrl.abort(); } catch {}
+                window.SysLog && window.SysLog.w('NET', 'WASM HTTP ' + resp.status + ' -> <audio> fallback');
                 cb && cb.onFallback && cb.onFallback('http-' + resp.status);
                 return false;
             }
             const ct = resp.headers.get('content-type') || '';
             if (!isSupportedContentType(ct, url)) {
                 try { ctrl.abort(); } catch {}
+                window.SysLog && window.SysLog.d('DEC', 'WASM unsupported codec ' + (ct || 'unknown') + ' -> <audio> fallback');
                 cb && cb.onFallback && cb.onFallback('codec:' + (ct || 'unknown'));
                 return false;
             }
@@ -177,6 +180,7 @@ window.RadioAudioEngine = function (o) {
                 } else if (m.type === 'playing') {
                     clearTimeout(startTimer);
                     playing = true;
+                    window.SysLog && window.SysLog.d('DEC', 'WASM playing ' + (m.rate || '?') + 'Hz ' + (m.ch || '?') + 'ch');
                     cb && cb.onPlaying && cb.onPlaying(m);
                 } else if (m.type === 'progress') {
                     curSecs = m.secs || 0;

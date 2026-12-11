@@ -16,6 +16,32 @@ window.ClockVis = (function () {
         8000: '8k',
         16000: '16k'
     };
+    const PARAMS_KEY = 'radiomap.clockvis.params.v2';
+    const MODE_KEYS = ['ring', 'fft'];
+    const DEFAULT_BY_MODE = {
+        ring: { palette: -1, srOverride: 0, gainMul: 1.0, dbSpan: 54, smoothMs: 45, decayRate: 1.25, peakHoldMs: 350, trebleTilt: 3.0 },
+        fft:  { palette: -1, srOverride: 0, gainMul: 1.0, dbSpan: 68, smoothMs: 45, decayRate: 1.25, peakHoldMs: 350, trebleTilt: 0.0 }
+    };
+    const allParams = (() => {
+        const out = {};
+        let saved = null;
+        try {
+            const raw = localStorage.getItem(PARAMS_KEY);
+            if (raw) saved = JSON.parse(raw);
+        } catch (e) {}
+        for (const k of MODE_KEYS) {
+            out[k] = Object.assign({}, DEFAULT_BY_MODE[k], (saved && saved[k]) || {});
+        }
+        return out;
+    })();
+    function modeKey() { return mode ? 'fft' : 'ring'; }
+    function curParams() { return allParams[modeKey()]; }
+    function saveParams() {
+        try {
+            localStorage.setItem(PARAMS_KEY, JSON.stringify(allParams));
+        } catch (e) {}
+    }
+
     let state = 'idle', ex = null, mem = null, loading = null, rate = 0, lastT = 0, mode = 0, pcmPtr = 0, bandsPtr = 0,
         err = '';
     let rc = null, rctx = null, sc = null, sctx = null;
@@ -27,6 +53,27 @@ window.ClockVis = (function () {
         c.height = h;
         return c;
     };
+
+    function pushParamsToWasm() {
+        if (!ex) return;
+        const params = curParams();
+        if (typeof ex.set_params === 'function') {
+            ex.set_params(
+                Number(params.srOverride) || 0,
+                Number(params.gainMul) || 1.0,
+                Number(params.dbSpan) || 54,
+                Number(params.smoothMs) || 45,
+                Number(params.decayRate) || 1.25,
+                Number(params.peakHoldMs) || 0,
+                Number(params.trebleTilt) || 0
+            );
+        }
+        if (typeof ex.lock_palette === 'function') {
+            const pal = Number(params.palette);
+            if (pal >= 0) ex.lock_palette(1, pal | 0);
+            else ex.lock_palette(0, 0);
+        }
+    }
 
     function load(getBytes) {
         if (loading) return loading;
@@ -41,6 +88,7 @@ window.ClockVis = (function () {
             mem = ex.memory;
             pcmPtr = ex.pcm();
             bandsPtr = ex.bands();
+            pushParamsToWasm();
             state = 'ready';
             return true;
         }).catch(e => {
@@ -54,16 +102,22 @@ window.ClockVis = (function () {
     }
 
     function setMode(m) {
-        mode = m ? 1 : 0;
-        if (ex) ex.set_mode(mode);
+        const next = m ? 1 : 0;
+        const changed = next !== mode;
+        mode = next;
+        if (ex) { ex.set_mode(mode); pushParamsToWasm(); }
+        if (changed && modal) syncControlsToParams();
     }
 
     // one frame: analyser -> wasm -> canvas. rect = {x, y, w, h} in CSS px of ctx; dpr = device pixels per CSS px. Returns the loudest bar, 0..255.
     function frame(an, ctx, rect, dpr) {
-        const t0 = performance.now(), sr = an.context.sampleRate;
+        const t0 = performance.now();
+        const cp = curParams();
+        const sr = (cp.srOverride >= 8000 ? cp.srOverride : an.context.sampleRate) || 48000;
         if (!rate) {
             ex.init(sr);
             ex.set_mode(mode);
+            pushParamsToWasm();
             rate = sr;
         } else if (sr !== rate) {
             ex.set_rate(sr);
@@ -138,10 +192,213 @@ window.ClockVis = (function () {
         return Math.round(Math.min(1, lvl) * 255);
     }
 
+    // ---- Live ClockVis Tuner Modal UI (RING & FFT) ----
+    let uiBuilt = false, tuneBtn = null, modal = null, curStyle = 'ring';
+    const SLIDERS = [
+        { key: 'gainMul', label: 'Sensitivity / Gain', min: 0.25, max: 3.50, step: 0.05, fmt: v => v.toFixed(2) + '×' },
+        { key: 'dbSpan', label: 'Dynamic Range', min: 24, max: 90, step: 1, fmt: v => Math.round(v) + ' dB' },
+        { key: 'smoothMs', label: 'Smoothing (τ)', min: 10, max: 180, step: 5, fmt: v => Math.round(v) + ' ms' },
+        { key: 'decayRate', label: 'Decay Rate', min: 0.20, max: 3.50, step: 0.05, fmt: v => v.toFixed(2) + ' /s' },
+        { key: 'peakHoldMs', label: 'Peak Hold', min: 0, max: 1000, step: 25, fmt: v => Math.round(v) + ' ms' },
+        { key: 'trebleTilt', label: 'Treble Tilt', min: -3.0, max: 6.0, step: 0.2, fmt: v => (v >= 0 ? '+' : '') + v.toFixed(1) + ' dB/oct' }
+    ];
+    const PAL_NAMES = {
+        '-1': 'Auto Cycle (24s)',
+        '0': 'Rainbow',
+        '1': 'Green → Red',
+        '2': 'Red → Green',
+        '3': 'Blue → Red'
+    };
+
+    function syncControlsToParams() {
+        if (!modal) return;
+        const params = curParams();
+        const palSel = modal.querySelector('#cv-pal');
+        const palLbl = modal.querySelector('#cvv-pal');
+        const pk = String(Number(params.palette));
+        if (palSel) palSel.value = pk;
+        if (palLbl) palLbl.textContent = PAL_NAMES[pk] || 'Auto Cycle (24s)';
+        const srSel = modal.querySelector('#cv-sr');
+        const srLbl = modal.querySelector('#cvv-sr');
+        if (srSel) srSel.value = String(params.srOverride || 0);
+        if (srLbl) srLbl.textContent = params.srOverride ? params.srOverride + ' Hz' : 'Auto';
+        for (const s of SLIDERS) {
+            const inp = modal.querySelector('#cv-' + s.key);
+            const valEl = modal.querySelector('#cvv-' + s.key);
+            if (inp) inp.value = String(params[s.key]);
+            if (valEl) valEl.textContent = s.fmt(Number(params[s.key]));
+        }
+    }
+
+    function ensureUi() {
+        if (uiBuilt || typeof document === 'undefined' || !document.body) return;
+        uiBuilt = true;
+
+        const style = document.createElement('style');
+        style.textContent =
+            '#cv-tune-btn{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 114px);z-index:12;' +
+            'display:none;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;' +
+            'border:1px solid rgba(255,255,255,.16);background:rgba(22,26,34,.82);backdrop-filter:blur(8px);' +
+            'color:#e8ebf1;font:600 12px/1 system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35)}' +
+            '#cv-tune-btn:active{transform:scale(.97)}' +
+            '#cv-tuner{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;' +
+            'background:transparent;pointer-events:none;padding:12px 10px calc(env(safe-area-inset-bottom) + 12px)}' +
+            '#cv-tuner.open{display:flex}' +
+            '#cv-tuner-card{pointer-events:auto;width:min(440px,100%);max-height:44vh;display:flex;flex-direction:column;' +
+            'background:rgba(12,15,22,.46);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.16);border-radius:16px;' +
+            'color:#e8ebf1;box-shadow:0 12px 32px rgba(0,0,0,.35);overflow:hidden}' +
+            '#cv-tuner-hd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #262d3b}' +
+            '#cv-tuner-hd b{font-size:14px}' +
+            '#cv-tuner-body{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:10px 28px 10px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:rgba(255,184,77,.7) rgba(255,255,255,.08)}' +
+            '#cv-tuner-body::-webkit-scrollbar{width:8px}' +
+            '#cv-tuner-body::-webkit-scrollbar-track{background:rgba(255,255,255,.06);border-radius:4px}' +
+            '#cv-tuner-body::-webkit-scrollbar-thumb{background:rgba(255,184,77,.65);border-radius:4px}' +
+            '#cv-tuner-body::-webkit-scrollbar-thumb:hover{background:rgba(255,184,77,.9)}' +
+            '.cv-row{display:flex;flex-direction:column;gap:4px}' +
+            '.cv-top{display:flex;justify-content:space-between;font-size:12px;color:#c8d0de}' +
+            '.cv-top span:last-child{color:#ffb84d;font-variant-numeric:tabular-nums;font-weight:600}' +
+            '.cv-row input[type=range]{width:100%;accent-color:#ffb84d;margin:0;touch-action:pan-y}' +
+            '.cv-row select{background:#11151d;color:#e8ebf1;border:1px solid #2f3747;border-radius:8px;padding:7px 10px;font-size:13px}' +
+            '#cv-tuner-ft{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #262d3b}' +
+            '#cv-tuner-ft button{flex:1;padding:9px 10px;border-radius:10px;border:1px solid #313949;background:#1a202c;color:#e8ebf1;font:600 12px/1 system-ui;cursor:pointer}' +
+            '#cv-tuner-ft button.pri{background:#ffb84d;color:#11141b;border-color:#ffb84d}';
+        document.head.appendChild(style);
+
+        tuneBtn = document.createElement('button');
+        tuneBtn.type = 'button';
+        tuneBtn.id = 'cv-tune-btn';
+        tuneBtn.textContent = '⚙ Tune Ring';
+        tuneBtn.addEventListener('click', () => {
+            syncControlsToParams();
+            modal.classList.add('open');
+        });
+        document.body.appendChild(tuneBtn);
+
+        modal = document.createElement('div');
+        modal.id = 'cv-tuner';
+        modal.innerHTML =
+            '<div id="cv-tuner-card" role="dialog" aria-label="Visualiser Algorithm Settings">' +
+            '  <div id="cv-tuner-hd"><b id="cv-tuner-title">Ring Visualiser Algorithm</b><span id="cv-wasm-badge" style="font-size:11px;color:#8a93a6">C99 WASM</span></div>' +
+            '  <div id="cv-tuner-body">' +
+            '    <div class="cv-row">' +
+            '      <div class="cv-top"><span>Ring Colour Palette</span><span id="cvv-pal">Auto Cycle (24s)</span></div>' +
+            '      <select id="cv-pal">' +
+            '        <option value="-1">Auto Cycle (24s)</option>' +
+            '        <option value="0">Rainbow</option>' +
+            '        <option value="1">Green → Red</option>' +
+            '        <option value="2">Red → Green</option>' +
+            '        <option value="3">Blue → Red</option>' +
+            '      </select>' +
+            '    </div>' +
+            '    <div class="cv-row">' +
+            '      <div class="cv-top"><span>Sample Rate</span><span id="cvv-sr">Auto</span></div>' +
+            '      <select id="cv-sr">' +
+            '        <option value="0">Auto (AudioContext)</option>' +
+            '        <option value="22050">22050 Hz</option>' +
+            '        <option value="44100">44100 Hz</option>' +
+            '        <option value="48000">48000 Hz</option>' +
+            '        <option value="96000">96000 Hz</option>' +
+            '      </select>' +
+            '    </div>' +
+            SLIDERS.map(s =>
+                '<div class="cv-row">' +
+                '  <div class="cv-top"><span>' + s.label + '</span><span id="cvv-' + s.key + '"></span></div>' +
+                '  <input id="cv-' + s.key + '" type="range" min="' + s.min + '" max="' + s.max + '" step="' + s.step + '">' +
+                '</div>'
+            ).join('') +
+            '  </div>' +
+            '  <div id="cv-tuner-ft">' +
+            '    <button type="button" id="cv-reset">Reset</button>' +
+            '    <button type="button" id="cv-copy">Copy JSON</button>' +
+            '    <button type="button" id="cv-close" class="pri">Done</button>' +
+            '  </div>' +
+            '</div>';
+
+        modal.addEventListener('click', e => {
+            if (e.target === modal) modal.classList.remove('open');
+        });
+        document.body.appendChild(modal);
+
+        modal.querySelector('#cv-pal').addEventListener('change', e => {
+            const params = curParams();
+            params.palette = Number(e.target.value) | 0;
+            const pk = String(params.palette);
+            const palLbl = modal.querySelector('#cvv-pal');
+            if (palLbl) palLbl.textContent = PAL_NAMES[pk] || 'Auto Cycle (24s)';
+            saveParams();
+            pushParamsToWasm();
+        });
+
+        modal.querySelector('#cv-sr').addEventListener('change', e => {
+            const params = curParams();
+            params.srOverride = Number(e.target.value) || 0;
+            const srLbl = modal.querySelector('#cvv-sr');
+            if (srLbl) srLbl.textContent = params.srOverride ? params.srOverride + ' Hz' : 'Auto';
+            saveParams();
+            pushParamsToWasm();
+        });
+
+        for (const s of SLIDERS) {
+            const inp = modal.querySelector('#cv-' + s.key);
+            const onSlider = () => {
+                const params = curParams();
+                const v = Number(inp.value);
+                params[s.key] = v;
+                const valEl = modal.querySelector('#cvv-' + s.key);
+                if (valEl) valEl.textContent = s.fmt(v);
+                saveParams();
+                pushParamsToWasm();
+            };
+            inp.addEventListener('input', onSlider);
+            inp.addEventListener('change', onSlider);
+        }
+
+        modal.querySelector('#cv-reset').addEventListener('click', () => {
+            Object.assign(curParams(), DEFAULT_BY_MODE[modeKey()]);
+            saveParams();
+            pushParamsToWasm();
+            syncControlsToParams();
+        });
+
+        modal.querySelector('#cv-copy').addEventListener('click', () => {
+            const btn = modal.querySelector('#cv-copy');
+            const out = JSON.stringify({ vis: modeKey(), ...curParams() }, null, 2);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(out).then(() => {
+                    btn.textContent = 'Copied!';
+                    setTimeout(() => { btn.textContent = 'Copy JSON'; }, 1200);
+                }).catch(() => {});
+            }
+        });
+
+        modal.querySelector('#cv-close').addEventListener('click', () => {
+            modal.classList.remove('open');
+        });
+        syncControlsToParams();
+    }
+
+    function setUiVisible(vis, styleName) {
+        ensureUi();
+        const changed = Boolean(styleName && styleName !== curStyle);
+        if (styleName) curStyle = styleName;
+        if (changed && modal) syncControlsToParams();
+        if (tuneBtn) {
+            tuneBtn.style.display = vis ? 'inline-flex' : 'none';
+            tuneBtn.textContent = curStyle === 'fft' ? '⚙ Tune FFT' : '⚙ Tune Ring';
+        }
+        if (!vis && modal) modal.classList.remove('open');
+        const title = modal && modal.querySelector('#cv-tuner-title');
+        if (title) title.textContent = curStyle === 'fft' ? 'FFT Analyser Algorithm' : 'Ring Visualiser Algorithm';
+        const badge = modal && modal.querySelector('#cv-wasm-badge');
+        if (badge) badge.textContent = state === 'ready' ? 'C99 WASM' : state;
+    }
+
     return {
         load,
         setMode,
         frame,
+        setUiVisible,
+        getParams: () => Object.assign({}, curParams()),
         state: () => state,
         error: () => err,
         mode: () => mode,
@@ -150,7 +407,11 @@ window.ClockVis = (function () {
         reset() {
             rate = 0;
             lastT = 0;
-            if (ex) ex.init(44100);
+            if (ex) {
+                const p = curParams();
+                ex.init(p.srOverride >= 8000 ? p.srOverride : 44100);
+                pushParamsToWasm();
+            }
         },
         wasmBytes: () => mem ? mem.buffer.byteLength : 0
     };

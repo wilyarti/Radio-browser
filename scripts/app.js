@@ -257,7 +257,9 @@ if (/[?&]fresh=/.test(location.search)) try {
 // Native may keep the WebView unpaused so audio can play in the background; document.hidden then stays
 // false. The app calls __rmAppVisible(false) when the activity is no longer on screen so analysis stops.
     let appBg = false;
+    let winFocused = typeof document.hasFocus === 'function' ? document.hasFocus() : true;
     const pageHidden = () => document.hidden || appBg;
+    const visInFocus = () => !pageHidden() && winFocused;
     window.pageHidden = pageHidden;
     window.__rmAppVisible = vis => {
         vis = !!vis;
@@ -796,7 +798,7 @@ if (/[?&]fresh=/.test(location.search)) try {
     function draw() {
         if (mapBlank) return;
         if (mapMode !== 'vis') clampCam();
-        if (pageHidden()) return;
+        if (pageHidden() || (mapMode === 'vis' && !winFocused)) return;
         if (!raf) raf = requestAnimationFrame(render);
     }   // clamp after every camera change; no map rendering while hidden; redrawn on visibilitychange
     let coreRef = null, pendingSrc = null, curSrc = [[], ''], lastView = null;
@@ -817,6 +819,12 @@ if (/[?&]fresh=/.test(location.search)) try {
         ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
         ctx.fillStyle = '#0d0f14';
         ctx.fillRect(0, 0, W, H);
+        const isMesh = visStyle === 'torus' || visStyle === 'pillars' || visStyle === 'tunnel' || visStyle === 'synth' || visStyle === 'pins';
+        if (typeof BLOB !== 'undefined' && BLOB && typeof BLOB.setUiVisible === 'function') BLOB.setUiVisible(mapMode === 'vis' && visStyle === 'blob');
+        if (typeof FLAME !== 'undefined' && FLAME && typeof FLAME.setUiVisible === 'function') FLAME.setUiVisible(mapMode === 'vis' && visStyle === 'flame');
+        if (typeof MESH !== 'undefined' && MESH && typeof MESH.setUiVisible === 'function') MESH.setUiVisible(mapMode === 'vis' && isMesh, visStyle);
+        if (typeof EKG !== 'undefined' && EKG && typeof EKG.setUiVisible === 'function') EKG.setUiVisible(mapMode === 'vis' && visStyle === 'ekg');
+        if (typeof VIZ !== 'undefined' && VIZ && typeof VIZ.setUiVisible === 'function') VIZ.setUiVisible(mapMode === 'vis' && visStyle !== 'blob' && visStyle !== 'flame' && visStyle !== 'ekg' && !isMesh, visStyle);
         if (mapMode === 'vis') return renderVis();
         if (mapMode === 'geo') drawWorld();
         if (mapMode === 'geo' && !geoReady) {
@@ -1165,8 +1173,8 @@ if (/[?&]fresh=/.test(location.search)) try {
     function status() {
         if (mapMode === 'vis') {
             $$('#status').textContent = tr('vis_status', {
-                cur: visStyle === 'fft' ? 'FFT' : 'Ring',
-                next: visStyle === 'fft' ? 'Ring' : 'FFT'
+                cur: visNiceLabel(visStyle),
+                next: visNiceLabel(nextVisStyle(visStyle))
             });
             return;
         }
@@ -1307,7 +1315,7 @@ if (/[?&]fresh=/.test(location.search)) try {
     const sheetTopPx = () => {
         const s = $('#search');
         const searchBottom = s ? Math.round(s.getBoundingClientRect().bottom) : 56;
-        const controlBottoms = ['#mmap', '#nav']
+        const controlBottoms = ['#topbar', '#mmap', '#nav']
             .map(id => $(id))
             .filter(Boolean)
             .map(el => Math.round(el.getBoundingClientRect().bottom));
@@ -1318,16 +1326,20 @@ if (/[?&]fresh=/.test(location.search)) try {
         const el = $('#search');
         if (!el) return;
         const y = Math.round(el.getBoundingClientRect().bottom + 8);
-        const lg = $('#legend'), st = $('#status'), nv = $('#nav'), mm = $('#mmap');
-        if (mm) mm.style.top = y + 'px';
-        if (nv) nv.style.top = y + 'px';
+        const lg = $('#legend'), st = $('#status'), tb = $('#topbar'), nv = $('#nav'), mm = $('#mmap');
+        if (tb) tb.style.top = y + 'px';
+        else {
+            if (mm) mm.style.top = y + 'px';
+            if (nv) nv.style.top = y + 'px';
+        }
 
         // Set this after positioning the controls so their measured bottoms are current.
         document.documentElement.style.setProperty('--sheet-top', sheetTopPx() + 'px');
 
-        const mmH = mm ? Math.round(mm.getBoundingClientRect().height) + 6 : 0;
+        const barEl = tb || mm;
+        const mmH = barEl ? Math.round(barEl.getBoundingClientRect().height) + 6 : 0;
         if (lg) lg.style.top = (y + mmH) + 'px';
-        const nvH = nv ? Math.round(nv.getBoundingClientRect().height) + 6 : 46;
+        const nvH = (tb || nv) ? Math.round((tb || nv).getBoundingClientRect().height) + 6 : 46;
         if (st) {
             st.style.top = (y + nvH) + 'px';
             st.style.maxWidth = innerWidth < 720 ? Math.max(120, innerWidth - 120) + 'px' : '';
@@ -2692,6 +2704,228 @@ if (/[?&]fresh=/.test(location.search)) try {
 // last transcript. Left out on purpose: speech models and their 'downloaded' flags (radiomap-models IndexedDB,
 // radiomap.rugloss.dl.*), the per-stream CORS cache (radiomap.cors.v1: it depends on browser vs app), the diagnostics
 // log, and one-off repair state. Old history-only files ({v:1, stations}) still import.
+    // Separate song/show history and hearted-songs stores (independent of radio station history & likes).
+    // Persisted in localStorage under radiomap.songs.hearted and radiomap.songs.played with the exact same
+    // JSON schema as Android SongStore so backups transfer losslessly between web and Android.
+    const SONGS_HEARTED_KEY = 'radiomap.songs.hearted', SONGS_PLAYED_KEY = 'radiomap.songs.played', MAX_PLAYED_SONGS = 2000;
+    let liveTrackTitle = '', liveTrackStation = -1;
+
+    function loadSongStore(key) {
+        try {
+            const raw = localStorage.getItem(key);
+            if (raw) {
+                const j = JSON.parse(raw);
+                if (j && Array.isArray(j.items)) return {v: 1, items: j.items};
+            }
+        } catch {
+        }
+        return {v: 1, items: []};
+    }
+
+    let songsHearted = loadSongStore(SONGS_HEARTED_KEY);
+    let songsPlayed = loadSongStore(SONGS_PLAYED_KEY);
+
+    function saveSongStore(key, store) {
+        try {
+            localStorage.setItem(key, JSON.stringify(store));
+        } catch {
+        }
+    }
+
+    function normSongTitle(t) {
+        return typeof t === 'string' ? t.trim().toLowerCase() : '';
+    }
+
+    function recordPlayedSong(title, stationIdx) {
+        const clean = typeof title === 'string' ? title.trim() : '';
+        if (!clean) return;
+        const su = stationIdx >= 0 && UUID[stationIdx] ? String(UUID[stationIdx]) : '';
+        const sn = stationIdx >= 0 && names[stationIdx] ? String(names[stationIdx]) : '';
+        const norm = clean.toLowerCase();
+        const now = Date.now();
+        const idx = songsPlayed.items.findIndex(x => x && normSongTitle(x.t) === norm && (x.su || '') === su);
+        if (idx >= 0) {
+            const item = songsPlayed.items.splice(idx, 1)[0];
+            item.t = clean;
+            item.sn = sn || item.sn || '';
+            item.ts = Math.max(item.ts || 0, now);
+            item.n = (item.n || 1) + 1;
+            songsPlayed.items.unshift(item);
+        } else {
+            songsPlayed.items.unshift({t: clean, su, sn, ts: now, n: 1});
+            if (songsPlayed.items.length > MAX_PLAYED_SONGS) songsPlayed.items.length = MAX_PLAYED_SONGS;
+        }
+        saveSongStore(SONGS_PLAYED_KEY, songsPlayed);
+    }
+
+    function isSongHearted(title) {
+        const norm = normSongTitle(title);
+        return !!norm && songsHearted.items.some(x => x && normSongTitle(x.t) === norm);
+    }
+
+    function toggleHeartSong(title, stationIdx) {
+        const clean = typeof title === 'string' ? title.trim() : '';
+        const norm = clean.toLowerCase();
+        if (!norm) return false;
+        const idx = songsHearted.items.findIndex(x => x && normSongTitle(x.t) === norm);
+        if (idx >= 0) {
+            songsHearted.items.splice(idx, 1);
+            saveSongStore(SONGS_HEARTED_KEY, songsHearted);
+            return false;
+        }
+        const su = stationIdx >= 0 && UUID[stationIdx] ? String(UUID[stationIdx]) : '';
+        const sn = stationIdx >= 0 && names[stationIdx] ? String(names[stationIdx]) : '';
+        songsHearted.items.unshift({t: clean, su, sn, ht: Date.now()});
+        saveSongStore(SONGS_HEARTED_KEY, songsHearted);
+        return true;
+    }
+
+    function mergeHeartedSongsJson(raw) {
+        try {
+            const j = typeof raw === 'string' ? JSON.parse(raw) : raw;
+            if (!j || !Array.isArray(j.items)) return;
+            const byKey = new Map();
+            for (const x of songsHearted.items) if (x && x.t) byKey.set(normSongTitle(x.t), x);
+            for (const x of j.items) {
+                if (!x || typeof x.t !== 'string') continue;
+                const clean = x.t.trim(), k = clean.toLowerCase();
+                if (!k) continue;
+                const ex = byKey.get(k);
+                if (!ex) byKey.set(k, {t: clean, su: x.su || '', sn: x.sn || '', ht: +x.ht || 0});
+                else if ((+x.ht || 0) > (ex.ht || 0)) ex.ht = +x.ht || 0;
+            }
+            songsHearted = {v: 1, items: Array.from(byKey.values()).sort((a, b) => (b.ht || 0) - (a.ht || 0))};
+            saveSongStore(SONGS_HEARTED_KEY, songsHearted);
+        } catch {
+        }
+    }
+
+    function mergePlayedSongsJson(raw) {
+        try {
+            const j = typeof raw === 'string' ? JSON.parse(raw) : raw;
+            if (!j || !Array.isArray(j.items)) return;
+            const byKey = new Map();
+            for (const x of songsPlayed.items) if (x && x.t) byKey.set(normSongTitle(x.t) + '\0' + (x.su || ''), x);
+            for (const x of j.items) {
+                if (!x || typeof x.t !== 'string') continue;
+                const clean = x.t.trim();
+                if (!clean) continue;
+                const su = x.su || '', k = clean.toLowerCase() + '\0' + su;
+                const ex = byKey.get(k);
+                if (!ex) byKey.set(k, {t: clean, su, sn: x.sn || '', ts: +x.ts || 0, n: Math.max(1, +x.n || 1)});
+                else {
+                    ex.ts = Math.max(ex.ts || 0, +x.ts || 0);
+                    ex.n = Math.max(ex.n || 1, +x.n || 1);
+                }
+            }
+            songsPlayed = {v: 1, items: Array.from(byKey.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, MAX_PLAYED_SONGS)};
+            saveSongStore(SONGS_PLAYED_KEY, songsPlayed);
+        } catch {
+        }
+    }
+
+    function drawNpSongBar(st) {
+        const bar = $('#npsong');
+        if (!bar) return;
+        const show = !!(st && st.state === 'playing' && liveTrackTitle && st.id === liveTrackStation);
+        bar.hidden = !show;
+        if (!show) return;
+        const txt = $('#npsong-text');
+        const trk = $('#npsong-track');
+        const btn = $('#npsong-heart');
+        if (txt) {
+            if (txt.textContent !== liveTrackTitle) {
+                txt.classList.remove('marquee');
+                txt.textContent = liveTrackTitle;
+                requestAnimationFrame(() => {
+                    if (!trk || !txt) return;
+                    const overflow = txt.scrollWidth - trk.clientWidth;
+                    if (overflow > 4) {
+                        txt.style.setProperty('--marquee-shift', (-overflow - 24) + 'px');
+                        txt.classList.add('marquee');
+                    } else {
+                        txt.classList.remove('marquee');
+                    }
+                });
+            }
+        }
+        if (btn) {
+            const liked = isSongHearted(liveTrackTitle);
+            btn.textContent = liked ? '♥' : '♡';
+            btn.classList.toggle('on', liked);
+            btn.title = liked ? 'Remove song heart' : 'Heart this song';
+            btn.setAttribute('aria-label', btn.title);
+            btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+        }
+    }
+
+    function drawNpStatus(st) {
+        const el = $$('#np');
+        if (!el || !st) return;
+        const q = st.len > 1 && st.pos >= 0 ? ` · ${st.pos + 1}/${st.len}${st.label ? ' ' + st.label : ''}` : '';
+        el.textContent = st.state === 'stopped' ? '' : st.state === 'playing' ? '♪ ' + tr('playing_status') + q
+            : st.state === 'loading' ? '… ' + tr('connecting_status') + q : st.state === 'paused' ? '❚❚ ' + tr('paused_status') + q
+                : st.state === 'retrying' ? '⟳ ' + tr('retrying_in', {err: errTxt(st.err), s: Math.round(st.retryIn / 1000)})
+                    : '⚠ ' + (RadioCore.SKIPPABLE.has(st.err) ? tr('skipping_suffix', {err: errTxt(st.err)}) : errTxt(st.err));
+        drawNpSongBar(st);
+    }
+
+    function heartedSongsView(keep) {
+        lastView = heartedSongsView;
+        if (CTX) {
+            setCtx(null);
+            drawQF();
+        }
+        sel = -1;
+        tagSel = [];
+        hits = [];
+        hitSet = new Set();
+        const items = songsHearted.items;
+        $$('#title').innerHTML = '<span style="color:#F5B73B">♥</span>';
+        $$('#meta').textContent = items.length ? `${items.length} liked songs & programs` : 'No hearted songs yet · tap ♡ next to a playing song';
+        $$('#chips').innerHTML = '';
+        $$('#btns').innerHTML = '';
+        $$('#tabs').innerHTML = '';
+        const listEl = $$('#list');
+        if (!items.length) {
+            listEl.innerHTML = `<div class="sub" style="padding:14px">Tap the gold ♡ next to any playing song or program to save it here.</div>`;
+        } else {
+            listEl.innerHTML = items.map((x, idx) => {
+                const when = x.ht ? new Date(x.ht).toLocaleString() : '';
+                const sub = [x.sn, when].filter(Boolean).join(' · ');
+                return `<div class="row song-row" data-sidx="${idx}"><span class="dot" style="background:#F5B73B"></span><div class="ri"><div class="rn">${esc(x.t)}</div><div class="rm">${esc(sub || 'Saved song')}</div></div><button type="button" class="song-heart-btn" data-unheart="${idx}" aria-label="Remove song heart" title="Remove song heart">♥</button></div>`;
+            }).join('');
+            listEl.querySelectorAll('.song-heart-btn').forEach(b => {
+                b.onclick = e => {
+                    e.stopPropagation();
+                    const item = items[+b.dataset.unheart];
+                    if (!item) return;
+                    toggleHeartSong(item.t, -1);
+                    if (coreRef && coreRef.state) drawNpSongBar(coreRef.state);
+                    heartedSongsView(true);
+                };
+            });
+            listEl.querySelectorAll('.song-row').forEach(r => {
+                r.onclick = () => {
+                    const item = items[+r.dataset.sidx];
+                    if (!item || !item.su) return;
+                    const stIdx = uidx.get(item.su);
+                    if (stIdx !== undefined) playFromList(stIdx);
+                };
+            });
+        }
+        if (!keep) openSheet();
+        draw();
+    }
+
+    window.RadioMapSongs = {
+        getHearted: () => songsHearted.items.slice(),
+        getPlayed: () => songsPlayed.items.slice(),
+        isHearted: isSongHearted,
+        toggleHeart: toggleHeartSong,
+        recordPlayed: recordPlayedSong
+    };
+
     const BACKUP_FORMAT = 'radiomap-backup', BACKUP_V = 2;
     const backupKey = k => k.startsWith('radiomap.') && k !== STORE_KEY && k !== 'radiomap.repair' && k !== 'radiomap.cors.v1' && !k.startsWith('radiomap.rugloss.dl.');
 
@@ -2809,7 +3043,13 @@ if (/[?&]fresh=/.test(location.search)) try {
         let keys = 0, tr = false;
         if (isNew && j.settings && typeof j.settings === 'object') for (const [k, v] of Object.entries(j.settings)) if (backupKey(k) && typeof v === 'string') {
             try {
-                localStorage.setItem(k, v);
+                if (k === SONGS_HEARTED_KEY) {
+                    mergeHeartedSongsJson(v);
+                } else if (k === SONGS_PLAYED_KEY) {
+                    mergePlayedSongsJson(v);
+                } else {
+                    localStorage.setItem(k, v);
+                }
                 keys++;
             } catch {
             }
@@ -2977,6 +3217,16 @@ if (/[?&]fresh=/.test(location.search)) try {
     $$('#nsnd').onclick = soundView;
     $$('#nfy').onclick = forYou;
     $$('#nhist').onclick = history;
+    if ($('#nsongs')) $('#nsongs').onclick = () => heartedSongsView();
+    const toggleCurrentSongBar = e => {
+        if (e) e.stopPropagation();
+        if (!coreRef || !coreRef.state || coreRef.state.state !== 'playing' || !liveTrackTitle) return;
+        toggleHeartSong(liveTrackTitle, coreRef.state.id);
+        drawNpSongBar(coreRef.state);
+        if (lastView === heartedSongsView) heartedSongsView(true);
+    };
+    if ($('#npsong-heart')) $('#npsong-heart').onclick = toggleCurrentSongBar;
+    if ($('#npsong')) $('#npsong').onclick = toggleCurrentSongBar;
     $$('#ntr') && ($$('#ntr').onclick = () => trending());
     $$('#nset').onclick = settingsView;   // $$: a stale cached page may lack these buttons
 // the top-right panel buttons light up for the panel that is showing (the sheet title says which)
@@ -3417,7 +3667,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         draw();
     }
 
-    let snd = null, rg = null, sess = null, seedP = null, seedLoading = null;
+    let snd = null, ae = null, rg = null, sess = null, seedP = null, seedLoading = null;
     const nativeHLS = !!(elP.canPlayType && (elP.canPlayType('application/vnd.apple.mpegurl') || elP.canPlayType('audio/mpegurl')));
     let forceHlsJs = false;   // tests can force the hls.js path in a browser that also has native HLS
     let HlsLib = null, hlsInst = null, hlsLoading = null;
@@ -3784,12 +4034,14 @@ if (/[?&]fresh=/.test(location.search)) try {
             ttfsFinish('sound');
             return;
         }
-        const t = audio && !audio.paused ? audio.currentTime : 0;
-        if (silent === null && !audio.paused && t > 0 && core && core.state && (core.state.state === 'playing' || core.state.state === 'loading')) ttfsFinish('sound');
+        const aePlaying = !!(typeof ae !== 'undefined' && ae && ae.playing());
+        const t = aePlaying ? ae.currentTime() : (audio && !audio.paused ? audio.currentTime : 0);
+        if (silent === null && (aePlaying || !audio.paused) && t > 0 && core && core.state && (core.state.state === 'playing' || core.state.state === 'loading')) ttfsFinish('sound');
     }
 
-    function useEl(el, url, seq, i) {
+    function useEl(el, url, seq, i, noAe) {
         stopHls();
+        if (typeof ae !== 'undefined' && ae) ae.stop();
         if (el !== audio) {
             const o = audio;
             audio = el;
@@ -3839,6 +4091,48 @@ if (/[?&]fresh=/.test(location.search)) try {
             });
             return;
         }
+        if (!noAe && el === elX && typeof ae !== 'undefined' && ae && ae.enabled() && snd && snd.running()) {
+            audio.pause();
+            audio.removeAttribute('src');
+            audio.load();
+            ae.start(url, {
+                onPlaying: info => {
+                    if (seq !== playSeq) return;
+                    console.debug('radiomap: audio_engine.wasm playing', info.rate + 'Hz', info.ch + 'ch');
+                    core.onPlaying();
+                    sndBegin();
+                    ttfsPoll();
+                },
+                onProgress: () => {
+                    if (seq !== playSeq) return;
+                    if (core.state.id >= 0 && core.state.state === 'loading') core.onPlaying();
+                    ttfsPoll();
+                    listenNoteProgress();
+                },
+                onMeta: title => {
+                    if (seq !== playSeq || !title) return;
+                    const clean = String(title).trim();
+                    if (!clean || clean === names[i]) return;
+                    console.debug('radiomap: ICY StreamTitle:', clean);
+                    if (clean !== liveTrackTitle || i !== liveTrackStation) {
+                        liveTrackTitle = clean;
+                        liveTrackStation = i;
+                        recordPlayedSong(clean, i);
+                        if (core && core.state) drawNpStatus(core.state);
+                    }
+                },
+                onFallback: reason => {
+                    if (seq !== playSeq || halStopping) return;
+                    console.debug('radiomap: audio_engine fallback -> <audio>', reason);
+                    useEl(elX, url, seq, i, true);
+                },
+                onEnded: () => {
+                    if (seq !== playSeq || halStopping) return;
+                    if (core.state.state === 'playing') core.onError(ERR.NETWORK);
+                }
+            });
+            return;
+        }
         audio.src = url;
         start();
     }
@@ -3849,6 +4143,8 @@ if (/[?&]fresh=/.test(location.search)) try {
         setTimer: (ms, fn) => setTimeout(fn, ms), clearTimer: h => clearTimeout(h),
         play(i, url) {
             const seq = ++playSeq;
+            liveTrackTitle = '';
+            liveTrackStation = i;
             ttfsNotePlay(i);
             listenOnPlay(i);
             halStopping = false;
@@ -3884,6 +4180,7 @@ if (/[?&]fresh=/.test(location.search)) try {
             halStopping = true;
             sndEnd();
             stopHls();
+            if (typeof ae !== 'undefined' && ae) ae.stop();
             for (const el of [elP, elX]) {
                 el.pause();
                 el.removeAttribute('src');
@@ -3906,12 +4203,12 @@ if (/[?&]fresh=/.test(location.search)) try {
             }
             if (st.state === 'paused' || st.state === 'stopped' || st.state === 'failed') listenFlush(true);
             playing = st.state === 'stopped' ? -1 : st.id;
-            const i = st.id,
-                q = st.len > 1 && st.pos >= 0 ? ` · ${st.pos + 1}/${st.len}${st.label ? ' ' + st.label : ''}` : '';
-            $$('#np').textContent = st.state === 'stopped' ? '' : st.state === 'playing' ? '♪ ' + tr('playing_status') + q
-                : st.state === 'loading' ? '… ' + tr('connecting_status') + q : st.state === 'paused' ? '❚❚ ' + tr('paused_status') + q
-                    : st.state === 'retrying' ? '⟳ ' + tr('retrying_in', {err: errTxt(st.err), s: Math.round(st.retryIn / 1000)})
-                        : '⚠ ' + (RadioCore.SKIPPABLE.has(st.err) ? tr('skipping_suffix', {err: errTxt(st.err)}) : errTxt(st.err));
+            if (st.state === 'stopped') {
+                liveTrackTitle = '';
+                liveTrackStation = -1;
+            }
+            const i = st.id;
+            drawNpStatus(st);
             drawPlayer(st);
             $$('#npc').style.display = st.state === 'stopped' ? 'none' : '';
             $$('#nptog').textContent = st.state === 'playing' || st.state === 'loading' || st.state === 'retrying' ? '❚❚' : '▶';
@@ -4084,6 +4381,7 @@ if (/[?&]fresh=/.test(location.search)) try {
             const v = on ? 0.3 : 1;
             elP.volume = v;
             elX.volume = v;
+            if (typeof ae !== 'undefined' && ae) ae.setVolume(v);
         } catch {
         }
     };
@@ -4357,7 +4655,7 @@ if (/[?&]fresh=/.test(location.search)) try {
             + `<div class="setsec"><h3>${esc(tr('word_glosses'))}</h3><div class="setrow"><div class="sl">${esc(tr('gloss_shows_on'))}<small id="setrg"></small></div><button type="button" class="sw" id="setrgb" data-set="rgany"></button></div><div class="setrow"><div class="sl">${esc(tr('auto_download_tx'))}<small id="settx"></small></div><button type="button" class="sw" id="settxb" data-set="txauto" aria-label="${esc(tr('auto_download_tx'))}"></button></div></div>`
             + `<div class="setsec"><h3>${esc(tr('sound'))}</h3><div class="setrow"><div class="sl">${esc(tr('sound_analysis'))}<small id="setsnd"></small></div><button type="button" class="sw" id="setsndb" data-set="snd"></button></div></div>`
             + `<div class="setsec"><h3>${esc(tr('storage'))}</h3><div class="setrow"><div class="sl">${esc(tr('persistent_storage'))}<small id="setsto"></small></div><button type="button" id="setstob" data-set="persist">${esc(tr('request'))}</button></div></div>`
-            + `<div class="setsec"><h3>${esc(tr('your_data'))}</h3><div class="sub" style="padding:0 0 4px">${esc(tr('your_data_meta', {n, h: hearts}))}</div><div class="setdata">`
+            + `<div class="setsec"><h3>${esc(tr('your_data'))}</h3><div class="sub" style="padding:0 0 4px">${esc(tr('your_data_meta', {n, h: hearts}))}${songsPlayed.items.length || songsHearted.items.length ? `<br>${songsPlayed.items.length} songs played · ${songsHearted.items.length} ♥ songs` : ''}</div><div class="setdata">`
             + dbtn('bexp', tr('export_backup'), 'bexp') + dbtn('bimp', tr('import_backup'), 'bimp') + dbtn('blog', tr('export_log'), 'blog') + dbtn('brst', tr('reset_history'), 'brst', 'danger') + `</div></div>`
             + `<div class="setsec"><h3>${esc(tr('about_legal'))}</h3><div class="sub" style="padding:0 0 8px">Radio Map · ${window.RMApp && RMApp.version ? 'app ' + esc(String(RMApp.version())) + ' · site build ' : 'build '}${esc(window.RM_V || 'dev')}${appSite() ? ' (' + esc(appSite()) + ')' : ''} · ${esc(tr('stations_count', {n: N.toLocaleString()}))} · ${esc(backendName)}<br>Made by Zero Ultra Pty Ltd (zeroultra.io) · BSD 2-Clause</div>`
             + `<div class="setlegal">${LEGAL_PAGES.map(p => `<a href="${p[0]}" data-legal="${p[0]}" data-title="${esc(tr(p[1]))}">${esc(tr(p[1]))}</a>`).join('')}</div></div>`
@@ -4448,6 +4746,12 @@ if (/[?&]fresh=/.test(location.search)) try {
                 }
             }, 1500);
         },
+        log: (...a) => console.warn('radiomap:', ...a)
+    }) : null;
+    ae = snd && snd.supported && window.RadioAudioEngine ? RadioAudioEngine({
+        snd,
+        worklet: 'scripts/aew.js?v=' + (window.RM_V || 'dev'),
+        wasm: () => bytesFrom('bin/audio_engine.wasm', 'ae'),
         log: (...a) => console.warn('radiomap:', ...a)
     }) : null;
 // ---------- RU gloss (rugloss.js): Russian speech -> word-by-word English glosses, karaoke style under the player ----------
@@ -4864,9 +5168,13 @@ if (/[?&]fresh=/.test(location.search)) try {
     }
 
     function visAttach() {
-        if (!snd || audio !== elX || !snd.running()) return false;
+        if (!snd || audio !== elX) return false;
         const g = snd.graph();
         if (!g) return false;
+        if (g.ctx && g.ctx.state === 'suspended') {
+            try { g.ctx.resume().catch(() => {}); } catch {}
+        }
+        if (!snd.running()) return false;
         const tap = g.out || g.src;   // the delay line when glosses delay the audio, so the picture matches what you hear
         if (!visAn) {
             visAn = g.ctx.createAnalyser();
@@ -4914,28 +5222,41 @@ if (/[?&]fresh=/.test(location.search)) try {
 
 // ---- the clock's RING / FFT visualiser (clockvis.wasm via clockvis.js). The old JS spectrum below stays only as the fallback if the wasm fails to load.
     const VIZ = window.ClockVis;
-    let visLast = 0, visJs = false, visMsg = '';
-    const VIS_STYLE_KEY = 'radiomap.vis.style';   // 'ring' (default) | 'fft'
+    const BLOB = window.BlobVis;
+    const FLAME = window.FlameVis;
+    const MESH = window.MeshVis;
+    const EKG = window.EkgVis;
+    let visLast = 0, visJs = false, visMsg = '', visFpsAt = 0, visFpsN = 0, visFpsVal = 0;
+    const VIS_STYLE_KEY = 'radiomap.vis.style';   // 'ring' | 'fft' | 'blob' | 'flame' | 'torus' | 'pillars'
+    const VIS_STYLES = ['ring', 'fft', 'blob', 'flame', 'torus', 'pillars', 'tunnel', 'synth', 'pins', 'ekg'];
+    const nextVisStyle = st => VIS_STYLES[(VIS_STYLES.indexOf(st) + 1) % VIS_STYLES.length];
+    const visTagLabel = st => ({ ring: 'RING', fft: 'FFT', blob: 'BLOB', flame: 'FLAME', torus: 'TORUS', pillars: 'PILLARS', tunnel: 'TUNNEL', synth: 'SYNTH', pins: 'PINS', ekg: 'EKG' }[st] || 'RING');
+    const visNiceLabel = st => ({ ring: 'Ring', fft: 'FFT', blob: 'Blob', flame: 'Flame', torus: '3D Torus', pillars: '3D Pillars', tunnel: '3D Tunnel', synth: 'Synthwave', pins: '3D Pins', ekg: 'EKG' }[st] || 'Ring');
     let visStyle = (() => {
         try {
-            return localStorage.getItem(VIS_STYLE_KEY) === 'fft' ? 'fft' : 'ring';
+            const v = localStorage.getItem(VIS_STYLE_KEY);
+            return VIS_STYLES.includes(v) ? v : 'ring';
         } catch {
             return 'ring';
         }
     })();
 
     function visSetStyle(st, save) {
-        visStyle = st === 'fft' ? 'fft' : 'ring';
+        visStyle = VIS_STYLES.includes(st) ? st : 'ring';
         if (save) {
             try {
                 localStorage.setItem(VIS_STYLE_KEY, visStyle);
             } catch {
             }
         }
-        if (VIZ) VIZ.setMode(visStyle === 'fft' ? 1 : 0);
-        const tag = $('#vtag'), mv = $('#mm-vis'), nm = visStyle === 'fft' ? 'FFT' : 'RING';
-        if (tag) tag.textContent = nm;
-        if (mv) mv.title = 'Visualiser · ' + (visStyle === 'fft' ? 'FFT' : 'Ring') + ' (press again for ' + (visStyle === 'fft' ? 'Ring' : 'FFT') + ')';
+        if (VIZ && (visStyle === 'ring' || visStyle === 'fft')) VIZ.setMode(visStyle === 'fft' ? 1 : 0);
+        if (BLOB && visStyle === 'blob') BLOB.reset();
+        if (FLAME && visStyle === 'flame') FLAME.reset();
+        if (MESH && (visStyle === 'torus' || visStyle === 'pillars' || visStyle === 'tunnel' || visStyle === 'synth' || visStyle === 'pins')) { MESH.setMode({torus:0,pillars:1,tunnel:2,synth:3,pins:4}[visStyle]); MESH.reset(); }
+        if (EKG && visStyle === 'ekg') EKG.reset();
+        const tag = $('#vtag'), mv = $('#mm-vis');
+        if (tag) tag.textContent = visTagLabel(visStyle);
+        if (mv) mv.title = 'Visualiser · ' + visNiceLabel(visStyle) + ' (press again for ' + visNiceLabel(nextVisStyle(visStyle)) + ')';
         status();
         visLast = 0;
         if (mapMode === 'vis') draw();
@@ -4943,7 +5264,7 @@ if (/[?&]fresh=/.test(location.search)) try {
 
     {
         const t = $('#vtag');
-        if (t) t.textContent = visStyle === 'fft' ? 'FFT' : 'RING';
+        if (t) t.textContent = visTagLabel(visStyle);
     }
     let visBatchN = 0, visBatchMs = 0;
 
@@ -4972,10 +5293,18 @@ if (/[?&]fresh=/.test(location.search)) try {
 
     function visEnter() {
         visLast = 0;
+        visFpsAt = performance.now(); visFpsN = 0; visFpsVal = 0;
         visJs = false;
+        if (BLOB) BLOB.reset();
+        if (FLAME) FLAME.reset();
+        if (EKG) EKG.reset();
+        if (MESH) {
+            MESH.reset();
+            if (visStyle === 'torus' || visStyle === 'pillars' || visStyle === 'tunnel' || visStyle === 'synth' || visStyle === 'pins') MESH.setMode({torus:0,pillars:1,tunnel:2,synth:3,pins:4}[visStyle]);
+        }
         if (VIZ) {
             VIZ.reset();
-            VIZ.setMode(visStyle === 'fft' ? 1 : 0);
+            if (visStyle === 'ring' || visStyle === 'fft') VIZ.setMode(visStyle === 'fft' ? 1 : 0);
             if (VIZ.state() === 'idle') VIZ.load(() => bytesFrom('bin/clockvis.wasm', 'cv')).then(() => {
                 if (mapMode === 'vis') draw();
             });
@@ -4986,15 +5315,19 @@ if (/[?&]fresh=/.test(location.search)) try {
     }
 
     function visSkip() {
+        if (visStyle === 'blob' || visStyle === 'flame' || visStyle === 'torus' || visStyle === 'pillars' || visStyle === 'tunnel' || visStyle === 'synth' || visStyle === 'pins' || visStyle === 'ekg') return false;
         return !!VIZ && VIZ.ready() && !visJs && !!visTap && performance.now() - visLast < 25;
     }   // true = keep the last picture this vsync
     function renderVis() {
         ctx.fillStyle = '#080810';
         ctx.fillRect(0, 0, W, H);   // the clock's own background (RGB565 8,10,18), so the ring/FFT image has no visible box
         const st = core.state, i = st.id, playingNow = st.state !== 'stopped' && i >= 0;
-        const search = $('#search'), nav = $('#nav');
+        const search = $('#search'), nav = $('#topbar') || $('#nav');
         const top = Math.max(search ? search.getBoundingClientRect().bottom + 56 : 112, nav ? nav.getBoundingClientRect().bottom + 22 : 0) + 18;
-        const bot = H - 14;   // always the full viewport: the mini player overlays the bottom, the picture is never rescaled
+        const peekEl = $('#peek');
+        const peekR = peekEl ? peekEl.getBoundingClientRect() : null;
+        const peekClear = (peekR && peekR.height > 0 && peekR.top < H) ? Math.max(14, H - peekR.top + 10) : 54;
+        const bot = H - peekClear;   // keep station/track title cleanly above the bottom #peek toggle
         const x0 = 16, x1 = W - 16, ah = Math.max(80, bot - top), base = top + ah;
         visRect = {x: 8, y: top, w: W - 16, h: Math.max(60, ah - 30), W, H};
         const key = playingNow ? UUID[i] + ':' + playSeq : '';
@@ -5003,10 +5336,54 @@ if (/[?&]fresh=/.test(location.search)) try {
             visWhy = '';
             visCors();
         }
-        const live = !pageHidden() && playingNow && visAttach();
+        const live = visInFocus() && playingNow && visAttach();
         const useWasm = !!VIZ && VIZ.ready() && !visJs, waiting = !!VIZ && VIZ.state() === 'loading';
         ctx.textAlign = 'center';
-        if (live && waiting) {
+        if (live && visStyle === 'blob' && BLOB && BLOB.ready()) {
+            visLast = performance.now();
+            try {
+                const t0 = performance.now();
+                visLevel = BLOB.frame(visAn, ctx, {x: 8, y: top, w: W - 16, h: Math.max(60, ah - 30)}, DPR);
+                visFrames++;
+                visBatch(performance.now() - t0);
+            } catch (e) {
+                console.warn('radiomap: blobvis frame failed, falling back', e);
+                visSetStyle('ring', false);
+            }
+        } else if (live && visStyle === 'flame' && FLAME && FLAME.ready()) {
+            visLast = performance.now();
+            try {
+                const t0 = performance.now();
+                visLevel = FLAME.frame(visAn, ctx, {x: 8, y: top, w: W - 16, h: Math.max(60, ah - 30)}, DPR);
+                visFrames++;
+                visBatch(performance.now() - t0);
+            } catch (e) {
+                console.warn('radiomap: flamevis frame failed, falling back', e);
+                visSetStyle('ring', false);
+            }
+        } else if (live && (visStyle === 'torus' || visStyle === 'pillars' || visStyle === 'tunnel' || visStyle === 'synth' || visStyle === 'pins') && MESH && MESH.ready()) {
+            visLast = performance.now();
+            try {
+                const t0 = performance.now();
+                visLevel = MESH.frame(visAn, ctx, {x: 8, y: top, w: W - 16, h: Math.max(60, ah - 30)}, DPR);
+                visFrames++;
+                visBatch(performance.now() - t0);
+            } catch (e) {
+                console.warn('radiomap: meshvis frame failed, falling back', e);
+                visSetStyle('ring', false);
+            }
+        } else if (live && visStyle === 'ekg' && EKG && EKG.ready()) {
+            visLast = performance.now();
+            try {
+                const t0 = performance.now();
+                visLevel = EKG.frame(visAn, ctx, {x: 8, y: top, w: W - 16, h: Math.max(60, ah - 30)}, DPR);
+                visFrames++;
+                visBatch(performance.now() - t0);
+            } catch (e) {
+                console.warn('radiomap: ekgvis frame failed, falling back', e);
+                visSetStyle('ring', false);
+            }
+        } else if (live && waiting) {
             visLevel = 0;
             ctx.fillStyle = '#8a93a6';
             ctx.font = '15px system-ui,sans-serif';
@@ -5071,6 +5448,34 @@ if (/[?&]fresh=/.test(location.search)) try {
                     : visWhy === 'unsupported' ? 'The visualiser needs Web Audio, which this browser lacks' : 'Connecting the visualiser…';
             ctx.fillText(msg, W / 2, top + ah * 0.45);
         }
+        {
+            const nowFps = performance.now();
+            if (!visFpsAt) visFpsAt = nowFps;
+            visFpsN++;
+            const el = nowFps - visFpsAt;
+            if (el >= 450) {
+                visFpsVal = Math.round((visFpsN * 1000) / el);
+                visFpsN = 0;
+                visFpsAt = nowFps;
+            }
+            if (visFpsVal > 0) {
+                const fpsTxt = visFpsVal + ' fps';
+                ctx.save();
+                ctx.font = '600 11px ui-monospace,SFMono-Regular,Menlo,monospace';
+                const tw = ctx.measureText(fpsTxt).width;
+                const bx = W - tw - 24, by = top + 4;
+                ctx.fillStyle = 'rgba(10,14,24,0.62)';
+                ctx.beginPath();
+                if (ctx.roundRect) ctx.roundRect(bx, by, tw + 14, 20, 6);
+                else ctx.rect(bx, by, tw + 14, 20);
+                ctx.fill();
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText(fpsTxt, W - 17, by + 10.5);
+                ctx.restore();
+            }
+        }
         if (playingNow) {
             const t = flagLabel(i, names[i]);
             ctx.font = '600 17px system-ui,sans-serif';
@@ -5089,12 +5494,28 @@ if (/[?&]fresh=/.test(location.search)) try {
             }
         }   // the clock's title line: cyan, outlined, along the bottom
         ctx.textAlign = 'start';
-        if (!pageHidden() && mapMode === 'vis') draw();   // next frame; stops by itself when the mode changes or the page hides
+        if (visInFocus() && mapMode === 'vis') draw();   // next frame; stops by itself when the mode changes or focus is lost
     }
 
-    document.addEventListener('visibilitychange', () => {
-        if (pageHidden()) visDetach();
-    });
+    function syncVisFocus() {
+        if (!visInFocus()) {
+            visDetach();
+            if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        } else if (mapMode === 'vis') {
+            visLast = 0;
+            if (snd && audio === elX && core.state.state === 'playing') {
+                const g = snd.graph();
+                if (g && g.ctx && g.ctx.state === 'suspended') {
+                    try { g.ctx.resume().catch(() => {}); } catch {}
+                }
+            }
+            draw();
+        }
+    }
+    document.addEventListener('visibilitychange', syncVisFocus);
+    addEventListener('blur', () => { winFocused = false; syncVisFocus(); });
+    addEventListener('focus', () => { winFocused = true; syncVisFocus(); });
+    addEventListener('pageshow', () => { winFocused = typeof document.hasFocus === 'function' ? document.hasFocus() : true; syncVisFocus(); });
     {
         const mm = $('#mmap');
         if (mm) mm.addEventListener('click', e => {
@@ -5103,7 +5524,7 @@ if (/[?&]fresh=/.test(location.search)) try {
             if (b.id === 'mm-sim') setMapMode('sim');
             if (b.id === 'mm-geo') setMapMode('geo');
             if (b.id === 'mm-vis') {
-                if (mapMode === 'vis') visSetStyle(visStyle === 'fft' ? 'ring' : 'fft', true); else setMapMode('vis');
+                if (mapMode === 'vis') visSetStyle(nextVisStyle(visStyle), true); else setMapMode('vis');
             }
         });
     }
@@ -5134,11 +5555,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         if (coreRef && coreRef.state) {
             const st = coreRef.state;
             drawPlayer(st);
-            const q = st.len > 1 && st.pos >= 0 ? ` · ${st.pos + 1}/${st.len}${st.label ? ' ' + st.label : ''}` : '';
-            $$('#np').textContent = st.state === 'stopped' ? '' : st.state === 'playing' ? '♪ ' + tr('playing_status') + q
-                : st.state === 'loading' ? '… ' + tr('connecting_status') + q : st.state === 'paused' ? '❚❚ ' + tr('paused_status') + q
-                    : st.state === 'retrying' ? '⟳ ' + tr('retrying_in', {err: errTxt(st.err), s: Math.round(st.retryIn / 1000)})
-                        : '⚠ ' + (RadioCore.SKIPPABLE.has(st.err) ? tr('skipping_suffix', {err: errTxt(st.err)}) : errTxt(st.err));
+            drawNpStatus(st);
         }
         if (typeof lastView === 'function' && lastView) lastView(true);
         else if (sel >= 0) selectStation(sel, false);

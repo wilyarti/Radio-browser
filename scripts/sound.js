@@ -18,7 +18,8 @@ window.RadioSound = function (o) {
     const strike = key => (cache[key] === -1 || cache[key] === 0 ? 0 : -1);   // first failure -1 (retry next play), second 0
     const supported = !!(window.AudioContext && window.AudioWorkletNode && window.WebAssembly && window.fetch);
     let enabled = supported && localStorage.getItem('radiomap.sound') !== 'off';
-    let ctx = null, src = null, dly = null, ready = null, wl = null, mod = null, node = null, cur = null, lastSp = null;
+    let ctx = null, mediaSrc = null, src = null, dly = null, ready = null, wl = null, mod = null, node = null, cur = null, lastSp = null;
+    let aeOn = false, sttListeners = new Set();
 
     function ensure(force) {
         if (!enabled && !(force && supported)) return null;
@@ -30,8 +31,10 @@ window.RadioSound = function (o) {
                 enabled = false;
                 return null;
             }
-            src = ctx.createMediaElementSource(o.cors);
-            src.connect(ctx.destination);   // the CORS element always plays through here
+            src = ctx.createGain();         // shared audio bus for CORS <audio> and audio_engine.wasm worklet
+            mediaSrc = ctx.createMediaElementSource(o.cors);
+            mediaSrc.connect(src);
+            src.connect(ctx.destination);   // both CORS <audio> and WASM engine play through here
             ctx.onstatechange = () => o.onCtxState && o.onCtxState(ctx.state);
         }
         // worklet module + wasm; a failed load (flaky network at launch) is retried once after 3 s and again on the next play
@@ -195,6 +198,26 @@ window.RadioSound = function (o) {
         delay: () => dly ? dly.delayTime.value : 0,
         lastSpeech: () => lastSp,
         httpsOK,
+        // Portable C99 WASM audio engine (aew.js) hooks: attach Tap 1 PCM to the shared bus and fan out Tap 3 (16 kHz FIR STT)
+        attachEngine(aeNode) {
+            if (src && aeNode) try { aeNode.connect(src); } catch {}
+        },
+        detachEngine(aeNode) {
+            if (src && aeNode) try { aeNode.disconnect(src); } catch {}
+        },
+        aeActive: () => aeOn,
+        setAeActive(v) {
+            aeOn = !!v;
+        },
+        onStt(fn) {
+            sttListeners.add(fn);
+            return () => sttListeners.delete(fn);
+        },
+        emitStt(msg) {
+            for (const fn of sttListeners) {
+                try { fn(msg); } catch {}
+            }
+        },
     };
     return api;
 };

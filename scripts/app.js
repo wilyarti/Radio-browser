@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 Zero Ultra Pty Ltd. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=v1.5.63'.slice(3);
+const JS_BUILD = '?v=c8bd7437f5'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -4051,6 +4051,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         }
         const start = () => audio.play().catch(err => {
             if (seq !== playSeq) return;
+            if (window.SysLog) window.SysLog.w('PLAY', '<audio>.play() rejected: ' + (err && err.name || err));
             if (err.name === 'NotAllowedError') {
                 core.pause();
                 $$('#np').textContent = '▶ ' + tr('tap_play_autoplay');
@@ -4124,7 +4125,11 @@ if (/[?&]fresh=/.test(location.search)) try {
                 onFallback: reason => {
                     if (seq !== playSeq || halStopping) return;
                     console.debug('radiomap: audio_engine fallback -> <audio>', reason);
-                    useEl(elX, url, seq, i, true);
+                    if (reason === 'fetch-cors') {
+                        useEl(elP, hal.url(i), seq, i, true);
+                    } else {
+                        useEl(elX, url, seq, i, true);
+                    }
                 },
                 onEnded: () => {
                     if (seq !== playSeq || halStopping) return;

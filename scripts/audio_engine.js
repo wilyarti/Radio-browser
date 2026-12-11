@@ -107,25 +107,15 @@ window.RadioAudioEngine = function (o) {
             ac = ctrl;
             let resp;
             try {
-                // Request ICY StreamTitle metadata just like ESP32 (Icy-MetaData: 1);
-                // if the stream server rejects the CORS preflight for that header, retry cleanly without it.
-                try {
-                    resp = await fetch(url, {
-                        mode: 'cors',
-                        cache: 'no-store',
-                        credentials: 'omit',
-                        headers: {'Icy-MetaData': '1'},
-                        signal: ctrl.signal
-                    });
-                } catch (icyErr) {
-                    if (my !== session || ctrl.signal.aborted) throw icyErr;
-                    resp = await fetch(url, {
-                        mode: 'cors',
-                        cache: 'no-store',
-                        credentials: 'omit',
-                        signal: ctrl.signal
-                    });
-                }
+                // Use a simple CORS request without Icy-MetaData: 1. Many Icecast servers accept
+                // Icy-MetaData: 1 and interleave ICY bytes without exposing icy-metaint via
+                // Access-Control-Expose-Headers, which corrupts MP3 frames when metaint reads as 0.
+                resp = await fetch(url, {
+                    mode: 'cors',
+                    cache: 'no-store',
+                    credentials: 'omit',
+                    signal: ctrl.signal
+                });
             } catch (err) {
                 if (my !== session) return false;
                 window.SysLog && window.SysLog.w('NET', 'WASM fetch CORS/network error -> <audio> fallback');
@@ -161,14 +151,53 @@ window.RadioAudioEngine = function (o) {
             if (o.snd.attachEngine) o.snd.attachEngine(n);
             if (o.snd.setAeActive) o.snd.setAeActive(true);
 
-            // Startup watchdog: if no PCM frame decodes within 6 s, fall back cleanly to <audio>
+            // Startup watchdog: if no PCM frame decodes within 3 s, fall back cleanly to <audio>
+            // (must stay under Mobile Chrome's 5 s user-activation window so <audio>.play() succeeds).
             const startTimer = setTimeout(() => {
                 if (my === session && active && !playing) {
                     o.log && o.log('audio_engine decode timeout, falling back');
                     teardown();
                     cb && cb.onFallback && cb.onFallback('decode-timeout');
                 }
-            }, 6000);
+            }, 3000);
+
+            let pumpStarted = false;
+            const startPump = () => {
+                if (pumpStarted || my !== session || !active) return;
+                pumpStarted = true;
+                const reader = resp.body.getReader();
+                (async () => {
+                    try {
+                        while (my === session && active) {
+                            const {done, value} = await reader.read();
+                            if (done) {
+                                clearTimeout(startTimer);
+                                if (my === session && active) {
+                                    const wasPlaying = playing;
+                                    teardown();
+                                    if (!wasPlaying) cb && cb.onFallback && cb.onFallback('eof');
+                                    else cb && cb.onEnded && cb.onEnded();
+                                }
+                                break;
+                            }
+                            if (value && value.byteLength > 0 && node === n) {
+                                const copy = value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength);
+                                n.port.postMessage({type: 'chunk', buf: copy}, [copy]);
+                            }
+                        }
+                    } catch (err) {
+                        clearTimeout(startTimer);
+                        if (my === session && active) {
+                            const wasPlaying = playing;
+                            teardown();
+                            if (!wasPlaying) cb && cb.onFallback && cb.onFallback('stream-err');
+                            else cb && cb.onEnded && cb.onEnded();
+                        }
+                    } finally {
+                        try { reader.releaseLock(); } catch {}
+                    }
+                })();
+            };
 
             n.port.onmessage = ev => {
                 if (my !== session) return;
@@ -177,6 +206,7 @@ window.RadioAudioEngine = function (o) {
                 if (m.type === 'ready') {
                     n.port.postMessage({type: 'start', metaint});
                     n.port.postMessage({type: 'volume', v: vol});
+                    startPump();
                 } else if (m.type === 'playing') {
                     clearTimeout(startTimer);
                     playing = true;
@@ -202,39 +232,7 @@ window.RadioAudioEngine = function (o) {
             };
             n.port.postMessage({type: 'module', module: mod});
 
-            // Pump HTTP response body chunks into AudioWorklet (zero-copy ArrayBuffer transfer)
-            const reader = resp.body.getReader();
-            (async () => {
-                try {
-                    while (my === session && active) {
-                        const {done, value} = await reader.read();
-                        if (done) {
-                            clearTimeout(startTimer);
-                            if (my === session && active) {
-                                const wasPlaying = playing;
-                                teardown();
-                                if (!wasPlaying) cb && cb.onFallback && cb.onFallback('eof');
-                                else cb && cb.onEnded && cb.onEnded();
-                            }
-                            break;
-                        }
-                        if (value && value.byteLength > 0 && node === n) {
-                            const copy = value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength);
-                            n.port.postMessage({type: 'chunk', buf: copy}, [copy]);
-                        }
-                    }
-                } catch (err) {
-                    clearTimeout(startTimer);
-                    if (my === session && active) {
-                        const wasPlaying = playing;
-                        teardown();
-                        if (!wasPlaying) cb && cb.onFallback && cb.onFallback('stream-err');
-                        else cb && cb.onEnded && cb.onEnded();
-                    }
-                } finally {
-                    try { reader.releaseLock(); } catch {}
-                }
-            })();
+
 
             return true;
         }

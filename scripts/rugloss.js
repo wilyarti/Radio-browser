@@ -103,7 +103,7 @@ window.RuGloss = function (o) {
             delay: 5.0,
             lag: 0.8,
             chars: 40,
-            chunk: 4.5,
+            chunk: 3.2,
             dl: KEY + '.dl.ja',
             seg: 'ja',
             sizes: 'about 52 MB once (Japanese speech model 47.3 MB, sherpa-onnx WASM 4.3 MB, dictionary 0.8 MB; about 170 MB of memory while on)'
@@ -121,7 +121,7 @@ window.RuGloss = function (o) {
     let rec = null, node = null, chunks = [], fed = 0, words = [], utt = [], sents = [], raf = 0, lastKey = '',
         session = 0;
     let sherpaMod = null, sherpaRec = null, sherpaStream = null, sherpaReady = false, sherpaLang = '', glWasm = null,
-        dictLang = '', offBuf = [], offLen = 0, offSil = 0, jaSeg = null;
+        dictLang = '', offBuf = [], offLen = 0, offSil = 0, offBusy = false, jaSeg = null;
     let utt0 = 0, forcing = false, lastAsr = 0, dropped = 0, recMs = 0, recAud = 0, skipAud = 0;
     let txLines = [], txMeta = {station: '', lang: '', t0: 0}, txLast = null, txOffered = [];
     const sync = [];   // display time - heard time (s): per word (RU) or per sentence (KO)
@@ -589,51 +589,7 @@ window.RuGloss = function (o) {
         }
     }
 
-    function sherpaFlush() {
-        if (!sherpaRec || !gl) return;
-        let r = {};
-        if (L.offline) {
-            if (!offLen) return;
-            const pcm = new Float32Array(offLen);
-            let at = 0;
-            for (const b of offBuf) {
-                pcm.set(b, at);
-                at += b.length;
-            }
-            offBuf = [];
-            offLen = 0;
-            offSil = 0;
-            const t0 = performance.now();
-            const decodeOffline = () => {
-                const s = sherpaRec.createStream();
-                try {
-                    s.acceptWaveform(16000, pcm);
-                    sherpaRec.decode(s);
-                    r = sherpaRec.getResult(s) || {};
-                } catch (err) {
-                    diag('err', {msg: 'sherpa-offline: ' + (err.message || err), stack: err.stack || ''});
-                } finally {
-                    try { s.free(); } catch {}
-                }
-            };
-            rmSpan('gloss.asr.decode', 'speech.decode', {lang}, decodeOffline);
-            recMs += performance.now() - t0;
-            recAud += pcm.length / 16000;
-        } else {
-            if (!sherpaStream) return;
-            r = sherpaRec.getResult(sherpaStream) || {};
-        }
-        const tBase = utt0 || Math.max(0, fed - (L.chunk || 4));
-        if (L.mode === 'word') {
-            onResult({result: sherpaToWords(r, tBase)});
-            try {
-                sherpaRec.reset(sherpaStream);
-            } catch {
-            }
-            utt0 = 0;
-            lastAsr = fed;
-            return;
-        }
+    function emitSent(r, tBase) {
         const text = resText(r);
         const ts = Array.isArray(r.timestamps) ? r.timestamps : [];
         // Space-separated tokens (KO), character-string max-match (ZH), or Intl.Segmenter + max-match (JA). Timestamps
@@ -661,11 +617,72 @@ window.RuGloss = function (o) {
                 engine: 'sherpa', ...stInfo()
             });
         }
-        if (!L.offline && sherpaStream) {
+    }
+
+    function sherpaFlush(syncNow) {
+        if (!sherpaRec || !gl) return;
+        if (L.offline) {
+            if (!offLen || (offBusy && !syncNow)) return;
+            const pcm = new Float32Array(offLen);
+            let at = 0;
+            for (const b of offBuf) {
+                pcm.set(b, at);
+                at += b.length;
+            }
+            const tBase = utt0 || Math.max(0, fed - pcm.length / 16000);
+            const mySess = session;
+            offBuf = [];
+            offLen = 0;
+            offSil = 0;
+            utt0 = 0;
+            lastAsr = fed;
+            const runDecode = () => {
+                if (mySess !== session || !sherpaRec || !gl) { offBusy = false; return; }
+                offBusy = true;
+                let r = {};
+                const t0 = performance.now();
+                const decodeOffline = () => {
+                    const s = sherpaRec.createStream();
+                    try {
+                        s.acceptWaveform(16000, pcm);
+                        sherpaRec.decode(s);
+                        r = sherpaRec.getResult(s) || {};
+                    } catch (err) {
+                        diag('err', {msg: 'sherpa-offline: ' + (err.message || err), stack: err.stack || ''});
+                    } finally {
+                        try { s.free(); } catch {}
+                    }
+                };
+                try {
+                    rmSpan('gloss.asr.decode', 'speech.decode', {lang}, decodeOffline);
+                    recMs += performance.now() - t0;
+                    recAud += pcm.length / 16000;
+                    if (mySess === session && gl) emitSent(r, tBase);
+                } finally {
+                    offBusy = false;
+                }
+            };
+            if (syncNow) runDecode();
+            else { offBusy = true; setTimeout(runDecode, 0); }
+            return;
+        }
+        if (!sherpaStream) return;
+        const r = sherpaRec.getResult(sherpaStream) || {};
+        const tBase = utt0 || Math.max(0, fed - (L.chunk || 4));
+        if (L.mode === 'word') {
+            onResult({result: sherpaToWords(r, tBase)});
             try {
                 sherpaRec.reset(sherpaStream);
             } catch {
             }
+            utt0 = 0;
+            lastAsr = fed;
+            return;
+        }
+        emitSent(r, tBase);
+        try {
+            sherpaRec.reset(sherpaStream);
+        } catch {
         }
         utt0 = 0;
         lastAsr = fed;
@@ -880,6 +897,7 @@ window.RuGloss = function (o) {
         offBuf = [];
         offLen = 0;
         offSil = 0;
+        offBusy = false;
         rec = {_sherpa: true};
         chunks = [];
         fed = 0;
@@ -922,7 +940,7 @@ window.RuGloss = function (o) {
                 else offSil = 0;
                 lastAsr = fed;
                 fed += sec;
-                if ((offSil >= 0.45 && offLen >= 16000 * 0.6) || (L.chunk && offLen >= 16000 * L.chunk)) sherpaFlush();
+                if (!offBusy && ((offSil >= 0.35 && offLen >= 16000 * 0.7) || (L.chunk && offLen >= 16000 * L.chunk))) sherpaFlush(false);
             } else if (sherpa) {
                 if (!utt0) utt0 = fed;
                 const t0 = performance.now();
@@ -1013,12 +1031,13 @@ window.RuGloss = function (o) {
         }
         if (L.offline && offLen) {
             try {
-                if (offLen >= 16000 * 0.6) sherpaFlush();
+                if (offLen >= 16000 * 0.7 && !offBusy) sherpaFlush(true);
             } catch {
             }
             offBuf = [];
             offLen = 0;
             offSil = 0;
+            offBusy = false;
         }
         if (sherpaStream) {
             try {

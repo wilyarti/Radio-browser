@@ -336,16 +336,35 @@ uniform float uMode;
 uniform float uLightFalloff;
 uniform float uGlowDecay;
 
-vec3 ringRainbow(float spec) {
-    float s = mod(clamp(spec, 0.0, 191.0), 192.0) / 32.0;
-    float sec = floor(s);
-    float f = fract(s);
-    if (sec < 0.5) return vec3(1.0, f, 0.0);
-    if (sec < 1.5) return vec3(1.0 - f, 1.0, 0.0);
-    if (sec < 2.5) return vec3(0.0, 1.0, f);
-    if (sec < 3.5) return vec3(0.0, 1.0 - f, 1.0);
-    if (sec < 4.5) return vec3(f, 0.0, 1.0);
-    return vec3(1.0, 0.0, 1.0 - f);
+vec3 neonRainbow(float t) {
+    t = clamp(t, 0.0, 1.0);
+    if (t < 0.18) return mix(vec3(1.00, 0.00, 0.80), vec3(1.00, 0.00, 0.33), t / 0.18);
+    if (t < 0.36) return mix(vec3(1.00, 0.00, 0.33), vec3(1.00, 0.33, 0.00), (t - 0.18) / 0.18);
+    if (t < 0.52) return mix(vec3(1.00, 0.33, 0.00), vec3(1.00, 0.93, 0.00), (t - 0.36) / 0.16);
+    if (t < 0.68) return mix(vec3(1.00, 0.93, 0.00), vec3(0.22, 1.00, 0.08), (t - 0.52) / 0.16);
+    if (t < 0.84) return mix(vec3(0.22, 1.00, 0.08), vec3(0.00, 1.00, 1.00), (t - 0.68) / 0.16);
+    return mix(vec3(0.00, 1.00, 1.00), vec3(0.62, 0.00, 1.00), (t - 0.84) / 0.16);
+}
+
+vec3 neonCyber(float t) {
+    t = clamp(t, 0.0, 1.0);
+    if (t < 0.35) return mix(vec3(0.00, 1.00, 0.96), vec3(0.00, 0.47, 1.00), t / 0.35);
+    if (t < 0.70) return mix(vec3(0.00, 0.47, 1.00), vec3(0.71, 0.00, 1.00), (t - 0.35) / 0.35);
+    return mix(vec3(0.71, 0.00, 1.00), vec3(1.00, 0.00, 0.78), (t - 0.70) / 0.30);
+}
+
+vec3 neonAcid(float t) {
+    t = clamp(t, 0.0, 1.0);
+    if (t < 0.38) return mix(vec3(0.22, 1.00, 0.08), vec3(0.00, 1.00, 0.66), t / 0.38);
+    if (t < 0.72) return mix(vec3(0.00, 1.00, 0.66), vec3(0.00, 0.93, 1.00), (t - 0.38) / 0.34);
+    return mix(vec3(0.00, 0.93, 1.00), vec3(0.18, 0.36, 1.00), (t - 0.72) / 0.28);
+}
+
+vec3 neonPlasma(float t) {
+    t = clamp(t, 0.0, 1.0);
+    if (t < 0.35) return mix(vec3(0.54, 0.00, 1.00), vec3(1.00, 0.00, 0.60), t / 0.35);
+    if (t < 0.70) return mix(vec3(1.00, 0.00, 0.60), vec3(1.00, 0.30, 0.00), (t - 0.35) / 0.35);
+    return mix(vec3(1.00, 0.30, 0.00), vec3(1.00, 0.90, 0.00), (t - 0.70) / 0.30);
 }
 
 vec3 hsv2rgb(vec3 c) {
@@ -355,11 +374,11 @@ vec3 hsv2rgb(vec3 c) {
 }
 
 vec3 schemeColor(float phase, float pal) {
-    if (pal < 0.5) return hsv2rgb(vec3(phase, 0.88, 0.96));
-    if (pal < 1.5) return ringRainbow(63.0 * (1.0 - phase));
-    if (pal < 2.5) return ringRainbow(63.0 * phase);
-    if (pal < 3.5) return ringRainbow(127.0 * (1.0 - phase));
-    return ringRainbow(191.0 * phase);
+    if (pal < 0.5) return hsv2rgb(vec3(phase, 1.0, 1.0));
+    if (pal < 1.5) return neonCyber(phase);
+    if (pal < 2.5) return neonAcid(phase);
+    if (pal < 3.5) return neonPlasma(phase);
+    return neonRainbow(phase);
 }
 
 void main() {
@@ -804,7 +823,7 @@ void main() {
         { key: 'glowDecay', label: 'Radial Glow Decay', min: 0.0, max: 5.00, step: 0.05, fmt: v => v.toFixed(2) }
     ];
     const FREQ_NAMES = ['Mid + Treble (8–55)', 'Full Spectrum (0–55)', 'Bass + Low-Mid (0–24)', 'High Treble (24–63)'];
-    const PAL_NAMES = ['Iridescent', 'RING · Green → Red', 'RING · Red → Green', 'RING · Blue → Red', 'RING · Rainbow', 'RING · Auto Cycle (24s)'];
+    const PAL_NAMES = ['Neon Iridescent', 'RING · Neon Cyber', 'RING · Neon Acid', 'RING · Neon Plasma', 'RING · Neon Rainbow', 'RING · Auto Cycle (24s)'];
     const KNOT_NAMES = ['Classic Torus', 'Trefoil Knot (2,3)', 'Cinquefoil Knot (2,5)', 'Star Knot (3,5)'];
 
     function syncControlsToParams() {
@@ -813,7 +832,7 @@ void main() {
         const palSel = modal.querySelector('#mv-pal');
         const palLbl = modal.querySelector('#mvv-pal');
         if (palSel) palSel.value = String(p.colorScheme | 0);
-        if (palLbl) palLbl.textContent = PAL_NAMES[p.colorScheme | 0] || 'RING · Rainbow';
+        if (palLbl) palLbl.textContent = PAL_NAMES[p.colorScheme | 0] || 'RING · Neon Rainbow';
         const knotRow = modal.querySelector('#mv-knot-row');
         if (knotRow) knotRow.style.display = mode === 0 ? 'flex' : 'none';
         const knotSel = modal.querySelector('#mv-knot');
@@ -897,14 +916,14 @@ void main() {
             '  <div id="mv-tuner-hd"><b id="mv-tuner-title">3D Torus Knot Algorithm</b><span id="mv-wasm-badge" style="font-size:11px;color:#8a93a6">C99 WASM + GL</span></div>' +
             '  <div id="mv-tuner-body">' +
             '    <div class="mv-row">' +
-            '      <div class="mv-top"><span>Colour Scheme</span><span id="mvv-pal">RING · Rainbow</span></div>' +
+            '      <div class="mv-top"><span>Colour Scheme</span><span id="mvv-pal">RING · Neon Rainbow</span></div>' +
             '      <select id="mv-pal">' +
-            '        <option value="4">RING · Rainbow</option>' +
-            '        <option value="1">RING · Green → Red</option>' +
-            '        <option value="2">RING · Red → Green</option>' +
-            '        <option value="3">RING · Blue → Red</option>' +
+            '        <option value="4">RING · Neon Rainbow</option>' +
+            '        <option value="1">RING · Neon Cyber</option>' +
+            '        <option value="2">RING · Neon Acid</option>' +
+            '        <option value="3">RING · Neon Plasma</option>' +
             '        <option value="5">RING · Auto Cycle (24s)</option>' +
-            '        <option value="0">Iridescent</option>' +
+            '        <option value="0">Neon Iridescent</option>' +
             '      </select>' +
             '    </div>' +
             '    <div class="mv-row" id="mv-knot-row">' +

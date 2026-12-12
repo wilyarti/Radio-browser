@@ -238,16 +238,35 @@ uniform float uPalMix;
 uniform float uHueSpeed;
 
 // Exact match to clockvis.c rainbow_color(0..191)
-vec3 ringRainbow(float spec) {
-    float s = mod(clamp(spec, 0.0, 191.0), 192.0) / 32.0;
-    float sec = floor(s);
-    float f = fract(s);
-    if (sec < 0.5) return vec3(1.0, f, 0.0);
-    if (sec < 1.5) return vec3(1.0 - f, 1.0, 0.0);
-    if (sec < 2.5) return vec3(0.0, 1.0, f);
-    if (sec < 3.5) return vec3(0.0, 1.0 - f, 1.0);
-    if (sec < 4.5) return vec3(f, 0.0, 1.0);
-    return vec3(1.0, 0.0, 1.0 - f);
+vec3 neonRainbow(float t) {
+    t = clamp(t, 0.0, 1.0);
+    if (t < 0.18) return mix(vec3(1.00, 0.00, 0.80), vec3(1.00, 0.00, 0.33), t / 0.18);
+    if (t < 0.36) return mix(vec3(1.00, 0.00, 0.33), vec3(1.00, 0.33, 0.00), (t - 0.18) / 0.18);
+    if (t < 0.52) return mix(vec3(1.00, 0.33, 0.00), vec3(1.00, 0.93, 0.00), (t - 0.36) / 0.16);
+    if (t < 0.68) return mix(vec3(1.00, 0.93, 0.00), vec3(0.22, 1.00, 0.08), (t - 0.52) / 0.16);
+    if (t < 0.84) return mix(vec3(0.22, 1.00, 0.08), vec3(0.00, 1.00, 1.00), (t - 0.68) / 0.16);
+    return mix(vec3(0.00, 1.00, 1.00), vec3(0.62, 0.00, 1.00), (t - 0.84) / 0.16);
+}
+
+vec3 neonCyber(float t) {
+    t = clamp(t, 0.0, 1.0);
+    if (t < 0.35) return mix(vec3(0.00, 1.00, 0.96), vec3(0.00, 0.47, 1.00), t / 0.35);
+    if (t < 0.70) return mix(vec3(0.00, 0.47, 1.00), vec3(0.71, 0.00, 1.00), (t - 0.35) / 0.35);
+    return mix(vec3(0.71, 0.00, 1.00), vec3(1.00, 0.00, 0.78), (t - 0.70) / 0.30);
+}
+
+vec3 neonAcid(float t) {
+    t = clamp(t, 0.0, 1.0);
+    if (t < 0.38) return mix(vec3(0.22, 1.00, 0.08), vec3(0.00, 1.00, 0.66), t / 0.38);
+    if (t < 0.72) return mix(vec3(0.00, 1.00, 0.66), vec3(0.00, 0.93, 1.00), (t - 0.38) / 0.34);
+    return mix(vec3(0.00, 0.93, 1.00), vec3(0.18, 0.36, 1.00), (t - 0.72) / 0.28);
+}
+
+vec3 neonPlasma(float t) {
+    t = clamp(t, 0.0, 1.0);
+    if (t < 0.35) return mix(vec3(0.54, 0.00, 1.00), vec3(1.00, 0.00, 0.60), t / 0.35);
+    if (t < 0.70) return mix(vec3(1.00, 0.00, 0.60), vec3(1.00, 0.30, 0.00), (t - 0.35) / 0.35);
+    return mix(vec3(1.00, 0.30, 0.00), vec3(1.00, 0.90, 0.00), (t - 0.70) / 0.30);
 }
 
 vec3 hsv2rgb(vec3 c) {
@@ -258,15 +277,15 @@ vec3 hsv2rgb(vec3 c) {
 
 vec3 schemeColor(float phase, float tipGlow, float pal) {
     if (pal < 0.5) {
-        // 0: Original frequency/spatial iridescent rainbow
-        float sat = mix(0.86, 0.72, tipGlow * 0.5);
-        float val = 0.46 + 0.54 * tipGlow;
+        // 0: Neon Iridescent (frequency/spatial)
+        float sat = mix(1.0, 0.85, tipGlow * 0.4);
+        float val = 0.58 + 0.42 * tipGlow;
         return hsv2rgb(vec3(phase, sat, val));
     }
-    if (pal < 1.5) return ringRainbow(63.0 * (1.0 - phase));   // 1: RING Green -> Red
-    if (pal < 2.5) return ringRainbow(63.0 * phase);           // 2: RING Red -> Green
-    if (pal < 3.5) return ringRainbow(127.0 * (1.0 - phase));  // 3: RING Blue -> Red
-    return ringRainbow(191.0 * phase);                         // 4: RING Rainbow
+    if (pal < 1.5) return neonCyber(phase);    // 1: RING Neon Cyber
+    if (pal < 2.5) return neonAcid(phase);     // 2: RING Neon Acid
+    if (pal < 3.5) return neonPlasma(phase);   // 3: RING Neon Plasma
+    return neonRainbow(phase);                 // 4: RING Neon Rainbow
 }
 
 void main() {
@@ -709,14 +728,14 @@ void main() {
         { key: 'hueSpeed', label: 'Hue Drift', min: 0.0, max: 0.15, step: 0.005, fmt: v => v.toFixed(3) }
     ];
 
-    const PAL_NAMES = ['Iridescent (Frequency)', 'RING · Green → Red', 'RING · Red → Green', 'RING · Blue → Red', 'RING · Rainbow', 'RING · Auto Cycle (24s)'];
+    const PAL_NAMES = ['Neon Iridescent', 'RING · Neon Cyber', 'RING · Neon Acid', 'RING · Neon Plasma', 'RING · Neon Rainbow', 'RING · Auto Cycle (24s)'];
 
     function syncControlsToParams() {
         if (!modal) return;
         const palSel = modal.querySelector('#bt-pal');
         const palLbl = modal.querySelector('#btv-pal');
         if (palSel) palSel.value = String(params.colorScheme | 0);
-        if (palLbl) palLbl.textContent = PAL_NAMES[params.colorScheme | 0] || 'Green → Red';
+        if (palLbl) palLbl.textContent = PAL_NAMES[params.colorScheme | 0] || 'RING · Neon Rainbow';
         const srSel = modal.querySelector('#bt-sr');
         const srLbl = modal.querySelector('#btv-sr');
         if (srSel) srSel.value = String(params.srOverride || 0);
@@ -780,14 +799,14 @@ void main() {
             '  <div id="blob-tuner-hd"><b>Ferrofluid Blob Algorithm</b><span id="bt-wasm-badge" style="font-size:11px;color:#8a93a6">C99 WASM</span></div>' +
             '  <div id="blob-tuner-body">' +
             '    <div class="bt-row">' +
-            '      <div class="bt-top"><span>Colour Scheme</span><span id="btv-pal">Iridescent (Frequency)</span></div>' +
+            '      <div class="bt-top"><span>Colour Scheme</span><span id="btv-pal">RING · Neon Rainbow</span></div>' +
             '      <select id="bt-pal">' +
-            '        <option value="4">RING · Rainbow</option>' +
-            '        <option value="1">RING · Green → Red</option>' +
-            '        <option value="2">RING · Red → Green</option>' +
-            '        <option value="3">RING · Blue → Red</option>' +
+            '        <option value="4">RING · Neon Rainbow</option>' +
+            '        <option value="1">RING · Neon Cyber</option>' +
+            '        <option value="2">RING · Neon Acid</option>' +
+            '        <option value="3">RING · Neon Plasma</option>' +
             '        <option value="5">RING · Auto Cycle (24s)</option>' +
-            '        <option value="0">Iridescent (Frequency)</option>' +
+            '        <option value="0">Neon Iridescent</option>' +
             '      </select>' +
             '    </div>' +
             '    <div class="bt-row">' +

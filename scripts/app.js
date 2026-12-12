@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 Zero Ultra Pty Ltd. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=v1.5.77'.slice(3);
+const JS_BUILD = '?v=v1.5.78'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -4684,9 +4684,21 @@ if (/[?&]fresh=/.test(location.search)) try {
         const n = Object.keys(stats.stations).length, hearts = Object.values(stats.stations).filter(x => x.h).length;
         const langOpts = window.I18N ? window.I18N.availableLanguages.map(l => `<option value="${esc(l.code)}"${l.code === window.I18N.getLang() ? ' selected' : ''}>${esc(l.name)} (${esc(l.code.toUpperCase())})</option>`).join('') : '';
         const langSection = window.I18N ? `<div class="setsec"><h3>${esc(tr('language_label'))}</h3><div class="setrow"><div class="sl">${esc(tr('language_label'))}</div><select id="setlang" aria-label="${esc(tr('language_label'))}" style="background:#11141b;color:#e8ebf1;border:1px solid #2a303c;border-radius:8px;padding:6px 10px;font:inherit">${langOpts}</select></div></div>` : '';
+        let ctxSection = '';
+        if (window.ContextAI && ContextAI.getConfig) {
+            const ccfg = ContextAI.getConfig();
+            const copts = (ContextAI.BACKEND_OPTIONS || []).map(o => `<option value="${esc(o.value)}"${o.value === ccfg.backend ? ' selected' : ''}>${esc(o.label)}</option>`).join('');
+            ctxSection =
+                `<div class="setsec"><h3>AI Context (What's On?)</h3>` +
+                `<div class="setrow" style="flex-wrap:wrap;gap:6px"><div class="sl">Engine<small>Runs in background and pops up a non-blocking bubble</small></div><select id="setctxeng" aria-label="AI Context Engine" style="width:100%;background:#11141b;color:#e8ebf1;border:1px solid #2a303c;border-radius:8px;padding:6px 10px;font:inherit">${copts}</select></div>` +
+                `<div class="setrow"><div class="sl">Auto-refresh every 30s<small id="setctxautodesc">${ccfg.autoRefresh ? 'Updates the bubble automatically while listening' : 'Only runs when you tap ✦'}</small></div><button type="button" class="sw${ccfg.autoRefresh ? ' on' : ''}" id="setctxauto" data-set="ctxauto" aria-pressed="${ccfg.autoRefresh ? 'true' : 'false'}">${esc(tr(ccfg.autoRefresh ? 'on' : 'off'))}</button></div>` +
+                `<div class="setrow" style="flex-wrap:wrap;gap:6px"><div class="sl">Gemini API Key<small>Saved only in this browser (optional, for Flash-Lite)</small></div><input id="setctxkey" type="password" value="${esc(ccfg.geminiKey || '')}" placeholder="AIza..." autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box;background:#11141b;color:#e8ebf1;border:1px solid #2a303c;border-radius:8px;padding:6px 10px;font:inherit"></div>` +
+                `</div>`;
+        }
         $$('#list').innerHTML =
             langSection
             + `<div class="setsec"><h3>${esc(tr('word_glosses'))}</h3><div class="setrow"><div class="sl">${esc(tr('gloss_shows_on'))}<small id="setrg"></small></div><button type="button" class="sw" id="setrgb" data-set="rgany"></button></div><div class="setrow"><div class="sl">${esc(tr('auto_download_tx'))}<small id="settx"></small></div><button type="button" class="sw" id="settxb" data-set="txauto" aria-label="${esc(tr('auto_download_tx'))}"></button></div></div>`
+            + ctxSection
             + `<div class="setsec"><h3>${esc(tr('sound'))}</h3><div class="setrow"><div class="sl">${esc(tr('sound_analysis'))}<small id="setsnd"></small></div><button type="button" class="sw" id="setsndb" data-set="snd"></button></div></div>`
             + `<div class="setsec"><h3>${esc(tr('storage'))}</h3><div class="setrow"><div class="sl">${esc(tr('persistent_storage'))}<small id="setsto"></small></div><button type="button" id="setstob" data-set="persist">${esc(tr('request'))}</button></div></div>`
             + `<div class="setsec"><h3>${esc(tr('your_data'))}</h3><div class="sub" style="padding:0 0 4px">${esc(tr('your_data_meta', {n, h: hearts}))}${songsPlayed.items.length || songsHearted.items.length ? `<br>${songsPlayed.items.length} songs played · ${songsHearted.items.length} ♥ songs` : ''}</div><div class="setdata">`
@@ -4700,6 +4712,13 @@ if (/[?&]fresh=/.test(location.search)) try {
             sl.onchange = () => {
                 window.I18N.setLang(sl.value);
             };
+        }
+        const ce = $('#setctxeng'), ck = $('#setctxkey');
+        if (ce && window.ContextAI && ContextAI.setConfig) {
+            ce.onchange = () => ContextAI.setConfig({ backend: ce.value });
+        }
+        if (ck && window.ContextAI && ContextAI.setConfig) {
+            ck.onchange = () => ContextAI.setConfig({ geminiKey: ck.value.trim() });
         }
         bindDataButtons();
         drawSettingsExtra();
@@ -4755,6 +4774,15 @@ if (/[?&]fresh=/.test(location.search)) try {
             localStorage.setItem('radiomap.rugloss.any', rgAny() ? '0' : '1');
             drawRgBtn();
         } else if (b.dataset.set === 'txauto') localStorage.setItem(TXAUTO_KEY, txAutoOn() ? 'off' : 'on');
+        else if (b.dataset.set === 'ctxauto' && window.ContextAI && ContextAI.getConfig) {
+            const next = !ContextAI.getConfig().autoRefresh;
+            ContextAI.setConfig({ autoRefresh: next });
+            b.classList.toggle('on', next);
+            b.setAttribute('aria-pressed', next ? 'true' : 'false');
+            b.textContent = tr(next ? 'on' : 'off');
+            const d = $('#setctxautodesc');
+            if (d) d.textContent = next ? 'Updates the bubble automatically while listening' : 'Only runs when you tap ✦';
+        }
         else if (b.dataset.set === 'snd' && snd && snd.supported) snd.setEnabled(!snd.enabled());
         else if (b.dataset.set === 'persist') {
             askPersist('settings');

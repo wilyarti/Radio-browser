@@ -1,13 +1,21 @@
-// Radio Map: "What's On?" AI Context Modal.
-// Explains what a foreign-language radio broadcast is actually talking about
-// from a rolling 75s buffer of raw ASR + gloss hints + station metadata + LiveSoundProfiler stats.
-// Backends (100% client-side): Chrome Built-in AI (Gemini Nano), Local Qwen2.5-0.5B (WebGPU/WASM),
-// optional BYOK Gemini Flash-Lite API, and an instant zero-download Heuristic fallback.
+// Radio Map: "What's On?" AI Context Floating Bubble.
+// Runs AI context analysis in the background without blocking live scrolling glosses,
+// then pops up a sleek, non-blocking message bubble once the context is ready.
+// Engine, Gemini API key, and 30s Auto-refresh live in the main Settings panel.
 // BSD 2-Clause, (c) 2026 Zero Ultra Pty Ltd.
 window.ContextAI = (function () {
     const STORAGE_KEY = 'radiomap.ctx.cfg.v1';
     const BUFFER_MS = 75000;
     const MAX_UTTS = 40;
+
+    const BACKEND_OPTIONS = [
+        { value: 'auto', label: 'Auto (Nano → Local → Gemini → Heuristic)' },
+        { value: 'nano', label: 'Chrome Built-in AI (Gemini Nano, 0 MB)' },
+        { value: 'local', label: 'Local Lite — SmolLM2-135M (~137 MB)' },
+        { value: 'local_qwen', label: 'Local Qwen2.5-0.5B (~390 MB, Multilingual)' },
+        { value: 'gemini', label: 'Gemini 2.5 Flash-Lite API (BYOK, 0 MB, best)' },
+        { value: 'heuristic', label: 'Heuristic only (instant, 0 MB)' }
+    ];
 
     let cfg = { backend: 'auto', geminiKey: '', autoRefresh: false };
     try {
@@ -27,7 +35,8 @@ window.ContextAI = (function () {
 
     let activeUuid = '';
     let utts = []; // [{t, text, gloss, lang}]
-    let modal = null;
+    let bubble = null;
+    let statusPill = null;
     let busy = false;
     let autoTimer = null;
     let localWorker = null;
@@ -65,7 +74,7 @@ window.ContextAI = (function () {
             lang: u.lang || ''
         });
         pruneUtts();
-        if (modal && modal.classList.contains('open')) {
+        if (bubble && bubble.classList.contains('open')) {
             updateRawPreview();
         }
     }
@@ -197,7 +206,7 @@ window.ContextAI = (function () {
     }
 
     async function runNano(prompt, onStatus) {
-        onStatus('Running Chrome Built-in AI (Gemini Nano)…');
+        onStatus('Running Gemini Nano…');
         if (!nanoSession) {
             if (typeof window.LanguageModel !== 'undefined' && typeof window.LanguageModel.create === 'function') {
                 nanoSession = await window.LanguageModel.create({
@@ -216,13 +225,13 @@ window.ContextAI = (function () {
             }
         }
         const out = await nanoSession.prompt(prompt);
-        return { parsed: parseJsonResult(out), engine: 'Gemini Nano (on-device)' };
+        return { parsed: parseJsonResult(out), engine: 'Gemini Nano' };
     }
 
     const LOCAL_MODELS = {
         local: {
             modelId: 'onnx-community/SmolLM2-135M-Instruct-ONNX-MHA',
-            label: 'Local SmolLM2-135M',
+            label: 'SmolLM2-135M',
             dtypeWasm: 'q8',
             dtypeGpu: 'q4f16',
             maxNewTokens: 56,
@@ -230,7 +239,7 @@ window.ContextAI = (function () {
         },
         local_qwen: {
             modelId: 'onnx-community/Qwen2.5-0.5B-Instruct',
-            label: 'Local Qwen2.5-0.5B',
+            label: 'Qwen2.5-0.5B',
             dtypeWasm: 'q4',
             dtypeGpu: 'q4',
             maxNewTokens: 110,
@@ -283,7 +292,7 @@ window.ContextAI = (function () {
                 }
             });
             localWorker.addEventListener('error', ev => {
-                const msg = (ev && ev.message) ? ev.message : 'Local AI worker crashed (out of memory). Try Heuristic or Gemini API.';
+                const msg = (ev && ev.message) ? ev.message : 'Local AI worker crashed (out of memory).';
                 unloadLocalWorker();
                 if (onStatus) onStatus(msg);
             });
@@ -302,13 +311,13 @@ window.ContextAI = (function () {
         const spec = LOCAL_MODELS[presetKey] || LOCAL_MODELS.local;
         const hasWebGPU = await probeWebGPU();
         if (presetKey === 'local_qwen' && isMobile && !hasWebGPU) {
-            onStatus('Loading Qwen2.5-0.5B in low-RAM WASM worker (may be slow on mobile)…');
+            onStatus('Loading Qwen2.5-0.5B in worker…');
         }
         if (localPending) throw new Error('Local model is already running…');
         const needsWarmup = !localWorker || localWorkerModel !== spec.modelId;
         ensureLocalWorker(spec, onStatus);
         if (needsWarmup) {
-            onStatus(`Starting ${spec.label} in background worker…`);
+            onStatus(`Starting ${spec.label}…`);
             await sendWorkerReq({
                 type: 'warmup',
                 modelId: spec.modelId,
@@ -318,14 +327,12 @@ window.ContextAI = (function () {
                 dtypeGpu: spec.dtypeGpu
             }, onStatus);
         }
-        // Snapshot the FRESHEST speech buffer AFTER model download/warmup completes!
         const fresh = getTranscriptBundle();
-        updateRawPreview();
         if (!fresh.raw && !fresh.ctx.track) {
             return {
                 parsed: {
                     format: inferFormat(fresh.ctx),
-                    summary: `Model loaded and ready. Waiting for live speech on ${fresh.ctx.name || 'this station'} — tap Refresh in ~10s once words appear in the buffer.`,
+                    summary: `${spec.label} is ready. Waiting for live speech on ${fresh.ctx.name || 'this station'} — tap ✦ again in ~10s once words appear.`,
                     keywords: fresh.ctx.tags ? fresh.ctx.tags.split(/[·,]+/).map(s => s.trim()).filter(Boolean).slice(0, 4) : []
                 },
                 engine: `${spec.label} (ready)`,
@@ -373,7 +380,7 @@ window.ContextAI = (function () {
 
     async function runGeminiApi(prompt, onStatus) {
         const key = (cfg.geminiKey || '').trim();
-        if (!key) throw new Error('Add a Gemini API key in Backend Settings below, or switch to Local / Heuristic.');
+        if (!key) throw new Error('Add a Gemini API key in Settings → AI Context, or pick another engine.');
         onStatus('Analysing with Gemini Flash-Lite…');
         const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=' + encodeURIComponent(key);
         const resp = await fetch(url, {
@@ -394,7 +401,7 @@ window.ContextAI = (function () {
         }
         const data = await resp.json();
         const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        return { parsed: parseJsonResult(text), engine: 'Gemini 2.5 Flash-Lite' };
+        return { parsed: parseJsonResult(text), engine: 'Gemini Flash-Lite' };
     }
 
     function runHeuristic({ ctx, raw, contentHints }) {
@@ -402,175 +409,145 @@ window.ContextAI = (function () {
         const hints = Array.isArray(contentHints) ? contentHints : [];
         let summary = '';
         if (raw && hints.length) {
-            summary = `${ctx.langLabel || 'Foreign-language'} ${format.toLowerCase()} on ${ctx.name || 'this station'}. Live speech is picking up terms around: ${hints.slice(0, 8).join(', ')}. Switch backend to Local Qwen 0.5B, Chrome Nano, or Gemini API for a full plain-English topic briefing.`;
+            summary = `${ctx.langLabel || 'Foreign-language'} ${format.toLowerCase()} on ${ctx.name || 'this station'}. Topics coming through: ${hints.slice(0, 7).join(', ')}. Pick an AI engine in Settings for a full briefing.`;
         } else if (raw) {
-            summary = `Capturing live ${ctx.langLabel || ''} speech on ${ctx.name || 'this station'} (${raw.length} chars buffered). Select Local Qwen 0.5B, Chrome Nano, or Gemini API to interpret the topic from the raw transcript.`;
+            summary = `Capturing live ${ctx.langLabel || ''} speech on ${ctx.name || 'this station'} (${raw.length} chars buffered). Pick an AI engine in Settings to interpret the topic.`;
         } else if (ctx.track) {
-            summary = `Currently playing "${ctx.track}" on ${ctx.name || 'this station'}${ctx.country ? ' (' + ctx.country + ')' : ''}.`;
+            summary = `Playing "${ctx.track}" on ${ctx.name || 'this station'}${ctx.country ? ' (' + ctx.country + ')' : ''}.`;
         } else {
-            summary = `${format} on ${ctx.name || 'this station'}${ctx.country ? ' (' + ctx.country + ')' : ''}${ctx.audio ? ' — ' + ctx.audio : ''}. Tap "Start listening" to capture speech for topic analysis.`;
+            summary = `${format} on ${ctx.name || 'this station'}${ctx.country ? ' (' + ctx.country + ')' : ''}. Turn on glosses to capture speech for topic analysis.`;
         }
         const keywords = hints.length ? hints.slice(0, 5) : (ctx.tags ? ctx.tags.split(/[·,]+/).map(s => s.trim()).filter(Boolean).slice(0, 4) : []);
-        return { parsed: { format, summary, keywords }, engine: 'Heuristic (instant)' };
+        return { parsed: { format, summary, keywords }, engine: 'Heuristic' };
     }
 
-    // ---------- Modal UI ----------
+    // ---------- Non-blocking Floating Message Bubble UI ----------
     function ensureUi() {
-        if (modal || typeof document === 'undefined' || !document.body) return;
+        if (bubble || typeof document === 'undefined' || !document.body) return;
 
         const style = document.createElement('style');
         style.textContent =
-            '#ctx-modal{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;' +
-            'background:rgba(4,6,10,.58);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);padding:12px 10px calc(env(safe-area-inset-bottom) + 12px)}' +
-            '#ctx-modal.open{display:flex}' +
-            '#ctx-card{width:min(460px,100%);max-height:78vh;display:flex;flex-direction:column;background:rgba(13,16,24,.94);' +
-            'border:1px solid rgba(255,255,255,.14);border-radius:18px;color:#e8ebf1;box-shadow:0 18px 48px rgba(0,0,0,.6);overflow:hidden;font-family:system-ui,-apple-system,sans-serif}' +
-            '#ctx-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 15px;border-bottom:1px solid rgba(255,255,255,.08)}' +
-            '#ctx-hd-l{display:flex;align-items:center;gap:8px;min-width:0}' +
-            '#ctx-hd b{font-size:14px;letter-spacing:.01em}' +
-            '#ctx-eng{font:600 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:#9fb0cc;white-space:nowrap}' +
-            '#ctx-close{background:transparent;border:0;color:#9aa4b8;font-size:18px;cursor:pointer;padding:2px 6px;border-radius:8px}' +
-            '#ctx-close:hover{background:rgba(255,255,255,.08);color:#fff}' +
-            '#ctx-body{overflow-y:auto;padding:14px 15px;display:flex;flex-direction:column;gap:12px}' +
-            '#ctx-body>*{flex-shrink:0}' +
-            '#ctx-fmt-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}' +
-            '#ctx-fmt{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(57,255,156,.12);border:1px solid rgba(57,255,156,.32);color:#7dffbe;font:600 11px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;text-transform:uppercase}' +
-            '#ctx-st{font-size:11px;color:#8c96ab}' +
-            '#ctx-sum{font-size:15px;line-height:1.48;color:#f2f5fa;background:rgba(7,9,14,.72);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 13px;box-shadow:inset 0 1px 4px rgba(0,0,0,.45)}' +
-            '#ctx-kws{display:flex;flex-wrap:wrap;gap:6px}' +
-            '.ctx-kw{font:500 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;padding:4px 8px;border-radius:999px;background:rgba(255,184,77,.12);border:1px solid rgba(255,184,77,.28);color:#ffd285}' +
-            '#ctx-status{font:500 11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#8fa1bf;min-height:14px;word-break:break-word}' +
-            '#ctx-listen-bar{display:none;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:10px;background:rgba(255,184,77,.10);border:1px solid rgba(255,184,77,.28);font-size:12px;color:#f5d59c}' +
-            '#ctx-listen-bar button{background:#ffb84d;color:#11141b;border:0;border-radius:8px;padding:6px 10px;font:600 11.5px/1 system-ui;cursor:pointer;white-space:nowrap}' +
-            '.ctx-det{border-top:1px solid rgba(255,255,255,.08);padding-top:9px}' +
-            '.ctx-det summary{cursor:pointer;font-size:12px;color:#8e99ae;user-select:none}' +
-            '#ctx-raw{margin-top:7px;font:400 11.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:#99a5bb;background:rgba(7,9,14,.65);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:8px 10px;max-height:110px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}' +
-            '.ctx-cfg{margin-top:8px;display:flex;flex-direction:column;gap:8px}' +
-            '.ctx-cfg label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:#9aa4b8}' +
-            '.ctx-cfg select,.ctx-cfg input{background:#0b0e15;color:#e8ebf1;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:7px 10px;font-size:12.5px}' +
-            '#ctx-ft{display:flex;gap:8px;padding:11px 15px;border-top:1px solid rgba(255,255,255,.08)}' +
-            '#ctx-ft button{flex:1;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#181e2a;color:#e8ebf1;font:600 12.5px/1 system-ui;cursor:pointer}' +
-            '#ctx-ft button.pri{background:#ffb84d;color:#11141b;border-color:#ffb84d}' +
-            '#ctx-ft button.on{border-color:#39ff9c;color:#7dffbe;background:rgba(57,255,156,.12)}' +
-            '#ctx-ft button:disabled{opacity:.5;cursor:default}';
+            '@keyframes ctxPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,184,77,.45);color:#ffd285}50%{box-shadow:0 0 0 6px rgba(255,184,77,0);color:#fff}}' +
+            '#npctx.busy{animation:ctxPulse 1.3s ease-in-out infinite;border-color:rgba(255,184,77,.65)!important}' +
+            '#ctx-pill{position:fixed;top:calc(env(safe-area-inset-top) + 56px);left:50%;transform:translate(-50%,-10px);z-index:39;' +
+            'display:flex;align-items:center;gap:8px;max-width:min(360px,calc(100vw - 24px));padding:7px 12px;border-radius:999px;' +
+            'background:rgba(13,16,24,.92);border:1px solid rgba(255,184,77,.35);color:#f2d7a4;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);' +
+            'font:500 11.5px/1.25 ui-monospace,SFMono-Regular,Menlo,monospace;box-shadow:0 8px 24px rgba(0,0,0,.45);' +
+            'opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+            '#ctx-pill.show{opacity:1;transform:translate(-50%,0)}' +
+            '#ctx-pill-dot{width:7px;height:7px;border-radius:50%;background:#ffb84d;flex-shrink:0;box-shadow:0 0 8px #ffb84d}' +
+            '#ctx-bubble{position:fixed;top:calc(env(safe-area-inset-top) + 56px);left:50%;transform:translate(-50%,-12px);z-index:38;' +
+            'width:min(420px,calc(100vw - 20px));background:rgba(13,16,24,.93);border:1px solid rgba(255,255,255,.15);border-radius:16px;' +
+            'color:#e8ebf1;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 14px 38px rgba(0,0,0,.58);' +
+            'font-family:system-ui,-apple-system,sans-serif;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}' +
+            '#ctx-bubble.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}' +
+            '#ctx-b-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 11px 7px;border-bottom:1px solid rgba(255,255,255,.07)}' +
+            '#ctx-b-hdl{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden}' +
+            '#ctx-fmt{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:rgba(57,255,156,.12);border:1px solid rgba(57,255,156,.32);color:#7dffbe;font:600 10px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}' +
+            '#ctx-eng{font:600 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#8fa1bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+            '#ctx-b-acts{display:flex;align-items:center;gap:2px;flex-shrink:0}' +
+            '#ctx-b-acts button{background:transparent;border:0;color:#9aa4b8;font-size:14px;cursor:pointer;padding:3px 6px;border-radius:7px;line-height:1}' +
+            '#ctx-b-acts button:hover{background:rgba(255,255,255,.09);color:#fff}' +
+            '#ctx-b-body{padding:10px 12px;display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto}' +
+            '#ctx-sum{font-size:14px;line-height:1.45;color:#f3f6fb}' +
+            '#ctx-kws{display:flex;flex-wrap:wrap;gap:5px}' +
+            '.ctx-kw{font:500 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;padding:3px 7px;border-radius:999px;background:rgba(255,184,77,.12);border:1px solid rgba(255,184,77,.28);color:#ffd285}' +
+            '#ctx-b-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 10.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:#7e8ca6}' +
+            '#ctx-raw-btn{background:transparent;border:0;color:#8fa1bf;font:inherit;cursor:pointer;padding:2px 4px;border-radius:5px;text-decoration:underline}' +
+            '#ctx-raw{display:none;font:400 11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#99a5bb;background:rgba(7,9,14,.68);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:7px 9px;max-height:95px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}' +
+            '#ctx-raw.show{display:block}';
         document.head.appendChild(style);
 
-        modal = document.createElement('div');
-        modal.id = 'ctx-modal';
-        modal.innerHTML =
-            '<div id="ctx-card" role="dialog" aria-label="What\'s On AI Context">' +
-            '  <div id="ctx-hd">' +
-            '    <div id="ctx-hd-l"><b>What\'s On?</b><span id="ctx-eng">Ready</span></div>' +
-            '    <button type="button" id="ctx-close" aria-label="Close">✕</button>' +
+        statusPill = document.createElement('div');
+        statusPill.id = 'ctx-pill';
+        statusPill.innerHTML = '<span id="ctx-pill-dot"></span><span id="ctx-pill-txt">Analysing…</span>';
+        document.body.appendChild(statusPill);
+
+        bubble = document.createElement('div');
+        bubble.id = 'ctx-bubble';
+        bubble.setAttribute('role', 'status');
+        bubble.setAttribute('aria-live', 'polite');
+        bubble.innerHTML =
+            '<div id="ctx-b-hd">' +
+            '  <div id="ctx-b-hdl"><span id="ctx-fmt">Live Broadcast</span><span id="ctx-eng">Ready</span></div>' +
+            '  <div id="ctx-b-acts">' +
+            '    <button type="button" id="ctx-ref" title="Refresh context" aria-label="Refresh">↻</button>' +
+            '    <button type="button" id="ctx-close" title="Dismiss" aria-label="Dismiss">✕</button>' +
             '  </div>' +
-            '  <div id="ctx-body">' +
-            '    <div id="ctx-listen-bar"><span>Speech capture is off — turn it on to read what they\'re saying.</span><button type="button" id="ctx-listen-btn">Start listening</button></div>' +
-            '    <div id="ctx-fmt-row"><span id="ctx-fmt">Live Broadcast</span><span id="ctx-st"></span></div>' +
-            '    <div id="ctx-sum">Tap Refresh to analyse what this station is talking about.</div>' +
-            '    <div id="ctx-kws"></div>' +
-            '    <div id="ctx-status"></div>' +
-            '    <details class="ctx-det"><summary>Raw 75s speech buffer</summary><div id="ctx-raw">(empty)</div></details>' +
-            '    <details class="ctx-det"><summary>AI Backend settings</summary>' +
-            '      <div class="ctx-cfg">' +
-            '        <label>Engine' +
-            '          <select id="ctx-backend">' +
-            '            <option value="auto">Auto (Chrome Nano → Local → Gemini → Heuristic)</option>' +
-            '            <option value="nano">Chrome Built-in AI (Gemini Nano, 0 MB)</option>' +
-            '            <option value="local">Local Lite — SmolLM2-135M (~137 MB, Mobile-safe)</option>' +
-            '            <option value="local_qwen">Local Qwen2.5-0.5B (~390 MB, Multilingual)</option>' +
-            '            <option value="gemini">Gemini 2.5 Flash-Lite API (BYOK, 0 MB, best)</option>' +
-            '            <option value="heuristic">Heuristic only (instant, 0 MB)</option>' +
-            '          </select>' +
-            '        </label>' +
-            '        <label id="ctx-key-wrap">Gemini API Key (saved only in your browser)' +
-            '          <input id="ctx-key" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false">' +
-            '        </label>' +
-            '      </div>' +
-            '    </details>' +
-            '  </div>' +
-            '  <div id="ctx-ft">' +
-            '    <button type="button" id="ctx-auto">Auto 30s: Off</button>' +
-            '    <button type="button" id="ctx-refresh" class="pri">Refresh</button>' +
-            '  </div>' +
+            '</div>' +
+            '<div id="ctx-b-body">' +
+            '  <div id="ctx-sum"></div>' +
+            '  <div id="ctx-kws"></div>' +
+            '  <div id="ctx-b-ft"><span id="ctx-meta"></span><button type="button" id="ctx-raw-btn">Raw buffer</button></div>' +
+            '  <div id="ctx-raw"></div>' +
             '</div>';
 
-        modal.addEventListener('click', e => { if (e.target === modal) close(); });
-        modal.querySelector('#ctx-close').addEventListener('click', close);
-        modal.querySelector('#ctx-refresh').addEventListener('click', () => refresh());
-        modal.querySelector('#ctx-listen-btn').addEventListener('click', () => {
-            hooks.ensureListening();
-            syncListenBanner();
-            setStatus('Listening for speech… tap Refresh in ~10s once words appear.');
+        bubble.querySelector('#ctx-close').addEventListener('click', close);
+        bubble.querySelector('#ctx-ref').addEventListener('click', () => runContext(false));
+        bubble.querySelector('#ctx-raw-btn').addEventListener('click', () => {
+            const rawEl = bubble.querySelector('#ctx-raw');
+            rawEl.classList.toggle('show');
+            if (rawEl.classList.contains('show')) updateRawPreview();
         });
+        document.body.appendChild(bubble);
+    }
 
-        const autoBtn = modal.querySelector('#ctx-auto');
-        const syncAutoBtn = () => {
-            autoBtn.textContent = cfg.autoRefresh ? 'Auto 30s: On' : 'Auto 30s: Off';
-            autoBtn.classList.toggle('on', !!cfg.autoRefresh);
-            clearInterval(autoTimer);
-            autoTimer = null;
-            if (cfg.autoRefresh && modal.classList.contains('open')) {
-                autoTimer = setInterval(() => { if (!busy && modal.classList.contains('open')) refresh(); }, 30000);
-            }
-        };
-        autoBtn.addEventListener('click', () => {
-            cfg.autoRefresh = !cfg.autoRefresh;
-            saveCfg();
-            syncAutoBtn();
-        });
-
-        const backSel = modal.querySelector('#ctx-backend');
-        const keyInp = modal.querySelector('#ctx-key');
-        backSel.value = cfg.backend || 'auto';
-        keyInp.value = cfg.geminiKey || '';
-        backSel.addEventListener('change', () => {
-            cfg.backend = backSel.value;
-            saveCfg();
-            if (cfg.backend !== 'local' && cfg.backend !== 'local_qwen') {
-                unloadLocalWorker();
-            }
-        });
-        keyInp.addEventListener('change', () => {
-            cfg.geminiKey = keyInp.value.trim();
-            saveCfg();
-        });
-
-        modal._syncAutoBtn = syncAutoBtn;
-        document.body.appendChild(modal);
+    function setBusyUi(on, statusMsg) {
+        const btn = typeof document !== 'undefined' ? document.getElementById('npctx') : null;
+        if (btn) btn.classList.toggle('busy', !!on);
+        if (!statusPill) return;
+        if (on && statusMsg) {
+            statusPill.querySelector('#ctx-pill-txt').textContent = statusMsg;
+            statusPill.classList.add('show');
+        } else if (!on) {
+            statusPill.classList.remove('show');
+        }
     }
 
     function setStatus(msg) {
-        if (!modal) return;
-        modal.querySelector('#ctx-status').textContent = msg || '';
-    }
-
-    function syncListenBanner() {
-        if (!modal) return;
-        const bar = modal.querySelector('#ctx-listen-bar');
-        const show = hooks.canListen() && !hooks.isListening();
-        bar.style.display = show ? 'flex' : 'none';
+        if (!msg) return;
+        if (busy) {
+            setBusyUi(true, msg);
+        } else if (bubble && bubble.classList.contains('open')) {
+            bubble.querySelector('#ctx-meta').textContent = msg;
+        }
     }
 
     function updateRawPreview() {
-        if (!modal) return;
+        if (!bubble) return;
         const { raw, glossHints, count } = getTranscriptBundle();
-        const el = modal.querySelector('#ctx-raw');
+        const el = bubble.querySelector('#ctx-raw');
         el.textContent = raw
             ? `${raw}\n\n${glossHints ? '[hints] ' + glossHints : ''}`
-            : `(no speech captured yet — ${count} utterances in last 75s)`;
+            : `(no speech captured yet — ${count} chunks in last 75s)`;
     }
 
-    async function refresh() {
+    function syncAutoTimer() {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        if (cfg.autoRefresh) {
+            autoTimer = setInterval(() => {
+                if (busy || document.hidden) return;
+                if (hooks.isListening && hooks.isListening() && utts.length > 0) {
+                    runContext(true);
+                }
+            }, 30000);
+        }
+    }
+
+    async function runContext(silent) {
         ensureUi();
         if (busy) return;
         busy = true;
-        const refBtn = modal.querySelector('#ctx-refresh');
-        refBtn.disabled = true;
-        syncListenBanner();
-        updateRawPreview();
+        if (!silent) {
+            // Hide old bubble while running a fresh manual request so glossing stays clear
+            bubble.classList.remove('open');
+            setBusyUi(true, 'Analysing broadcast…');
+        } else {
+            setBusyUi(true, '');
+        }
 
         const bundle = getTranscriptBundle();
-        modal.querySelector('#ctx-st').textContent = bundle.ctx.name || '';
         const prompt = buildPrompt(bundle);
 
         try {
@@ -586,7 +563,6 @@ window.ContextAI = (function () {
             } else if (mode === 'heuristic') {
                 result = runHeuristic(bundle);
             } else {
-                // Auto priority: Chrome Built-in AI -> loaded Local Worker -> BYOK Gemini -> Heuristic
                 if (await hasNano()) {
                     try { result = await runNano(prompt, setStatus); } catch {}
                 }
@@ -602,40 +578,73 @@ window.ContextAI = (function () {
             }
 
             const p = result.parsed || { format: 'Live Broadcast', summary: 'No context available yet.', keywords: [] };
-            modal.querySelector('#ctx-eng').textContent = result.engine;
-            modal.querySelector('#ctx-fmt').textContent = p.format || 'Live Broadcast';
-            modal.querySelector('#ctx-sum').textContent = p.summary || 'No summary returned.';
-            modal.querySelector('#ctx-kws').innerHTML = (p.keywords || [])
-                .map(k => `<span class="ctx-kw">${esc(k)}</span>`).join('');
             const usedCount = (result && result.bundle) ? result.bundle.count : bundle.count;
-            setStatus(`Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} · ${usedCount} speech chunks`);
+            const stName = (result && result.bundle ? result.bundle.ctx.name : bundle.ctx.name) || '';
+            bubble.querySelector('#ctx-fmt').textContent = p.format || 'Live Broadcast';
+            bubble.querySelector('#ctx-eng').textContent = (stName ? stName + ' · ' : '') + (result.engine || '');
+            bubble.querySelector('#ctx-sum').textContent = p.summary || 'No summary returned.';
+            bubble.querySelector('#ctx-kws').innerHTML = (p.keywords || [])
+                .map(k => `<span class="ctx-kw">${esc(k)}</span>`).join('');
+            bubble.querySelector('#ctx-meta').textContent =
+                `${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${usedCount} speech chunk${usedCount === 1 ? '' : 's'}`;
+            updateRawPreview();
+            setBusyUi(false);
+            bubble.classList.add('open');
         } catch (err) {
-            setStatus(String(err && err.message ? err.message : err));
+            setBusyUi(false);
+            bubble.querySelector('#ctx-fmt').textContent = 'AI Context';
+            bubble.querySelector('#ctx-eng').textContent = 'Error';
+            bubble.querySelector('#ctx-sum').textContent = String(err && err.message ? err.message : err);
+            bubble.querySelector('#ctx-kws').innerHTML = '';
+            bubble.querySelector('#ctx-meta').textContent = 'Check Settings → AI Context';
+            bubble.classList.add('open');
         } finally {
             busy = false;
-            refBtn.disabled = false;
+            setBusyUi(false);
         }
     }
 
     function open() {
         ensureUi();
-        modal.classList.add('open');
-        syncListenBanner();
-        updateRawPreview();
-        modal._syncAutoBtn();
-        refresh();
+        if (hooks.canListen() && !hooks.isListening()) {
+            hooks.ensureListening();
+        }
+        runContext(false);
     }
 
     function close() {
-        if (!modal) return;
-        modal.classList.remove('open');
-        clearInterval(autoTimer);
-        autoTimer = null;
+        if (!bubble) return;
+        bubble.classList.remove('open');
+    }
+
+    function getConfig() {
+        return Object.assign({}, cfg);
+    }
+
+    function setConfig(patch) {
+        if (!patch || typeof patch !== 'object') return;
+        cfg = Object.assign(cfg, patch);
+        saveCfg();
+        if (cfg.backend !== 'local' && cfg.backend !== 'local_qwen') {
+            unloadLocalWorker();
+        }
+        syncAutoTimer();
     }
 
     function init(h) {
         if (h && typeof h === 'object') hooks = Object.assign(hooks, h);
+        syncAutoTimer();
     }
 
-    return { init, pushUtt, open, close, refresh };
+    return {
+        init,
+        pushUtt,
+        open,
+        trigger: open,
+        close,
+        refresh: () => runContext(false),
+        getConfig,
+        setConfig,
+        BACKEND_OPTIONS
+    };
 })();

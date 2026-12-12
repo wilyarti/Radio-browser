@@ -560,7 +560,7 @@ window.RuGloss = function (o) {
         });
         if (words.length) {
             txPush(text);
-            if (o.onUtt) o.onUtt({n: words.length, easy: words.filter(w => w.rank >= 0 && w.rank < 2000).length, text, gloss: words.map(w => w.g).filter(Boolean).join(', '), lang, uuid: activeUuid});
+            if (o.onUtt) o.onUtt({n: words.length, easy: words.filter(w => w.rank >= 0 && w.rank < 2000).length, text, gloss: words.filter(w => w.g).sort((a, b) => (b.rank - a.rank)).map(w => w.g).join(', '), lang, uuid: activeUuid});
             const s0 = words[0].s, e0 = words[words.length - 1].e;
             sents.push({words, s: s0, e: e0, shownAt: 0, id: Math.random()});
             const cut = fed - C.KEEP_S;
@@ -715,7 +715,7 @@ window.RuGloss = function (o) {
         }
         if (out.length) {
             txPush(out.map(w => w.w).join(' '));
-            if (o.onUtt) o.onUtt({n: out.length, easy: out.filter(w => w.rank >= 0 && w.rank < 2000).length, text: out.map(w => w.w).join(' '), gloss: out.map(w => w.g).filter(Boolean).join(', '), lang, uuid: activeUuid});
+            if (o.onUtt) o.onUtt({n: out.length, easy: out.filter(w => w.rank >= 0 && w.rank < 2000).length, text: out.map(w => w.w).join(' '), gloss: out.filter(w => w.g).sort((a, b) => (b.rank - a.rank)).map(w => w.g).join(', '), lang, uuid: activeUuid});
         }
         if (L.mode === 'sent') {
             if (out.length) {

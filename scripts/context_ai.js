@@ -79,7 +79,13 @@ window.ContextAI = (function () {
         'then','already','now','although','though','while','still','only','even','much','many','some','any',
         'each','every','other','another','such','own','same','able','being','make','take','give','come','go',
         'say','said','see','know','get','like','thing','things','way','part','good','great','new','first','last',
-        'to him','to her','to me','to be','to have','to do','to make','to go','to say','to able','to be able'
+        'to him','to her','to me','to be','to have','to do','to make','to go','to say','to able','to be able',
+        'have (aux.)','be (aux.)','moment','forget','remember','thanks','thank','hello','hi','bye','goodbye',
+        'speak','talk','look','look!','today','tomorrow','yesterday','word','use','a lot','lot','consist of',
+        'certainly','evidently','obviously','after dark','arrive','anyone','whoever','someone','everyone',
+        'something','anything','nothing','everything','people','person','time','year','day','night','very',
+        'really','actually','basically','literally','okay','fine','please','sorry','welcome','listen',
+        'a male given name','a female given name','given name','surname','feel','carry','pass','happen','want','tell'
     ]);
 
     function inferFormat(ctx) {
@@ -109,12 +115,12 @@ window.ContextAI = (function () {
         const contentHints = [];
         const seen = new Set();
         for (const h of allHints) {
-            const clean = h.replace(/^to\s+/i, '').trim();
+            const clean = h.replace(/\s*\([^)]*\)/g, '').replace(/^to\s+/i, '').replace(/[!?.]+$/g, '').trim();
             const low = clean.toLowerCase();
-            if (clean.length < 3 || STOP.has(low) || STOP.has(h.toLowerCase()) || /^\([^)]+\)$/.test(clean) || seen.has(low)) continue;
+            if (clean.length < 4 || STOP.has(low) || STOP.has(h.toLowerCase()) || /given name/i.test(low) || seen.has(low)) continue;
             seen.add(low);
             contentHints.push(clean);
-            if (contentHints.length >= 28) break;
+            if (contentHints.length >= 24) break;
         }
         const glossHints = contentHints.join(', ');
         return { ctx, raw, glossHints, contentHints, count: utts.length };
@@ -145,18 +151,13 @@ window.ContextAI = (function () {
     }
 
     function buildCompactPrompt({ ctx, raw, contentHints }) {
-        const lines = [];
-        if (ctx.name || ctx.langLabel) {
-            lines.push(`Station: ${ctx.name || 'Radio'}${ctx.langLabel ? ' (' + ctx.langLabel + ')' : ''}${ctx.country ? ', ' + ctx.country : ''}`);
-        }
-        if (ctx.track) lines.push(`Track/Show: ${ctx.track}`);
         if (contentHints && contentHints.length) {
-            lines.push(`English words heard in the broadcast: ${contentHints.slice(0, 18).join(', ')}`);
-        } else if (raw) {
-            lines.push(`Speech heard: ${raw.slice(-260)}`);
+            return `Keywords: ${contentHints.slice(0, 14).join(', ')}\nWrite one short factual sentence stating the topic using ONLY these keywords.`;
         }
-        lines.push('Write 1-2 short plain-English sentences explaining what topic the host is talking about.');
-        return lines.join('\n');
+        if (raw) {
+            return `Transcript: ${raw.slice(-260)}\nWrite one short factual sentence in English stating what this is about.`;
+        }
+        return `Title: ${ctx.track || ctx.name || 'Broadcast'}\nWrite one short sentence describing this title.`;
     }
 
     function parseJsonResult(text) {
@@ -301,7 +302,7 @@ window.ContextAI = (function () {
         const spec = LOCAL_MODELS[presetKey] || LOCAL_MODELS.local;
         const hasWebGPU = await probeWebGPU();
         if (presetKey === 'local_qwen' && isMobile && !hasWebGPU) {
-            throw new Error('Qwen2.5-0.5B WASM (~1 GB RAM) crashes mobile Chrome tabs while speech capture is active. Switch Engine to Local Lite (SmolLM2-135M) or Gemini 2.5 Flash-Lite API (0 MB RAM).');
+            onStatus('Loading Qwen2.5-0.5B in low-RAM WASM worker (may be slow on mobile)…');
         }
         if (localPending) throw new Error('Local model is already running…');
         const needsWarmup = !localWorker || localWorkerModel !== spec.modelId;
@@ -334,8 +335,8 @@ window.ContextAI = (function () {
 
         const promptText = spec.compact ? buildCompactPrompt(fresh) : buildPrompt(fresh);
         const sysPrompt = spec.compact
-            ? 'Summarize what the radio host is discussing in 1-2 short plain-English sentences. Be direct and factual.'
-            : 'You summarize noisy foreign radio transcripts into strict JSON.';
+            ? 'Write one short factual sentence describing the topic from the given keywords. Do not invent music or unrelated topics.'
+            : 'You summarize noisy foreign radio transcripts into strict JSON. Ground strictly in the transcript; never invent topics.';
 
         const msg = await sendWorkerReq({
             type: 'run',
@@ -476,7 +477,7 @@ window.ContextAI = (function () {
             '            <option value="auto">Auto (Chrome Nano → Local → Gemini → Heuristic)</option>' +
             '            <option value="nano">Chrome Built-in AI (Gemini Nano, 0 MB)</option>' +
             '            <option value="local">Local Lite — SmolLM2-135M (~137 MB, Mobile-safe)</option>' +
-            '            <option value="local_qwen">Local Qwen2.5-0.5B (~400 MB, Desktop WebGPU)</option>' +
+            '            <option value="local_qwen">Local Qwen2.5-0.5B (~390 MB, Multilingual)</option>' +
             '            <option value="gemini">Gemini 2.5 Flash-Lite API (BYOK, 0 MB, best)</option>' +
             '            <option value="heuristic">Heuristic only (instant, 0 MB)</option>' +
             '          </select>' +

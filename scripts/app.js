@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 Zero Ultra Pty Ltd. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=v1.5.80'.slice(3);
+const JS_BUILD = '?v=v1.5.81'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -4124,6 +4124,7 @@ if (/[?&]fresh=/.test(location.search)) try {
             audio.pause();
             audio.removeAttribute('src');
             audio.load();
+            startFocusAnchor();
             ae.start(url, {
                 onPlaying: info => {
                     if (seq !== playSeq) return;
@@ -4152,6 +4153,7 @@ if (/[?&]fresh=/.test(location.search)) try {
                 },
                 onFallback: reason => {
                     if (seq !== playSeq || halStopping) return;
+                    stopFocusAnchor();
                     console.debug('radiomap: audio_engine fallback -> <audio>', reason);
                     if (reason === 'fetch-cors') {
                         useEl(elP, hal.url(i), seq, i, true);
@@ -4161,6 +4163,7 @@ if (/[?&]fresh=/.test(location.search)) try {
                 },
                 onEnded: () => {
                     if (seq !== playSeq || halStopping) return;
+                    stopFocusAnchor();
                     if (core.state.state === 'playing') core.onError(ERR.NETWORK);
                 }
             });
@@ -4168,6 +4171,52 @@ if (/[?&]fresh=/.test(location.search)) try {
         }
         audio.src = url;
         start();
+    }
+
+    // Silent-WAV <audio> anchor so Web Audio (audio_engine.wasm) claims OS Audio Focus
+    // (pauses Spotify/YouTube/other apps on Android & iOS) and activates lock-screen MediaSession.
+    let focusEl = null, focusUrl = null, focusStopping = false;
+    function ensureFocusAnchor() {
+        if (focusEl) return focusEl;
+        const sr = 8000, secs = 2, samples = sr * secs, dataLen = samples * 2;
+        const buf = new ArrayBuffer(44 + dataLen);
+        const dv = new DataView(buf);
+        const wStr = (off, s) => { for (let k = 0; k < s.length; k++) dv.setUint8(off + k, s.charCodeAt(k)); };
+        wStr(0, 'RIFF'); dv.setUint32(4, 36 + dataLen, true); wStr(8, 'WAVE');
+        wStr(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true);
+        dv.setUint16(22, 1, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true);
+        dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+        wStr(36, 'data'); dv.setUint32(40, dataLen, true);
+        // 1-LSB sub-audible dither (-90 dBFS, played at volume=0.01 -> -130 dBFS) so Chromium's
+        // AudioStreamMonitor treats the element as audible and requests AUDIOFOCUS_GAIN.
+        for (let k = 0; k < samples; k++) dv.setInt16(44 + k * 2, (k & 1) ? 1 : -1, true);
+        focusUrl = URL.createObjectURL(new Blob([buf], {type: 'audio/wav'}));
+        focusEl = new Audio(focusUrl);
+        focusEl.loop = true;
+        focusEl.preload = 'auto';
+        focusEl.volume = 0.01;
+        focusEl.setAttribute('playsinline', '');
+        focusEl.addEventListener('pause', () => {
+            if (focusStopping || halStopping) return;
+            if (typeof core !== 'undefined' && core && core.state &&
+                (core.state.state === 'playing' || core.state.state === 'loading')) {
+                core.pause();
+            }
+        });
+        return focusEl;
+    }
+    function startFocusAnchor() {
+        try {
+            const el = ensureFocusAnchor();
+            focusStopping = false;
+            const p = el.play();
+            if (p && p.catch) p.catch(() => {});
+        } catch {}
+    }
+    function stopFocusAnchor() {
+        if (!focusEl) return;
+        focusStopping = true;
+        try { focusEl.pause(); } catch {}
     }
 
     const hal = {
@@ -4211,6 +4260,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         stop() {
             playSeq++;
             halStopping = true;
+            stopFocusAnchor();
             sndEnd();
             stopHls();
             if (typeof ae !== 'undefined' && ae) ae.stop();

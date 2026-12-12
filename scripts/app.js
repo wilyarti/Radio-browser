@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 Zero Ultra Pty Ltd. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=v1.5.70'.slice(3);
+const JS_BUILD = '?v=v1.5.71'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -4827,8 +4827,9 @@ if (/[?&]fresh=/.test(location.search)) try {
         bytes: n => bytesFrom(n), gunzip,
         fetchBig: (n, p) => bytesFrom(n, null, (a, t, src) => p((a / 1e6).toFixed(1) + (t ? ' / ' + (t / 1e6).toFixed(1) : '') + ' MB' + (src && src !== 'net' ? ' (cached)' : ''))),
         persist: why => askPersist(why), diag,
-        onUtt: ({n, easy}) => {
-            if (core.state.id >= 0) noteGlossUtt(core.state.id, n, easy);
+        onUtt: u => {
+            if (core.state.id >= 0) noteGlossUtt(core.state.id, u.n, u.easy);
+            if (window.ContextAI && u.text) ContextAI.pushUtt(u);
         },
         station: () => ({
             playing: core.state.state === 'playing',
@@ -4847,6 +4848,45 @@ if (/[?&]fresh=/.test(location.search)) try {
         },
         onState: () => drawRgBtn(), log: (...a) => console.debug('radiomap:', ...a)
     }) : null;
+
+    if (window.ContextAI) {
+        ContextAI.init({
+            getContext: () => {
+                const i = core.state.id;
+                if (i < 0) return {};
+                const v = stationProfile(i);
+                let speechPct = null, noisePct = null, audio = '';
+                if (v) {
+                    const z = n => v[SNDF.indexOf(n)] / 64, D = n => deq(v, SNDF.indexOf(n));
+                    speechPct = Math.round(Math.max(0, Math.min(1, D('speech'))) * 100);
+                    const noise = 0.5 + 0.18 * (z('floor') + z('hiss') + Math.max(0, z('hum'))) - 0.18 * z('snr');
+                    noisePct = Math.round(Math.max(0, Math.min(1, noise)) * 100);
+                    audio = `speech ${speechPct}%, clean voice ${Math.round(cleanOf(v) * 100)}%, noise ${noisePct}%, bw ${D('bw').toFixed(0)} kHz`;
+                }
+                const lg = glLang(i);
+                const langMap = { ru: 'Russian', es: 'Spanish', ko: 'Korean', zh: 'Chinese', ja: 'Japanese' };
+                return {
+                    uuid: UUID[i] || '',
+                    name: names[i] || '',
+                    country: ccName(cc[i]) || '',
+                    langLabel: langMap[lg] || (LANG[lang[i]] || ''),
+                    tags: typeof tagsOf === 'function' ? tagsOf(i).join(', ') : '',
+                    track: (liveTrackStation === i && liveTrackTitle) ? liveTrackTitle : '',
+                    speechPct,
+                    noisePct,
+                    audio
+                };
+            },
+            ensureListening: () => { if (rg && !rg.on()) rg.toggle(true); },
+            isListening: () => !!(rg && rg.on()),
+            canListen: () => {
+                const i = core.state.id;
+                return !!(rg && i >= 0 && (rg.on() || rgAny() || isRu(i) || isKo(i) || isZh(i) || isJa(i) || isEs(i)));
+            }
+        });
+        const ctxBtn = $('#npctx');
+        if (ctxBtn) ctxBtn.addEventListener('click', () => ContextAI.open());
+    }
 
     function drawRgBtn() {
         const b = $('#nprg');

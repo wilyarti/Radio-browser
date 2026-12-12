@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 Zero Ultra Pty Ltd. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=c8bd7437f5'.slice(3);
+const JS_BUILD = '?v=v1.5.68'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -4820,7 +4820,7 @@ if (/[?&]fresh=/.test(location.search)) try {
             if (core.state.id >= 0) noteGlossUtt(core.state.id, n, easy);
         },
         station: () => ({
-            playing: core.state.state === 'playing',
+            playing: core.state.state === 'playing' || core.state.state === 'buffering',
             cors: rgCors(),
             name: core.state.id >= 0 ? names[core.state.id] : '',
             lang: glLang(core.state.id),

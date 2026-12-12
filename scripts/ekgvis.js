@@ -144,12 +144,22 @@ vec3 hsv2rgb(vec3 c) {
     return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
 }
 
+vec3 ekgNeon(float t) {
+    t = fract(t);
+    if (t < 0.18) return mix(vec3(1.00, 0.00, 0.80), vec3(1.00, 0.00, 0.33), t / 0.18);
+    if (t < 0.36) return mix(vec3(1.00, 0.00, 0.33), vec3(1.00, 0.33, 0.00), (t - 0.18) / 0.18);
+    if (t < 0.52) return mix(vec3(1.00, 0.33, 0.00), vec3(1.00, 0.93, 0.00), (t - 0.36) / 0.16);
+    if (t < 0.68) return mix(vec3(1.00, 0.93, 0.00), vec3(0.22, 1.00, 0.08), (t - 0.52) / 0.16);
+    if (t < 0.84) return mix(vec3(0.22, 1.00, 0.08), vec3(0.00, 1.00, 1.00), (t - 0.68) / 0.16);
+    return mix(vec3(0.00, 1.00, 1.00), vec3(0.62, 0.00, 1.00), (t - 0.84) / 0.16);
+}
+
 vec3 getPalette(float x, float heat, float pal) {
-    if (pal > 3.5) return hsv2rgb(vec3(fract(x * 0.85 - uTime * 0.12), 0.88, 1.0));
-    if (pal < 0.5) return mix(vec3(1.0, 0.58, 0.04), vec3(1.0, 0.94, 0.55), heat);
-    if (pal < 1.5) return mix(vec3(0.02, 0.95, 0.52), vec3(0.60, 1.0, 0.85), heat);
-    if (pal < 2.5) return mix(vec3(0.02, 0.78, 1.0), vec3(0.85, 0.35, 1.0), heat);
-    return mix(vec3(1.0, 0.24, 0.02), vec3(1.0, 0.88, 0.28), heat);
+    if (pal > 3.5) return ekgNeon(x * 0.85 - uTime * 0.12);
+    if (pal < 0.5) return mix(vec3(1.00, 0.33, 0.00), vec3(1.00, 0.94, 0.12), heat);
+    if (pal < 1.5) return mix(vec3(0.22, 1.00, 0.08), vec3(0.00, 1.00, 0.96), heat);
+    if (pal < 2.5) return mix(vec3(0.00, 1.00, 0.96), vec3(1.00, 0.00, 0.80), heat);
+    return mix(vec3(1.00, 0.00, 0.50), vec3(1.00, 0.93, 0.00), heat);
 }
 
 float sdSegment(vec2 p, vec2 a, vec2 b) {
@@ -310,11 +320,11 @@ vec3 hsv2rgb(vec3 c) {
     return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
 }
 vec3 sparkPalette(float h, float pal) {
-    if (pal > 3.5) return hsv2rgb(vec3(fract(h - uTime * 0.12), 0.85, 1.0));
-    if (pal < 0.5) return vec3(1.0, 0.78, 0.25);
-    if (pal < 1.5) return vec3(0.25, 1.0, 0.72);
-    if (pal < 2.5) return vec3(0.25, 0.88, 1.0);
-    return vec3(1.0, 0.48, 0.12);
+    if (pal > 3.5) return hsv2rgb(vec3(fract(h - uTime * 0.12), 1.0, 1.0));
+    if (pal < 0.5) return vec3(1.00, 0.88, 0.08);
+    if (pal < 1.5) return vec3(0.22, 1.00, 0.08);
+    if (pal < 2.5) return vec3(0.00, 1.00, 0.96);
+    return vec3(1.00, 0.00, 0.78);
 }
 void main() {
     float life = vMeta.x;
@@ -649,11 +659,11 @@ void main() {
         { key: 'crtGrid', label: 'CRT Graticule Grid', min: 0.00, max: 1.50, step: 0.05, fmt: v => v.toFixed(2) }
     ];
     const PAL_NAMES = {
-        4: 'RING · Rainbow',
-        1: 'EKG · Phosphor Emerald',
-        2: 'High-Voltage · Electric Cyan',
-        3: 'Burn · Molten Ember',
-        0: 'CRT · Amber Gold'
+        4: 'RING · Neon Rainbow',
+        1: 'EKG · Neon Acid',
+        2: 'High-Voltage · Neon Cyber',
+        3: 'Burn · Neon Plasma',
+        0: 'CRT · Neon Sunset'
     };
 
     function syncControlsToParams() {
@@ -661,7 +671,7 @@ void main() {
         const palSel = modal.querySelector('#et-pal');
         const palLbl = modal.querySelector('#etv-pal');
         if (palSel) palSel.value = String(params.colorScheme | 0);
-        if (palLbl) palLbl.textContent = PAL_NAMES[params.colorScheme | 0] || 'RING · Rainbow';
+        if (palLbl) palLbl.textContent = PAL_NAMES[params.colorScheme | 0] || 'RING · Neon Rainbow';
         for (const s of SLIDERS) {
             const inp = modal.querySelector('#et-' + s.key);
             const valEl = modal.querySelector('#etv-' + s.key);
@@ -720,13 +730,13 @@ void main() {
             '  <div id="ekg-tuner-hd"><b>EKG / CRT Oscilloscope</b><span style="font-size:11px;color:#8a93a6">WebGL SDF + Sparks</span></div>' +
             '  <div id="ekg-tuner-body">' +
             '    <div class="et-row">' +
-            '      <div class="et-top"><span>Colour Scheme</span><span id="etv-pal">RING · Rainbow</span></div>' +
+            '      <div class="et-top"><span>Colour Scheme</span><span id="etv-pal">RING · Neon Rainbow</span></div>' +
             '      <select id="et-pal">' +
-            '        <option value="4">RING · Rainbow</option>' +
-            '        <option value="1">EKG · Phosphor Emerald</option>' +
-            '        <option value="2">High-Voltage · Electric Cyan</option>' +
-            '        <option value="3">Burn · Molten Ember</option>' +
-            '        <option value="0">CRT · Amber Gold</option>' +
+            '        <option value="4">RING · Neon Rainbow</option>' +
+            '        <option value="1">EKG · Neon Acid</option>' +
+            '        <option value="2">High-Voltage · Neon Cyber</option>' +
+            '        <option value="3">Burn · Neon Plasma</option>' +
+            '        <option value="0">CRT · Neon Sunset</option>' +
             '      </select>' +
             '    </div>' +
             SLIDERS.map(s =>

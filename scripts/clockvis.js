@@ -204,10 +204,11 @@ window.ClockVis = (function () {
     ];
     const PAL_NAMES = {
         '-1': 'Auto Cycle (24s)',
-        '0': 'Rainbow',
-        '1': 'Green → Red',
-        '2': 'Red → Green',
-        '3': 'Blue → Red'
+        '0': 'Neon Rainbow',
+        '1': 'Neon Cyber',
+        '2': 'Neon Acid',
+        '3': 'Neon Plasma',
+        '4': 'Neon Sunset'
     };
 
     function syncControlsToParams() {
@@ -284,10 +285,11 @@ window.ClockVis = (function () {
             '      <div class="cv-top"><span>Ring Colour Palette</span><span id="cvv-pal">Auto Cycle (24s)</span></div>' +
             '      <select id="cv-pal">' +
             '        <option value="-1">Auto Cycle (24s)</option>' +
-            '        <option value="0">Rainbow</option>' +
-            '        <option value="1">Green → Red</option>' +
-            '        <option value="2">Red → Green</option>' +
-            '        <option value="3">Blue → Red</option>' +
+            '        <option value="0">Neon Rainbow</option>' +
+            '        <option value="1">Neon Cyber</option>' +
+            '        <option value="2">Neon Acid</option>' +
+            '        <option value="3">Neon Plasma</option>' +
+            '        <option value="4">Neon Sunset</option>' +
             '      </select>' +
             '    </div>' +
             '    <div class="cv-row">' +

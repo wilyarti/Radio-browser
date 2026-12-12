@@ -121,16 +121,35 @@ uniform float uPalB;
 uniform float uPalMix;
 uniform float uHueSpeed;
 
-vec3 ringRainbow(float spec) {
-    float s = mod(clamp(spec, 0.0, 191.0), 192.0) / 32.0;
-    float sec = floor(s);
-    float f = fract(s);
-    if (sec < 0.5) return vec3(1.0, f, 0.0);
-    if (sec < 1.5) return vec3(1.0 - f, 1.0, 0.0);
-    if (sec < 2.5) return vec3(0.0, 1.0, f);
-    if (sec < 3.5) return vec3(0.0, 1.0 - f, 1.0);
-    if (sec < 4.5) return vec3(f, 0.0, 1.0);
-    return vec3(1.0, 0.0, 1.0 - f);
+vec3 neonRainbow(float t) {
+    t = clamp(t, 0.0, 1.0);
+    if (t < 0.18) return mix(vec3(1.00, 0.00, 0.80), vec3(1.00, 0.00, 0.33), t / 0.18);
+    if (t < 0.36) return mix(vec3(1.00, 0.00, 0.33), vec3(1.00, 0.33, 0.00), (t - 0.18) / 0.18);
+    if (t < 0.52) return mix(vec3(1.00, 0.33, 0.00), vec3(1.00, 0.93, 0.00), (t - 0.36) / 0.16);
+    if (t < 0.68) return mix(vec3(1.00, 0.93, 0.00), vec3(0.22, 1.00, 0.08), (t - 0.52) / 0.16);
+    if (t < 0.84) return mix(vec3(0.22, 1.00, 0.08), vec3(0.00, 1.00, 1.00), (t - 0.68) / 0.16);
+    return mix(vec3(0.00, 1.00, 1.00), vec3(0.62, 0.00, 1.00), (t - 0.84) / 0.16);
+}
+
+vec3 neonCyber(float t) {
+    t = clamp(t, 0.0, 1.0);
+    if (t < 0.35) return mix(vec3(0.00, 1.00, 0.96), vec3(0.00, 0.47, 1.00), t / 0.35);
+    if (t < 0.70) return mix(vec3(0.00, 0.47, 1.00), vec3(0.71, 0.00, 1.00), (t - 0.35) / 0.35);
+    return mix(vec3(0.71, 0.00, 1.00), vec3(1.00, 0.00, 0.78), (t - 0.70) / 0.30);
+}
+
+vec3 neonAcid(float t) {
+    t = clamp(t, 0.0, 1.0);
+    if (t < 0.38) return mix(vec3(0.22, 1.00, 0.08), vec3(0.00, 1.00, 0.66), t / 0.38);
+    if (t < 0.72) return mix(vec3(0.00, 1.00, 0.66), vec3(0.00, 0.93, 1.00), (t - 0.38) / 0.34);
+    return mix(vec3(0.00, 0.93, 1.00), vec3(0.18, 0.36, 1.00), (t - 0.72) / 0.28);
+}
+
+vec3 neonPlasma(float t) {
+    t = clamp(t, 0.0, 1.0);
+    if (t < 0.35) return mix(vec3(0.54, 0.00, 1.00), vec3(1.00, 0.00, 0.60), t / 0.35);
+    if (t < 0.70) return mix(vec3(1.00, 0.00, 0.60), vec3(1.00, 0.30, 0.00), (t - 0.35) / 0.35);
+    return mix(vec3(1.00, 0.30, 0.00), vec3(1.00, 0.90, 0.00), (t - 0.70) / 0.30);
 }
 
 vec3 hsv2rgb(vec3 c) {
@@ -140,16 +159,13 @@ vec3 hsv2rgb(vec3 c) {
 }
 
 vec3 schemeColor(float phase, float pal) {
-    if (pal < 0.5) return hsv2rgb(vec3(phase, 0.88, 1.0));
-    if (pal < 1.5) return ringRainbow(63.0 * (1.0 - phase));
-    if (pal < 2.5) return ringRainbow(63.0 * phase);
-    if (pal < 3.5) return ringRainbow(127.0 * (1.0 - phase));
-    if (pal < 4.5) return ringRainbow(191.0 * phase);
-    // 6: Classic XScreenSaver Fire (deep crimson -> amber -> gold -> white-hot)
-    vec3 c1 = vec3(0.85, 0.12, 0.04);
-    vec3 c2 = vec3(1.00, 0.52, 0.05);
-    vec3 c3 = vec3(1.00, 0.92, 0.55);
-    return phase < 0.5 ? mix(c1, c2, phase * 2.0) : mix(c2, c3, (phase - 0.5) * 2.0);
+    if (pal < 0.5) return hsv2rgb(vec3(phase, 1.0, 1.0));
+    if (pal < 1.5) return neonCyber(phase);
+    if (pal < 2.5) return neonAcid(phase);
+    if (pal < 3.5) return neonPlasma(phase);
+    if (pal < 4.5) return neonRainbow(phase);
+    // 6: Neon Fire (hot neon crimson -> electric yellow)
+    return mix(vec3(1.00, 0.00, 0.35), vec3(1.00, 0.94, 0.12), clamp(phase, 0.0, 1.0));
 }
 
 void main() {
@@ -377,7 +393,7 @@ void main() {
         { key: 'symmetry', label: 'Rotational Symmetry', min: 1, max: 6, step: 1, fmt: v => Math.round(v) + '-fold' },
         { key: 'hueSpeed', label: 'Hue Drift', min: 0.0, max: 0.15, step: 0.005, fmt: v => v.toFixed(3) }
     ];
-    const PAL_NAMES = ['Iridescent', 'RING · Green → Red', 'RING · Red → Green', 'RING · Blue → Red', 'RING · Rainbow', 'RING · Auto Cycle (24s)', 'Classic Fire'];
+    const PAL_NAMES = ['Neon Iridescent', 'RING · Neon Cyber', 'RING · Neon Acid', 'RING · Neon Plasma', 'RING · Neon Rainbow', 'RING · Auto Cycle (24s)', 'Neon Fire'];
     const VAR_NAMES = ['Auto Morph', 'Swirl', 'Spherical', 'Horseshoe', 'Spiral', 'Julia'];
 
     function syncControlsToParams() {
@@ -385,7 +401,7 @@ void main() {
         const palSel = modal.querySelector('#ft-pal');
         const palLbl = modal.querySelector('#ftv-pal');
         if (palSel) palSel.value = String(params.colorScheme | 0);
-        if (palLbl) palLbl.textContent = PAL_NAMES[params.colorScheme | 0] || 'RING · Rainbow';
+        if (palLbl) palLbl.textContent = PAL_NAMES[params.colorScheme | 0] || 'RING · Neon Rainbow';
         const varSel = modal.querySelector('#ft-var');
         const varLbl = modal.querySelector('#ftv-var');
         if (varSel) varSel.value = String(params.variation | 0);
@@ -453,15 +469,15 @@ void main() {
             '  <div id="flame-tuner-hd"><b>Fractal Flame (IFS) Algorithm</b><span id="ft-wasm-badge" style="font-size:11px;color:#8a93a6">C99 WASM + GL</span></div>' +
             '  <div id="flame-tuner-body">' +
             '    <div class="ft-row">' +
-            '      <div class="ft-top"><span>Colour Scheme</span><span id="ftv-pal">RING · Rainbow</span></div>' +
+            '      <div class="ft-top"><span>Colour Scheme</span><span id="ftv-pal">RING · Neon Rainbow</span></div>' +
             '      <select id="ft-pal">' +
-            '        <option value="4">RING · Rainbow</option>' +
-            '        <option value="1">RING · Green → Red</option>' +
-            '        <option value="2">RING · Red → Green</option>' +
-            '        <option value="3">RING · Blue → Red</option>' +
+            '        <option value="4">RING · Neon Rainbow</option>' +
+            '        <option value="1">RING · Neon Cyber</option>' +
+            '        <option value="2">RING · Neon Acid</option>' +
+            '        <option value="3">RING · Neon Plasma</option>' +
             '        <option value="5">RING · Auto Cycle (24s)</option>' +
-            '        <option value="6">Classic Fire</option>' +
-            '        <option value="0">Iridescent</option>' +
+            '        <option value="6">Neon Fire</option>' +
+            '        <option value="0">Neon Iridescent</option>' +
             '      </select>' +
             '    </div>' +
             '    <div class="ft-row">' +

@@ -70,6 +70,31 @@ window.ContextAI = (function () {
         }
     }
 
+    const STOP = new Set([
+        'of','from','to','the','a','an','in','on','at','for','with','by','that','which','this','these','those',
+        'because','you','your','him','her','his','it','its','itself','oneself','(oneself)','yes','no','and','or',
+        'but','is','are','was','were','be','been','have','has','had','do','does','did','not','they','them','their',
+        'we','us','our','he','she','my','me','i','as','so','if','all','one','about','into','out','up','there',
+        'here','what','who','when','where','how','can','will','would','just','very','more','also','too','well',
+        'then','already','now','although','though','while','still','only','even','much','many','some','any',
+        'each','every','other','another','such','own','same','able','being','make','take','give','come','go',
+        'say','said','see','know','get','like','thing','things','way','part','good','great','new','first','last',
+        'to him','to her','to me','to be','to have','to do','to make','to go','to say','to able','to be able'
+    ]);
+
+    function inferFormat(ctx) {
+        const sp = ctx.speechPct != null ? ctx.speechPct : null;
+        const noise = ctx.noisePct != null ? ctx.noisePct : null;
+        const tags = (ctx.tags || '').toLowerCase();
+        if (sp != null && sp >= 65) {
+            return noise != null && noise >= 55 ? 'Call-in / Field Talk' : (tags.includes('news') ? 'News Broadcast' : 'Talk Show');
+        }
+        if (sp != null && sp <= 30) return 'Music Stream';
+        if (tags.includes('news')) return 'News & Talk';
+        if (tags.includes('sport')) return 'Sports Broadcast';
+        return 'Live Radio';
+    }
+
     function getTranscriptBundle() {
         const ctx = hooks.getContext() || {};
         if (ctx.uuid && activeUuid && ctx.uuid !== activeUuid) {
@@ -80,10 +105,19 @@ window.ContextAI = (function () {
         }
         pruneUtts();
         const raw = utts.map(u => u.text).join(' ').trim();
-        const glossHints = [...new Set(
-            utts.map(u => u.gloss).join(', ').split(/[,;]+/).map(s => s.trim()).filter(s => s.length >= 2)
-        )].slice(0, 40).join(', ');
-        return { ctx, raw, glossHints, count: utts.length };
+        const allHints = utts.map(u => u.gloss).join(', ').split(/[,;]+/).map(s => s.trim()).filter(s => s.length >= 2);
+        const contentHints = [];
+        const seen = new Set();
+        for (const h of allHints) {
+            const clean = h.replace(/^to\s+/i, '').trim();
+            const low = clean.toLowerCase();
+            if (clean.length < 3 || STOP.has(low) || STOP.has(h.toLowerCase()) || /^\([^)]+\)$/.test(clean) || seen.has(low)) continue;
+            seen.add(low);
+            contentHints.push(clean);
+            if (contentHints.length >= 28) break;
+        }
+        const glossHints = contentHints.join(', ');
+        return { ctx, raw, glossHints, contentHints, count: utts.length };
     }
 
     function buildPrompt({ ctx, raw, glossHints }) {
@@ -99,17 +133,30 @@ window.ContextAI = (function () {
         const speech = raw
             ? `Recent speech-to-text (may be noisy/garbled):\n${raw.slice(-900)}`
             : 'Recent speech-to-text: (none captured yet)';
-        const hints = glossHints ? `\nRough dictionary word hints: ${glossHints.slice(0, 400)}` : '';
+        const hints = glossHints ? `\nEnglish dictionary hints: ${glossHints.slice(0, 400)}` : '';
 
         return [
-            'You are a blunt, sharp radio monitor. Do NOT translate word-for-word.',
-            'Explain in plain English what is actually happening or being discussed on this station right now, even if the speech-to-text is messy or garbled.',
-            'Example style: "Discussion about American involvement in the Palestinian conflict, with listeners calling in to voice opinions."',
-            'Return ONLY valid JSON with exact keys: {"format":"2-4 words e.g. Call-in Talk Show","summary":"1-2 blunt plain-English sentences","keywords":["3-5 short English topic tags"]}.',
+            'Explain in plain English what is actually happening or being discussed on this radio station right now. Do not translate word-for-word.',
+            'Return ONLY valid JSON with exact keys: {"format":"2-4 words","summary":"1-2 blunt plain-English sentences describing the topic","keywords":["3-5 short English topic tags"]}.',
             '',
             meta,
             speech + hints
         ].join('\n');
+    }
+
+    function buildCompactPrompt({ ctx, raw, contentHints }) {
+        const lines = [];
+        if (ctx.name || ctx.langLabel) {
+            lines.push(`Station: ${ctx.name || 'Radio'}${ctx.langLabel ? ' (' + ctx.langLabel + ')' : ''}${ctx.country ? ', ' + ctx.country : ''}`);
+        }
+        if (ctx.track) lines.push(`Track/Show: ${ctx.track}`);
+        if (contentHints && contentHints.length) {
+            lines.push(`English words heard in the broadcast: ${contentHints.slice(0, 18).join(', ')}`);
+        } else if (raw) {
+            lines.push(`Speech heard: ${raw.slice(-260)}`);
+        }
+        lines.push('Write 1-2 short plain-English sentences explaining what topic the host is talking about.');
+        return lines.join('\n');
     }
 
     function parseJsonResult(text) {
@@ -177,14 +224,16 @@ window.ContextAI = (function () {
             label: 'Local SmolLM2-135M',
             dtypeWasm: 'q8',
             dtypeGpu: 'q4f16',
-            maxNewTokens: 96
+            maxNewTokens: 56,
+            compact: true
         },
         local_qwen: {
             modelId: 'onnx-community/Qwen2.5-0.5B-Instruct',
             label: 'Local Qwen2.5-0.5B',
             dtypeWasm: 'q4',
             dtypeGpu: 'q4',
-            maxNewTokens: 110
+            maxNewTokens: 110,
+            compact: false
         }
     };
 
@@ -210,13 +259,7 @@ window.ContextAI = (function () {
         return false;
     }
 
-    async function runLocalModel(presetKey, prompt, onStatus) {
-        const spec = LOCAL_MODELS[presetKey] || LOCAL_MODELS.local;
-        const hasWebGPU = await probeWebGPU();
-        if (presetKey === 'local_qwen' && isMobile && !hasWebGPU) {
-            throw new Error('Qwen2.5-0.5B WASM (~1 GB RAM) crashes mobile Chrome tabs while speech capture is active. Switch Engine to Local Lite (SmolLM2-135M) or Gemini 2.5 Flash-Lite API (0 MB RAM).');
-        }
-        if (localPending) throw new Error('Local model is already running…');
+    function ensureLocalWorker(spec, onStatus) {
         if (localWorker && localWorkerModel && localWorkerModel !== spec.modelId) {
             unloadLocalWorker();
         }
@@ -228,10 +271,10 @@ window.ContextAI = (function () {
                 const msg = ev.data || {};
                 if (msg.type === 'status') {
                     if (localPending && localPending.onStatus) localPending.onStatus(msg.text);
-                } else if (msg.type === 'result' && localPending && msg.id === localPending.id) {
+                } else if ((msg.type === 'result' || msg.type === 'warmed') && localPending && msg.id === localPending.id) {
                     const p = localPending;
                     localPending = null;
-                    p.resolve({ parsed: parseJsonResult(msg.text), engine: msg.engine || spec.label });
+                    p.resolve(msg);
                 } else if (msg.type === 'error' && localPending && msg.id === localPending.id) {
                     const p = localPending;
                     localPending = null;
@@ -244,22 +287,87 @@ window.ContextAI = (function () {
                 if (onStatus) onStatus(msg);
             });
         }
+    }
+
+    function sendWorkerReq(payload, onStatus) {
         const id = ++localReqId;
-        onStatus(`Starting ${spec.label} in background worker…`);
-        return await new Promise((resolve, reject) => {
+        return new Promise((resolve, reject) => {
             localPending = { id, resolve, reject, onStatus };
-            localWorker.postMessage({
-                type: 'run',
-                id,
+            localWorker.postMessage(Object.assign({ id }, payload));
+        });
+    }
+
+    async function runLocalModel(presetKey, onStatus) {
+        const spec = LOCAL_MODELS[presetKey] || LOCAL_MODELS.local;
+        const hasWebGPU = await probeWebGPU();
+        if (presetKey === 'local_qwen' && isMobile && !hasWebGPU) {
+            throw new Error('Qwen2.5-0.5B WASM (~1 GB RAM) crashes mobile Chrome tabs while speech capture is active. Switch Engine to Local Lite (SmolLM2-135M) or Gemini 2.5 Flash-Lite API (0 MB RAM).');
+        }
+        if (localPending) throw new Error('Local model is already running…');
+        const needsWarmup = !localWorker || localWorkerModel !== spec.modelId;
+        ensureLocalWorker(spec, onStatus);
+        if (needsWarmup) {
+            onStatus(`Starting ${spec.label} in background worker…`);
+            await sendWorkerReq({
+                type: 'warmup',
                 modelId: spec.modelId,
                 label: spec.label,
                 preferWebGPU: hasWebGPU,
                 dtypeWasm: spec.dtypeWasm,
-                dtypeGpu: spec.dtypeGpu,
-                maxNewTokens: spec.maxNewTokens,
-                prompt
-            });
-        });
+                dtypeGpu: spec.dtypeGpu
+            }, onStatus);
+        }
+        // Snapshot the FRESHEST speech buffer AFTER model download/warmup completes!
+        const fresh = getTranscriptBundle();
+        updateRawPreview();
+        if (!fresh.raw && !fresh.ctx.track) {
+            return {
+                parsed: {
+                    format: inferFormat(fresh.ctx),
+                    summary: `Model loaded and ready. Waiting for live speech on ${fresh.ctx.name || 'this station'} — tap Refresh in ~10s once words appear in the buffer.`,
+                    keywords: fresh.ctx.tags ? fresh.ctx.tags.split(/[·,]+/).map(s => s.trim()).filter(Boolean).slice(0, 4) : []
+                },
+                engine: `${spec.label} (ready)`,
+                bundle: fresh
+            };
+        }
+
+        const promptText = spec.compact ? buildCompactPrompt(fresh) : buildPrompt(fresh);
+        const sysPrompt = spec.compact
+            ? 'Summarize what the radio host is discussing in 1-2 short plain-English sentences. Be direct and factual.'
+            : 'You summarize noisy foreign radio transcripts into strict JSON.';
+
+        const msg = await sendWorkerReq({
+            type: 'run',
+            modelId: spec.modelId,
+            label: spec.label,
+            preferWebGPU: hasWebGPU,
+            dtypeWasm: spec.dtypeWasm,
+            dtypeGpu: spec.dtypeGpu,
+            maxNewTokens: spec.maxNewTokens,
+            systemPrompt: sysPrompt,
+            prompt: promptText
+        }, onStatus);
+
+        if (spec.compact) {
+            const cleanText = String(msg.text || '')
+                .replace(/^["'\s]+|["'\s]+$/g, '')
+                .replace(/^(?:summary|topic|answer)\s*:\s*/i, '')
+                .trim();
+            const kws = fresh.contentHints.length
+                ? fresh.contentHints.slice(0, 5)
+                : (fresh.ctx.tags ? fresh.ctx.tags.split(/[·,]+/).map(s => s.trim()).filter(Boolean).slice(0, 4) : []);
+            return {
+                parsed: {
+                    format: inferFormat(fresh.ctx),
+                    summary: cleanText || runHeuristic(fresh).parsed.summary,
+                    keywords: kws
+                },
+                engine: msg.engine || spec.label,
+                bundle: fresh
+            };
+        }
+        return { parsed: parseJsonResult(msg.text), engine: msg.engine || spec.label, bundle: fresh };
     }
 
     async function runGeminiApi(prompt, onStatus) {
@@ -288,25 +396,9 @@ window.ContextAI = (function () {
         return { parsed: parseJsonResult(text), engine: 'Gemini 2.5 Flash-Lite' };
     }
 
-    function runHeuristic({ ctx, raw, glossHints }) {
-        const sp = ctx.speechPct != null ? ctx.speechPct : null;
-        const noise = ctx.noisePct != null ? ctx.noisePct : null;
-        const tags = (ctx.tags || '').toLowerCase();
-        let format = 'Live Radio';
-        if (sp != null && sp >= 65) {
-            format = noise != null && noise >= 55 ? 'Call-in / Field Talk' : (tags.includes('news') ? 'News Broadcast' : 'Talk Show');
-        } else if (sp != null && sp <= 30) {
-            format = 'Music Stream';
-        } else if (tags.includes('news')) {
-            format = 'News & Talk';
-        } else if (tags.includes('sport')) {
-            format = 'Sports Broadcast';
-        }
-
-        const STOP = new Set(['of','from','to','the','a','an','in','on','at','for','with','by','that','which','this','these','those','because','you','your','him','her','his','it','its','itself','oneself','(oneself)','yes','no','and','or','but','is','are','was','were','be','been','have','has','had','do','does','did','not','they','them','their','we','us','our','he','she','my','me','i','as','so','if','all','one','about','into','out','up','there','here','what','who','when','where','how','can','will','would','just','very','more','also','to him','to her','to me','to be','to have','to do']);
-        const hints = glossHints
-            ? glossHints.split(/,\s*/).map(w => w.trim()).filter(w => w.length >= 3 && !STOP.has(w.toLowerCase()) && !/^\([^)]+\)$/.test(w))
-            : [];
+    function runHeuristic({ ctx, raw, contentHints }) {
+        const format = inferFormat(ctx);
+        const hints = Array.isArray(contentHints) ? contentHints : [];
         let summary = '';
         if (raw && hints.length) {
             summary = `${ctx.langLabel || 'Foreign-language'} ${format.toLowerCase()} on ${ctx.name || 'this station'}. Live speech is picking up terms around: ${hints.slice(0, 8).join(', ')}. Switch backend to Local Qwen 0.5B, Chrome Nano, or Gemini API for a full plain-English topic briefing.`;
@@ -487,7 +579,7 @@ window.ContextAI = (function () {
             if (mode === 'nano') {
                 result = await runNano(prompt, setStatus);
             } else if (mode === 'local' || mode === 'local_qwen') {
-                result = await runLocalModel(mode, prompt, setStatus);
+                result = await runLocalModel(mode, setStatus);
             } else if (mode === 'gemini') {
                 result = await runGeminiApi(prompt, setStatus);
             } else if (mode === 'heuristic') {
@@ -498,7 +590,7 @@ window.ContextAI = (function () {
                     try { result = await runNano(prompt, setStatus); } catch {}
                 }
                 if (!result && localWorker) {
-                    try { result = await runLocalModel(localWorkerModel === LOCAL_MODELS.local_qwen.modelId ? 'local_qwen' : 'local', prompt, setStatus); } catch {}
+                    try { result = await runLocalModel(localWorkerModel === LOCAL_MODELS.local_qwen.modelId ? 'local_qwen' : 'local', setStatus); } catch {}
                 }
                 if (!result && (cfg.geminiKey || '').trim()) {
                     try { result = await runGeminiApi(prompt, setStatus); } catch (e) { setStatus(e.message); }
@@ -514,7 +606,8 @@ window.ContextAI = (function () {
             modal.querySelector('#ctx-sum').textContent = p.summary || 'No summary returned.';
             modal.querySelector('#ctx-kws').innerHTML = (p.keywords || [])
                 .map(k => `<span class="ctx-kw">${esc(k)}</span>`).join('');
-            setStatus(`Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} · ${bundle.count} speech chunks`);
+            const usedCount = (result && result.bundle) ? result.bundle.count : bundle.count;
+            setStatus(`Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} · ${usedCount} speech chunks`);
         } catch (err) {
             setStatus(String(err && err.message ? err.message : err));
         } finally {

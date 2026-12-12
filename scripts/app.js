@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 Zero Ultra Pty Ltd. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=v1.5.81'.slice(3);
+const JS_BUILD = '?v=v1.5.82'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -4219,6 +4219,74 @@ if (/[?&]fresh=/.test(location.search)) try {
         try { focusEl.pause(); } catch {}
     }
 
+
+    let lastInsecureModalSeq = -1;
+    function closeInsecureAppModal() {
+        const el = document.getElementById('insecure-modal-backdrop');
+        if (el) el.remove();
+    }
+    function showInsecureAppModal(stationId) {
+        if (lastInsecureModalSeq === playSeq) return;
+        lastInsecureModalSeq = playSeq;
+        closeInsecureAppModal();
+        const stName = (stationId >= 0 && names[stationId]) ? names[stationId] : 'This station';
+        const backdrop = document.createElement('div');
+        backdrop.id = 'insecure-modal-backdrop';
+        const card = document.createElement('div');
+        card.id = 'insecure-modal';
+        card.setAttribute('role', 'dialog');
+        card.setAttribute('aria-modal', 'true');
+
+        const closeBtn = document.createElement('button');
+        closeBtn.className = 'im-close';
+        closeBtn.type = 'button';
+        closeBtn.setAttribute('aria-label', 'Close');
+        closeBtn.textContent = '✕';
+        closeBtn.onclick = closeInsecureAppModal;
+
+        const badge = document.createElement('div');
+        badge.className = 'im-badge';
+        badge.textContent = 'HTTP-only stream';
+
+        const title = document.createElement('h3');
+        title.className = 'im-title';
+        title.textContent = stName;
+
+        const body = document.createElement('p');
+        body.className = 'im-body';
+        body.textContent = 'This station streams over plain HTTP, which web browsers block on HTTPS sites. Install the Radio Map Android app to play HTTP-only stations.';
+
+        const actions = document.createElement('div');
+        actions.className = 'im-actions';
+
+        const installLink = document.createElement('a');
+        installLink.className = 'im-btn-primary';
+        installLink.href = 'https://play.google.com/store/apps/details?id=io.zeroultra.radiomap';
+        installLink.target = '_blank';
+        installLink.rel = 'noopener';
+        installLink.textContent = 'Get Android App';
+
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'im-btn-secondary';
+        nextBtn.type = 'button';
+        nextBtn.textContent = 'Next Station';
+        nextBtn.onclick = () => {
+            closeInsecureAppModal();
+            if (typeof core !== 'undefined' && core) core.next();
+        };
+
+        actions.appendChild(installLink);
+        actions.appendChild(nextBtn);
+        card.appendChild(closeBtn);
+        card.appendChild(badge);
+        card.appendChild(title);
+        card.appendChild(body);
+        card.appendChild(actions);
+        backdrop.appendChild(card);
+        backdrop.addEventListener('click', e => { if (e.target === backdrop) closeInsecureAppModal(); });
+        document.body.appendChild(backdrop);
+    }
+
     const hal = {
         url: i => urls[i],
         nowMs: () => Date.now(),   // wall-clock timestamps: background time is counted even when timers are throttled
@@ -4283,6 +4351,7 @@ if (/[?&]fresh=/.test(location.search)) try {
             if (st.state === 'failed') {
                 ttfsFinish('error');
                 streamNote('failure', st.id, ERRTXT[st.err] || 'failed');
+                if (st.err === ERR.INSECURE && !window.RMApp) showInsecureAppModal(st.id);
             }
             if (st.state === 'paused' || st.state === 'stopped' || st.state === 'failed') listenFlush(true);
             playing = st.state === 'stopped' ? -1 : st.id;

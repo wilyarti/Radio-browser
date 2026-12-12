@@ -230,8 +230,8 @@ if (/[?&]fresh=/.test(location.search)) try {
             return false;
         }
     })();
-    const GL_CODES = PLAY ? 'RU/KO/ZH' : 'RU/ES/KO/ZH',
-        GL_NAMES = PLAY ? 'Russian, Korean and Chinese' : 'Russian, Spanish, Korean and Chinese';
+    const GL_CODES = PLAY ? 'RU/KO/ZH/JA' : 'RU/ES/KO/ZH/JA',
+        GL_NAMES = PLAY ? 'Russian, Korean, Chinese and Japanese' : 'Russian, Spanish, Korean, Chinese and Japanese';
     const DONATE_SHOWN = (() => {
         try {
             return !!DONATE_URL && !(window.RMApp && RMApp.channel && String(RMApp.channel()) === 'play');
@@ -356,7 +356,9 @@ if (/[?&]fresh=/.test(location.search)) try {
         'translation/gloss_ru.bin.gz': 3252444,
         'translation/gloss_ko.bin.gz': 1609156,
         'translation/gloss_zh.bin.gz': 1701582,
-        'translation/gloss_es.bin.gz': 3848163
+        'translation/gloss_es.bin.gz': 3848163,
+        'translation/sherpa-jp-moonshine.tar.gz': 47349099,
+        'translation/gloss_jp.bin.gz': 754792
     };
     let modelDB = null;
     const openModelDB = () => modelDB || (modelDB = new Promise((res, rej) => {
@@ -4608,8 +4610,8 @@ if (/[?&]fresh=/.test(location.search)) try {
     }
 
 // ---------- Settings: its own panel (top right ⚙). Every setting and every settings/data control lives here, nowhere else ----------
-    const CREDITS_ALL = `RU/ES/KO/ZH gloss credits: speech recognition <a href="https://k2-fsa.github.io/sherpa/onnx/" target="_blank" rel="noopener">sherpa-onnx</a> WASM SIMD for Russian, Spanish, Korean and Chinese; Russian: <a href="https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16" target="_blank" rel="noopener">streaming Zipformer small-ru int8</a> from <a href="https://huggingface.co/alphacep/vosk-model-small-streaming-ru" target="_blank" rel="noopener">Alpha Cephei vosk-model-small-streaming-ru</a> (Apache-2.0); Spanish: <a href="https://huggingface.co/Banafo/Kroko-ASR" target="_blank" rel="noopener">Kroko ASR</a> Spanish community streaming Zipformer int8 (CC BY-SA); Korean: <a href="https://huggingface.co/kangkyu/icefall-asr-ko-streaming-zipformer-72m" target="_blank" rel="noopener">icefall Korean Zipformer 72M</a> (Apache-2.0); Chinese: sherpa-onnx streaming Zipformer multi-zh-hans int8 (Apache-2.0); English glosses <a href="https://en.openrussian.org/" target="_blank" rel="noopener">OpenRussian.org</a> (CC BY-SA 4.0); word forms <a href="https://opencorpora.org/" target="_blank" rel="noopener">OpenCorpora</a> via pymorphy (CC BY-SA); word frequency <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (CC BY-SA 4.0); Spanish and Korean glosses <a href="https://kaikki.org/" target="_blank" rel="noopener">kaikki.org</a> / Wiktionary (CC BY-SA 4.0); Chinese glosses and pinyin <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener">CC-CEDICT</a> (CC BY-SA 4.0).`;
-    const CREDITS = PLAY ? CREDITS_ALL.replace('RU/ES/KO/ZH', 'RU/KO/ZH').replace('Russian, Spanish, Korean and Chinese', 'Russian, Korean and Chinese').replace(/Spanish: <a [^>]*>Kroko ASR<\/a>[^;]*; /, '').replace('Spanish and Korean glosses', 'Korean glosses') : CREDITS_ALL;
+    const CREDITS_ALL = `RU/ES/KO/ZH/JA gloss credits: speech recognition <a href="https://k2-fsa.github.io/sherpa/onnx/" target="_blank" rel="noopener">sherpa-onnx</a> WASM SIMD for Russian, Spanish, Korean, Chinese and Japanese; Russian: <a href="https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16" target="_blank" rel="noopener">streaming Zipformer small-ru int8</a> from <a href="https://huggingface.co/alphacep/vosk-model-small-streaming-ru" target="_blank" rel="noopener">Alpha Cephei vosk-model-small-streaming-ru</a> (Apache-2.0); Spanish: <a href="https://huggingface.co/Banafo/Kroko-ASR" target="_blank" rel="noopener">Kroko ASR</a> Spanish community streaming Zipformer int8 (CC BY-SA); Korean: <a href="https://huggingface.co/kangkyu/icefall-asr-ko-streaming-zipformer-72m" target="_blank" rel="noopener">icefall Korean Zipformer 72M</a> (Apache-2.0); Chinese: sherpa-onnx streaming Zipformer multi-zh-hans int8 (Apache-2.0); Japanese: <a href="https://github.com/usefulsensors/moonshine" target="_blank" rel="noopener">Moonshine Tiny JA</a> quantized via sherpa-onnx (MIT); English glosses <a href="https://en.openrussian.org/" target="_blank" rel="noopener">OpenRussian.org</a> (CC BY-SA 4.0); word forms <a href="https://opencorpora.org/" target="_blank" rel="noopener">OpenCorpora</a> via pymorphy (CC BY-SA); word frequency <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (CC BY-SA 4.0); Spanish and Korean glosses <a href="https://kaikki.org/" target="_blank" rel="noopener">kaikki.org</a> / Wiktionary (CC BY-SA 4.0); Chinese glosses and pinyin <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict" target="_blank" rel="noopener">CC-CEDICT</a> (CC BY-SA 4.0); Japanese glosses and readings <a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noopener">JMdict</a> (CC BY-SA 4.0).`;
+    const CREDITS = PLAY ? CREDITS_ALL.replace('RU/ES/KO/ZH/JA', 'RU/KO/ZH/JA').replace('Russian, Spanish, Korean, Chinese and Japanese', 'Russian, Korean, Chinese and Japanese').replace(/Spanish: <a [^>]*>Kroko ASR<\/a>[^;]*; /, '').replace('Spanish and Korean glosses', 'Korean glosses') : CREDITS_ALL;
     const dbtn = (id, label, key, cls = '') => `<button type="button" id="${id}" class="${cls}" aria-label="${esc(label)}" title="${esc(label)}"><svg viewBox="0 0 24 24" aria-hidden="true">${(IB[key].match(/<svg[^>]*>(.*)<\/svg>/) || [])[1] || ''}</svg>${esc(label)}</button>`;
 // ---------- About & Legal: static pages shown over the page (an iframe), so playback never stops; they also work offline ----------
     const LEGAL_PAGES = [['privacy.html', 'privacy_policy'], ['terms.html', 'terms_of_use'], ['warranty.html', 'warranty_disclaimer'], ['licenses.html', 'open_source_licences']];
@@ -4766,13 +4768,15 @@ if (/[?&]fresh=/.test(location.search)) try {
     const isKo = i => i >= 0 && (LI[i] || []).some(l => KO_L.has(l));
     const ZH_L = new Set(LANGV.map((l, k) => /^(chinese|zh|zho|cmn|chi|mandarin)$/i.test(l) ? k : -1).filter(k => k >= 0));
     const isZh = i => i >= 0 && (LI[i] || []).some(l => ZH_L.has(l));
+    const JA_L = new Set(LANGV.map((l, k) => /^(japanese|ja|jpn|日本語)$/i.test(l) ? k : -1).filter(k => k >= 0));
+    const isJa = i => i >= 0 && (LI[i] || []).some(l => JA_L.has(l));
     const ES_L = new Set(LANGV.map((l, k) => /^(spanish|es|spa|español|espanol|castellano)$/i.test(l) ? k : -1).filter(k => k >= 0));
     if (PLAY) {
         const b = document.getElementById('nprg');
-        if (b && b.title) b.title = b.title.replace('RU/ES/KO/ZH', 'RU/KO/ZH').replace('Russian or Spanish words', 'Russian words');
+        if (b && b.title) b.title = b.title.replace('RU/ES/KO/ZH/JA', 'RU/KO/ZH/JA').replace('Russian or Spanish words', 'Russian words');
     }
     const isEs = i => !PLAY && i >= 0 && (LI[i] || []).some(l => ES_L.has(l));
-    const glLang = i => isRu(i) ? 'ru' : isKo(i) ? 'ko' : isZh(i) ? 'zh' : isEs(i) ? 'es' : 'ru';
+    const glLang = i => isRu(i) ? 'ru' : isKo(i) ? 'ko' : isZh(i) ? 'zh' : isJa(i) ? 'ja' : isEs(i) ? 'es' : 'ru';
     const mobile = () => matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
     const rgAny = () => localStorage.getItem('radiomap.rugloss.any') === '1';
     const TXAUTO_KEY = 'radiomap.transcript.auto', txAutoOn = () => localStorage.getItem(TXAUTO_KEY) !== 'off';   // Settings > Auto-download transcripts (default on); rugloss.js reads the same key
@@ -4836,7 +4840,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         const b = $('#nprg');
         if (!b) return;
         const i = core.state.id;
-        b.style.display = rg && (rg.on() || rgAny() || isRu(i) || isKo(i) || isZh(i) || isEs(i)) ? '' : 'none';
+        b.style.display = rg && (rg.on() || rgAny() || isRu(i) || isKo(i) || isZh(i) || isJa(i) || isEs(i)) ? '' : 'none';
         if (rg) b.textContent = rg.code(glLang(i));
         b.classList.toggle('on', !!(rg && rg.on()));
         b.setAttribute('aria-pressed', rg && rg.on() ? 'true' : 'false');
@@ -5672,6 +5676,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         isRu,
         isKo,
         isZh,
+        isJa,
         isEs,
         diag,
         bytesFrom,

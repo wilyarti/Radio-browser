@@ -135,38 +135,32 @@ window.ContextAI = (function () {
         return { ctx, raw, glossHints, contentHints, count: utts.length };
     }
 
-    function buildPrompt({ ctx, raw, glossHints }) {
+    function buildPrompt({ ctx, raw }) {
         const meta = [
             ctx.name ? `Station: ${ctx.name}` : '',
             ctx.country ? `Country: ${ctx.country}` : '',
             ctx.langLabel ? `Language: ${ctx.langLabel}` : '',
-            ctx.tags ? `Tags: ${ctx.tags}` : '',
-            ctx.track ? `Live ICY title: ${ctx.track}` : '',
-            ctx.audio ? `Audio telemetry: ${ctx.audio}` : ''
+            ctx.track ? `Now playing: ${ctx.track}` : ''
         ].filter(Boolean).join('\n');
 
         const speech = raw
-            ? `Recent speech-to-text (may be noisy/garbled):\n${raw.slice(-900)}`
-            : 'Recent speech-to-text: (none captured yet)';
-        const hints = glossHints ? `\nEnglish dictionary hints: ${glossHints.slice(0, 400)}` : '';
+            ? `Transcript:\n${raw.slice(-900)}`
+            : 'Transcript: (none captured yet)';
 
         return [
-            'Explain in plain English what is actually happening or being discussed on this radio station right now. Do not translate word-for-word.',
-            'Return ONLY valid JSON with exact keys: {"format":"2-4 words","summary":"1-2 blunt plain-English sentences describing the topic","keywords":["3-5 short English topic tags"]}.',
+            'Read the transcript below and explain in plain English what is actually being discussed. Do not translate word-for-word and do not invent anything not in the transcript.',
+            'Return ONLY valid JSON with exact keys: {"format":"2-4 words","summary":"1-2 blunt plain-English sentences","keywords":["3-5 short English topic tags"]}.',
             '',
             meta,
-            speech + hints
+            speech
         ].join('\n');
     }
 
-    function buildCompactPrompt({ ctx, raw, contentHints }) {
-        if (contentHints && contentHints.length) {
-            return `Keywords: ${contentHints.slice(0, 14).join(', ')}\nWrite one short factual sentence stating the topic using ONLY these keywords.`;
-        }
+    function buildCompactPrompt({ ctx, raw }) {
         if (raw) {
-            return `Transcript: ${raw.slice(-260)}\nWrite one short factual sentence in English stating what this is about.`;
+            return `Transcript (${ctx.langLabel || 'speech'}):\n${raw.slice(-480)}\n\nSummarize in 1-2 short plain-English sentences what this transcript is talking about.`;
         }
-        return `Title: ${ctx.track || ctx.name || 'Broadcast'}\nWrite one short sentence describing this title.`;
+        return `Title: ${ctx.track || ctx.name || 'Broadcast'}\nDescribe this title in one short sentence.`;
     }
 
     function parseJsonResult(text) {
@@ -342,7 +336,7 @@ window.ContextAI = (function () {
 
         const promptText = spec.compact ? buildCompactPrompt(fresh) : buildPrompt(fresh);
         const sysPrompt = spec.compact
-            ? 'Write one short factual sentence describing the topic from the given keywords. Do not invent music or unrelated topics.'
+            ? 'Summarize the transcript in 1-2 plain-English sentences. Use only facts present in the transcript.'
             : 'You summarize noisy foreign radio transcripts into strict JSON. Ground strictly in the transcript; never invent topics.';
 
         const msg = await sendWorkerReq({
@@ -518,7 +512,7 @@ window.ContextAI = (function () {
         const { raw, glossHints, count } = getTranscriptBundle();
         const el = bubble.querySelector('#ctx-raw');
         el.textContent = raw
-            ? `${raw}\n\n${glossHints ? '[hints] ' + glossHints : ''}`
+            ? raw
             : `(no speech captured yet — ${count} chunks in last 75s)`;
     }
 

@@ -990,6 +990,7 @@ window.RuGloss = function (o) {
             g.src.connect(node);
             node.connect(g.ctx.destination);
         }
+        activeUuid = (o.station().uuid || '');
         o.snd.setDelay(L.delay);
         state = 'run';
         msg = '';
@@ -999,6 +1000,7 @@ window.RuGloss = function (o) {
     }
 
     function stop(why) {
+        activeUuid = '';
         if (rec && !rec._sherpa) {
             try {
                 rec.retrieveFinalResult();
@@ -1155,6 +1157,7 @@ window.RuGloss = function (o) {
     }
 
     // ---------- policy ----------
+    let activeUuid = '';
     let ctxOK = () => false;
 
     function want() {
@@ -1170,8 +1173,10 @@ window.RuGloss = function (o) {
         }
         lang = lg;
         L = LANGS[lg];
-        ctxOK = () => !!st.playing && st.cors === 'yes';
-        if (!on || !st.playing) {
+        const sameStation = !activeUuid || !st.uuid || st.uuid === activeUuid;
+        const buffering = on && sameStation && !!st.loading && (state === 'run' || loading);
+        ctxOK = () => (!!st.playing || (sameStation && !!st.loading)) && st.cors === 'yes';
+        if (!on || (!st.playing && !buffering)) {
             stop(!on ? 'toggled off' : 'not playing');
             msg = '';
             draw();

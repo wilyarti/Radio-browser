@@ -56,7 +56,7 @@ window.RuGloss = function (o) {
             dl: KEY + '.dl.es.sherpa',
             modelType: 'zipformer2',
             fold: true,
-            sizes: 'about 128 MB once (Spanish speech model 119.4 MB in two parts, sherpa-onnx WASM 4.3 MB, dictionary 3.8 MB; about 250 MB of memory while on, up to about 850 MB while loading)'
+            sizes: 'about 128 MB once (Spanish speech model 119.4 MB in two parts, sherpa-onnx WASM 4.3 MB, dictionary 3.8 MB; streamed in a background worker, ~220 MB while on)'
         },
         ko: {
             code: 'KO',
@@ -120,7 +120,8 @@ window.RuGloss = function (o) {
     let gl = null;
     let rec = null, node = null, chunks = [], fed = 0, words = [], utt = [], sents = [], raf = 0, lastKey = '',
         session = 0;
-    let sherpaMod = null, sherpaRec = null, sherpaStream = null, sherpaReady = false, sherpaLang = '', glWasm = null,
+    let sherpaWorker = null, sherpaReady = false, sherpaLang = '', sherpaReqId = 0, sherpaPending = null,
+        sherpaProgressCb = null, glWasm = null,
         dictLang = '', offBuf = [], offLen = 0, offSil = 0, offBusy = false, jaSeg = null;
     let utt0 = 0, forcing = false, lastAsr = 0, dropped = 0, recMs = 0, recAud = 0, skipAud = 0;
     let txLines = [], txMeta = {station: '', lang: '', t0: 0}, txLast = null, txOffered = [];
@@ -329,176 +330,142 @@ window.RuGloss = function (o) {
 
     const assetUrl = n => n + '?v=' + ((window.RM_H && RM_H[n]) || window.RM_V || 'dev');
 
-    function untar(u8) {
-        const dec = new TextDecoder(), files = {};
-        let o = 0, longName = '';
-        while (o + 512 <= u8.length) {
-            if (u8[o] === 0) break;
-            const type = String.fromCharCode(u8[o + 156] || 0);
-            const size = parseInt(dec.decode(u8.subarray(o + 124, o + 136)).replace(/\0.*$/, '').trim() || '0', 8) || 0;
-            const data = u8.subarray(o + 512, o + 512 + size);
-            if (type === 'L') {
-                longName = dec.decode(data).replace(/\0.*$/, '');
-                o += 512 + ((size + 511) & ~511);
-                continue;
-            }
-            if (type === 'K' || type === 'x' || type === 'g') {
-                o += 512 + ((size + 511) & ~511);
-                continue;
-            }
-            const name = longName || dec.decode(u8.subarray(o, o + 100)).replace(/\0.*$/, '');
-            longName = '';
-            if (name && !name.endsWith('/') && type !== '5') files[name.replace(/^.*\//, '')] = data;   // views into the tar (FS.writeFile copies)
-            o += 512 + ((size + 511) & ~511);
+    const absAssetUrl = n => new URL(assetUrl(n), location.href).href;
+
+    function killSherpaWorker() {
+        if (sherpaWorker) {
+            try { sherpaWorker.terminate(); } catch {}
+            sherpaWorker = null;
         }
-        return files;
+        sherpaReady = false;
+        sherpaLang = '';
+        modelLang = '';
+        offBusy = false;
+        if (sherpaPending) {
+            const rej = sherpaPending.reject;
+            sherpaPending = null;
+            rej(new Error('sherpa worker terminated'));
+        }
     }
 
-    function loadScript(src) {
-        return new Promise((res, rej) => {
-            const s = document.createElement('script');
-            s.src = src;
-            s.onload = res;
-            s.onerror = () => rej(new Error(src));
-            document.head.appendChild(s);
+    function sendSherpaReq(payload) {
+        const id = ++sherpaReqId;
+        return new Promise((resolve, reject) => {
+            sherpaPending = { id, resolve, reject };
+            sherpaWorker.postMessage(Object.assign({ id }, payload));
         });
     }
 
-    function sherpaPick(files, re, preferInt8) {
-        const hits = Object.keys(files).filter(n => re.test(n));
-        if (!hits.length) return null;
-        if (preferInt8) return hits.find(n => /\.int8\.onnx$/.test(n)) || hits[0];
-        return hits.find(n => !/\.int8\.onnx$/.test(n)) || hits[0];
+    function ensureSherpaWorker() {
+        if (sherpaWorker) return sherpaWorker;
+        sherpaWorker = new Worker(assetUrl('scripts/sherpa_worker.js'));
+        sherpaWorker.onmessage = ev => {
+            const m = ev.data || {};
+            if (m.type === 'progress') {
+                if (sherpaProgressCb) sherpaProgressCb(m.what, m.p);
+            } else if (m.type === 'diag') {
+                diag(m.kind, Object.assign({}, m.data, stInfo()));
+            } else if ((m.type === 'loaded' || m.type === 'started') && sherpaPending && m.id === sherpaPending.id) {
+                const p = sherpaPending;
+                sherpaPending = null;
+                p.resolve(m);
+            } else if (m.type === 'error') {
+                if (sherpaPending && m.id === sherpaPending.id) {
+                    const p = sherpaPending;
+                    sherpaPending = null;
+                    p.reject(new Error(m.msg || 'sherpa worker error'));
+                } else {
+                    if (m.offline) offBusy = false;
+                    diag('err', { msg: 'sherpa-worker: ' + (m.msg || ''), stack: m.stack || '' });
+                }
+            } else if (m.type === 'partial') {
+                recMs += m.ms || 0;
+                recAud += m.sec || 0;
+                if (m.fed != null) lastAsr = Math.max(lastAsr, m.fed);
+                if (state === 'run' && gl && L.mode === 'word') applySherpaPartial(m.result, m.tBase);
+                maybeReportRtf();
+            } else if (m.type === 'final') {
+                recMs += m.ms || 0;
+                recAud += m.sec || 0;
+                if (m.fed != null) lastAsr = Math.max(lastAsr, m.fed);
+                if (m.offline) {
+                    offBusy = false;
+                    if (m.session !== session) return;
+                }
+                if (gl) {
+                    const tBase = m.tBase || Math.max(0, fed - (L.chunk || 4));
+                    if (L.mode === 'word') {
+                        onResult({ result: sherpaToWords(m.result, tBase) });
+                    } else {
+                        emitSent(m.result, tBase);
+                    }
+                    utt0 = 0;
+                }
+                maybeReportRtf();
+            } else if (m.type === 'tick') {
+                recMs += m.ms || 0;
+                recAud += m.sec || 0;
+                if (m.fed != null) lastAsr = Math.max(lastAsr, m.fed);
+                maybeReportRtf();
+            }
+        };
+        sherpaWorker.onerror = ev => {
+            const em = (ev && ev.message) ? ev.message : 'sherpa worker crashed';
+            diag('err', { msg: 'sherpa-worker: ' + em, ...stInfo() });
+            killSherpaWorker();
+        };
+        return sherpaWorker;
+    }
+
+    function maybeReportRtf() {
+        if (recAud >= 2) {
+            const sp = o.snd.lastSpeech ? o.snd.lastSpeech() : null;
+            diag('rtf', {
+                rtf: recAud ? recMs / 1000 / recAud : 0,
+                postMs: +recMs.toFixed(1),
+                aud: +recAud.toFixed(2),
+                backlog: +Math.max(0, fed - lastAsr).toFixed(2),
+                dropped,
+                skip: +skipAud.toFixed(2),
+                speech: sp,
+                engine: L.engine, ...stInfo()
+            });
+            recMs = 0;
+            recAud = 0;
+        }
     }
 
     async function loadSherpa(progress, lg) {
         const X = LANGS[lg];
-        if (!sherpaReady) {
-            const t0 = performance.now();
-            const wasm = await o.gunzip(await o.fetchBig(X.wasm, p => progress('speech engine', p)));
-            await new Promise((res, rej) => {
-                const t = setTimeout(() => rej(new Error('sherpa wasm timeout')), 60000);
-                window.Module = {
-                    wasmBinary: wasm, onRuntimeInitialized: () => {
-                        clearTimeout(t);
-                        res();
-                    }, printErr: () => {
-                    }
-                };
-                loadScript(assetUrl('scripts/sherpa-onnx-wasm-combined.js')).catch(rej);
-            });
-            sherpaMod = window.Module;
-            if (!window.createOnlineRecognizer) await loadScript(assetUrl('scripts/sherpa-asr.js'));
-            sherpaReady = true;
-            diag('worker', {
-                what: 'bin/sherpa-onnx-wasm',
-                ms: Math.round(performance.now() - t0),
-                bytes: wasm.length, ...stInfo()
-            });
+        if (sherpaWorker && sherpaReady && sherpaLang === lg) return;
+        // Switching languages: terminate old worker first so Emscripten WASM linear memory is reclaimed!
+        if (sherpaWorker && sherpaLang && sherpaLang !== lg) {
+            killSherpaWorker();
         }
-        if (sherpaRec && sherpaLang === lg) return;
-        if (sherpaRec) {
-            try {
-                sherpaRec.free();
-            } catch {
-            }
-            sherpaRec = null;
-            sherpaLang = '';
-        }
-        const t0 = performance.now();
-        const parts = Array.isArray(X.model) ? X.model : [X.model], tars = [];
-        for (let k = 0; k < parts.length; k++) tars.push(await o.gunzip(await o.fetchBig(parts[k], p => progress(X.name + ' model' + (parts.length > 1 ? ` ${k + 1}/${parts.length}` : ''), p))));
-        let tar = tars[0];
-        if (tars.length > 1) {
-            tar = new Uint8Array(tars.reduce((n, t) => n + t.length, 0));
-            let at = 0;
-            for (const t of tars) {
-                tar.set(t, at);
-                at += t.length;
-            }
-            tars.length = 0;
-        }
-        const files = untar(tar);
-        if (X.offline) {
-            const enc = Object.keys(files).find(n => /encoder.*\.(ort|onnx)$/.test(n));
-            const dec = Object.keys(files).find(n => /decoder.*merged.*\.(ort|onnx)$/.test(n));
-            const tok = Object.keys(files).find(n => /tokens\.txt$/.test(n));
-            if (!enc || !dec || !tok) throw new Error('sherpa offline model missing encoder/decoder_merged/tokens');
-            sherpaMod.FS.writeFile('/encoder_model.ort', files[enc]);
-            sherpaMod.FS.writeFile('/decoder_model_merged.ort', files[dec]);
-            sherpaMod.FS.writeFile('/tokens.txt', files[tok]);
-            sherpaRec = new window.OfflineRecognizer({
-                featConfig: {sampleRate: 16000, featureDim: 80},
-                modelConfig: {
-                    moonshine: {
-                        preprocessor: '',
-                        encoder: '/encoder_model.ort',
-                        uncachedDecoder: '',
-                        cachedDecoder: '',
-                        mergedDecoder: '/decoder_model_merged.ort',
-                    },
-                    tokens: '/tokens.txt',
-                    numThreads: 1,
-                    provider: 'cpu',
-                    debug: 0,
-                },
-                decodingMethod: 'greedy_search',
-            }, sherpaMod);
-            for (const f of ['/encoder_model.ort', '/decoder_model_merged.ort', '/tokens.txt']) {
-                try {
-                    sherpaMod.FS.unlink(f);
-                } catch {
-                }
-            }
-        } else {
-            const enc = sherpaPick(files, /encoder.*\.onnx$/, true);
-            const dec = sherpaPick(files, /decoder.*\.onnx$/, false);   // fp32 decoder if both exist
-            const joi = sherpaPick(files, /joiner.*\.onnx$/, true);
-            const tok = Object.keys(files).find(n => /tokens\.txt$/.test(n));
-            if (!enc || !dec || !joi || !tok) throw new Error('sherpa model missing encoder/decoder/joiner/tokens');
-            sherpaMod.FS.writeFile('/encoder.onnx', files[enc]);
-            sherpaMod.FS.writeFile('/decoder.onnx', files[dec]);
-            sherpaMod.FS.writeFile('/joiner.onnx', files[joi]);
-            sherpaMod.FS.writeFile('/tokens.txt', files[tok]);
-            sherpaRec = createOnlineRecognizer(sherpaMod, {
-                featConfig: {sampleRate: 16000, featureDim: 80},
-                modelConfig: {
-                    transducer: {encoder: '/encoder.onnx', decoder: '/decoder.onnx', joiner: '/joiner.onnx'},
-                    paraformer: {encoder: '', decoder: ''},
-                    zipformer2Ctc: {model: ''},
-                    nemoCtc: {model: ''},
-                    toneCtc: {model: ''},
-                    tokens: '/tokens.txt',
-                    numThreads: 1,
-                    provider: 'cpu',
-                    debug: 0,
+        sherpaProgressCb = progress;
+        ensureSherpaWorker();
+        const parts = Array.isArray(X.model) ? X.model : [X.model];
+        try {
+            await sendSherpaReq({
+                type: 'load',
+                cfg: {
+                    lang: lg,
+                    name: X.name,
+                    offline: !!X.offline,
+                    mode: X.mode,
+                    chunk: X.chunk || 0,
                     modelType: X.modelType || 'zipformer2',
-                    modelingUnit: 'cjkchar',
-                    bpeVocab: '',
-                },
-                decodingMethod: 'greedy_search',
-                maxActivePaths: 4,
-                enableEndpoint: 1,
-                rule1MinTrailingSilence: 2.4,
-                rule2MinTrailingSilence: 1.2,
-                rule3MinUtteranceLength: 20,
-                hotwordsFile: '',
-                hotwordsScore: 1.5,
-                ctcFstDecoderConfig: {graph: '', maxActive: 3000},
-                ruleFsts: '',
-                ruleFars: '',
-            });
-            // The recogniser has read the files into its own memory: drop the MEMFS copies (the model is large for ES).
-            for (const f of ['/encoder.onnx', '/decoder.onnx', '/joiner.onnx', '/tokens.txt']) {
-                try {
-                    sherpaMod.FS.unlink(f);
-                } catch {
+                    wasmUrl: absAssetUrl(X.wasm),
+                    combinedJsUrl: absAssetUrl('scripts/sherpa-onnx-wasm-combined.js'),
+                    asrJsUrl: absAssetUrl('scripts/sherpa-asr.js'),
+                    modelUrls: parts.map(absAssetUrl)
                 }
-            }
+            });
+            sherpaReady = true;
+            sherpaLang = lg;
+        } finally {
+            sherpaProgressCb = null;
         }
-        if (!sherpaRec || !sherpaRec.handle) throw new Error('sherpa recogniser failed');
-        sherpaLang = lg;
-        diag('unpack', {lang: lg, ms: Math.round(performance.now() - t0), bytes: tar.length, ...stInfo()});
     }
 
     // Join a mid-word BPE split only when the concatenation is in the RU dictionary
@@ -564,11 +531,10 @@ window.RuGloss = function (o) {
         }));
     }
 
-    function sherpaPartial() {
-        if (!sherpaRec || !sherpaStream || L.mode !== 'word') return;
-        const r = sherpaRec.getResult(sherpaStream) || {};
-        const tBase = utt0 || Math.max(0, fed - 0.25);
-        const res = sherpaToWords(r, tBase).filter(goodWord), out = [];
+    function applySherpaPartial(r, tBase) {
+        if (!gl || L.mode !== 'word') return;
+        const base = tBase != null ? tBase : (utt0 || Math.max(0, fed - 0.25));
+        const res = sherpaToWords(r || {}, base).filter(goodWord), out = [];
         for (let k = 0; k < res.length; k++) {
             const x = res[k], w = mkWord(x.word, x.start, x.end, true), old = utt[k];
             if (old && old.shownAt) w.shownAt = old.shownAt;
@@ -578,15 +544,7 @@ window.RuGloss = function (o) {
     }
 
     function sherpaPartialWith(r) {
-        const sr = sherpaRec, ss = sherpaStream;
-        sherpaRec = {getResult: () => r};
-        sherpaStream = sherpaStream || {};
-        try {
-            sherpaPartial();
-        } finally {
-            sherpaRec = sr;
-            sherpaStream = ss;
-        }
+        applySherpaPartial(r, utt0 || Math.max(0, fed - 0.25));
     }
 
     function emitSent(r, tBase) {
@@ -620,7 +578,7 @@ window.RuGloss = function (o) {
     }
 
     function sherpaFlush(syncNow) {
-        if (!sherpaRec || !gl) return;
+        if (!sherpaWorker || !sherpaReady || !gl) return;
         if (L.offline) {
             if (!offLen || (offBusy && !syncNow)) return;
             const pcm = new Float32Array(offLen);
@@ -636,54 +594,12 @@ window.RuGloss = function (o) {
             offSil = 0;
             utt0 = 0;
             lastAsr = fed;
-            const runDecode = () => {
-                if (mySess !== session || !sherpaRec || !gl) { offBusy = false; return; }
-                offBusy = true;
-                let r = {};
-                const t0 = performance.now();
-                const decodeOffline = () => {
-                    const s = sherpaRec.createStream();
-                    try {
-                        s.acceptWaveform(16000, pcm);
-                        sherpaRec.decode(s);
-                        r = sherpaRec.getResult(s) || {};
-                    } catch (err) {
-                        diag('err', {msg: 'sherpa-offline: ' + (err.message || err), stack: err.stack || ''});
-                    } finally {
-                        try { s.free(); } catch {}
-                    }
-                };
-                try {
-                    rmSpan('gloss.asr.decode', 'speech.decode', {lang}, decodeOffline);
-                    recMs += performance.now() - t0;
-                    recAud += pcm.length / 16000;
-                    if (mySess === session && gl) emitSent(r, tBase);
-                } finally {
-                    offBusy = false;
-                }
-            };
-            if (syncNow) runDecode();
-            else { offBusy = true; setTimeout(runDecode, 0); }
+            offBusy = true;
+            sherpaWorker.postMessage({ type: 'offline_decode', pcm, tBase, fed, session: mySess }, [pcm.buffer]);
             return;
         }
-        if (!sherpaStream) return;
-        const r = sherpaRec.getResult(sherpaStream) || {};
         const tBase = utt0 || Math.max(0, fed - (L.chunk || 4));
-        if (L.mode === 'word') {
-            onResult({result: sherpaToWords(r, tBase)});
-            try {
-                sherpaRec.reset(sherpaStream);
-            } catch {
-            }
-            utt0 = 0;
-            lastAsr = fed;
-            return;
-        }
-        emitSent(r, tBase);
-        try {
-            sherpaRec.reset(sherpaStream);
-        } catch {
-        }
+        sherpaWorker.postMessage({ type: 'flush', tBase, fed });
         utt0 = 0;
         lastAsr = fed;
     }
@@ -832,7 +748,7 @@ window.RuGloss = function (o) {
     async function start(lg) {
         lang = lg;
         L = LANGS[lg];
-        if (!(sherpaRec && modelLang === lg && gls[lg]) && localStorage.getItem(L.dl) !== '1') {
+        if (!(sherpaWorker && sherpaReady && modelLang === lg && gls[lg]) && localStorage.getItem(L.dl) !== '1') {
             state = 'ask';
             msg = `${L.code} gloss downloads ${L.sizes}, then works from the cache. <button data-rg="yes">Download</button><button data-rg="no">Not now</button>`;
             draw();
@@ -886,14 +802,10 @@ window.RuGloss = function (o) {
         }
         const sherpa = L.engine === 'sherpa';
         if (!sherpa) throw new Error('unsupported engine ' + L.engine);
-        if (sherpaStream) {
-            try {
-                sherpaStream.free();
-            } catch {
-            }
-            sherpaStream = null;
+        if (sherpaWorker && !L.offline) {
+            await sendSherpaReq({ type: 'start' });
+            if (my !== session || !want()) return;
         }
-        if (!L.offline) sherpaStream = sherpaRec.createStream();
         offBuf = [];
         offLen = 0;
         offSil = 0;
@@ -941,38 +853,12 @@ window.RuGloss = function (o) {
                 lastAsr = fed;
                 fed += sec;
                 if (!offBusy && ((offSil >= 0.35 && offLen >= 16000 * 0.7) || (L.chunk && offLen >= 16000 * L.chunk))) sherpaFlush(false);
-            } else if (sherpa) {
+            } else if (sherpa && sherpaWorker) {
                 if (!utt0) utt0 = fed;
-                const t0 = performance.now();
-                const decodeChunk = () => {
-                    try {
-                        sherpaStream.acceptWaveform(16000, m.pcm);
-                        while (sherpaRec.isReady(sherpaStream)) sherpaRec.decode(sherpaStream);
-                    } catch (err) {
-                        diag('err', {msg: 'sherpa: ' + (err.message || err), stack: err.stack || ''});
-                    }
-                };
-                rmSpan('gloss.asr.decode', 'speech.decode', {lang: lg}, decodeChunk);
-                recMs += performance.now() - t0;
-                recAud += sec;
-                lastAsr = fed;
+                const tBase = utt0 || Math.max(0, fed - 0.25);
+                const pcm = new Float32Array(m.pcm);
                 fed += sec;
-                if (sherpaRec.isEndpoint(sherpaStream) || (L.chunk && utt0 && fed - utt0 >= L.chunk)) sherpaFlush();
-                else if (L.mode === 'word') sherpaPartial();
-            }
-            if (recAud >= 2) {
-                diag('rtf', {
-                    rtf: recAud ? recMs / 1000 / recAud : 0,
-                    postMs: +recMs.toFixed(1),
-                    aud: +recAud.toFixed(2),
-                    backlog: +Math.max(0, fed - lastAsr).toFixed(2),
-                    dropped,
-                    skip: +skipAud.toFixed(2),
-                    speech: sp,
-                    engine: L.engine, ...stInfo()
-                });
-                recMs = 0;
-                recAud = 0;
+                sherpaWorker.postMessage({ type: 'pcm', pcm, fed, sec, utt0, tBase }, [pcm.buffer]);
             }
         };
         if (useAeTap3) {
@@ -1041,13 +927,11 @@ window.RuGloss = function (o) {
             offSil = 0;
             offBusy = false;
         }
-        if (sherpaStream) {
+        if (sherpaWorker && !L.offline && state === 'run') {
             try {
-                sherpaFlush();
-                sherpaStream.free();
-            } catch {
-            }
-            sherpaStream = null;
+                const tBase = utt0 || Math.max(0, fed - (L.chunk || 4));
+                sherpaWorker.postMessage({ type: 'stop', flush: true, tBase, fed });
+            } catch {}
         }
         if (rec) {
             if (!rec._sherpa) {
@@ -1232,7 +1116,11 @@ window.RuGloss = function (o) {
             }
             update();
             o.onState && o.onState();
-            if (was && !on) txFinish();
+            if (was && !on) {
+                txFinish();
+                // Terminate worker on gloss-off so Emscripten's WASM linear memory is returned to the OS/browser
+                killSherpaWorker();
+            }
         },
         recordFinal: (text, info) => txPush(text, info),
         transcript: () => txLines.slice(),
@@ -1243,7 +1131,7 @@ window.RuGloss = function (o) {
             const g = gls[lg || lang];
             return g ? g.find(w) : null;
         },
-        ready: () => !!(sherpaRec && gl),
+        ready: () => !!(sherpaWorker && sherpaReady && gl),
         lang: () => lang,
         engine: () => L.engine,
         code: lg => (LANGS[lg] || LANGS[lang]).code,
@@ -1256,31 +1144,18 @@ window.RuGloss = function (o) {
         _t: {   // test hooks: feed ASR results straight into the pipeline
             resText, words: (r, t) => sherpaToWords(r, t || 0),
             flushSherpa(r) {
-                const sr = sherpaRec, ss = sherpaStream;
-                sherpaRec = {
-                    getResult: () => r, reset() {
-                    }
-                };
-                sherpaStream = sherpaStream || {};
-                try {
-                    sherpaFlush();
-                } finally {
-                    sherpaRec = sr;
-                    sherpaStream = ss;
-                }
+                if (!gl) return;
+                const tBase = utt0 || Math.max(0, fed - (L.chunk || 4));
+                if (L.mode === 'word') onResult({ result: sherpaToWords(r || {}, tBase) });
+                else emitSent(r || {}, tBase);
+                utt0 = 0;
+                lastAsr = fed;
             },
             partial: t => sherpaPartialWith(t),
         },
         terminate() {
             stop('terminated');
-            if (sherpaRec) {
-                try {
-                    sherpaRec.free();
-                } catch {
-                }
-                sherpaRec = null;
-                sherpaLang = '';
-            }
+            killSherpaWorker();
         },
     };
     return api;

@@ -179,11 +179,16 @@ window.ContextAI = (function () {
                     tf.env.allowLocalModels = false;
                     tf.env.useBrowserCache = true;
                 }
-                const hasWebGPU = typeof navigator !== 'undefined' && !!navigator.gpu;
-                onStatus(`Downloading Qwen2.5-0.5B (${hasWebGPU ? 'WebGPU' : 'WASM'}, ~390 MB once)…`);
-                localPipe = await tf.pipeline('text-generation', 'onnx-community/Qwen2.5-0.5B-Instruct', {
+                let hasWebGPU = false;
+                try {
+                    if (typeof navigator !== 'undefined' && navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
+                        const adapter = await navigator.gpu.requestAdapter();
+                        hasWebGPU = !!adapter;
+                    }
+                } catch {}
+                const mkOpts = dev => ({
                     dtype: 'q4',
-                    device: hasWebGPU ? 'webgpu' : 'wasm',
+                    device: dev,
                     progress_callback: p => {
                         if (!p) return;
                         if (p.status === 'progress' && typeof p.progress === 'number') {
@@ -193,6 +198,20 @@ window.ContextAI = (function () {
                         }
                     }
                 });
+                const tryLoad = async dev => {
+                    onStatus(`Downloading Qwen2.5-0.5B (${dev.toUpperCase()}, ~390 MB once)…`);
+                    return await tf.pipeline('text-generation', 'onnx-community/Qwen2.5-0.5B-Instruct', mkOpts(dev));
+                };
+                if (hasWebGPU) {
+                    try {
+                        localPipe = await tryLoad('webgpu');
+                    } catch (e) {
+                        onStatus('WebGPU unavailable on this device, falling back to WASM…');
+                        localPipe = await tryLoad('wasm');
+                    }
+                } else {
+                    localPipe = await tryLoad('wasm');
+                }
             } finally {
                 localLoading = false;
             }
@@ -253,7 +272,10 @@ window.ContextAI = (function () {
             format = 'Sports Broadcast';
         }
 
-        const hints = glossHints ? glossHints.split(/,\s*/).filter(Boolean) : [];
+        const STOP = new Set(['of','from','to','the','a','an','in','on','at','for','with','by','that','which','this','these','those','because','you','your','him','her','his','it','its','itself','oneself','(oneself)','yes','no','and','or','but','is','are','was','were','be','been','have','has','had','do','does','did','not','they','them','their','we','us','our','he','she','my','me','i','as','so','if','all','one','about','into','out','up','there','here','what','who','when','where','how','can','will','would','just','very','more','also','to him','to her','to me','to be','to have','to do']);
+        const hints = glossHints
+            ? glossHints.split(/,\s*/).map(w => w.trim()).filter(w => w.length >= 3 && !STOP.has(w.toLowerCase()) && !/^\([^)]+\)$/.test(w))
+            : [];
         let summary = '';
         if (raw && hints.length) {
             summary = `${ctx.langLabel || 'Foreign-language'} ${format.toLowerCase()} on ${ctx.name || 'this station'}. Live speech is picking up terms around: ${hints.slice(0, 8).join(', ')}. Switch backend to Local Qwen 0.5B, Chrome Nano, or Gemini API for a full plain-English topic briefing.`;
@@ -286,13 +308,14 @@ window.ContextAI = (function () {
             '#ctx-close{background:transparent;border:0;color:#9aa4b8;font-size:18px;cursor:pointer;padding:2px 6px;border-radius:8px}' +
             '#ctx-close:hover{background:rgba(255,255,255,.08);color:#fff}' +
             '#ctx-body{overflow-y:auto;padding:14px 15px;display:flex;flex-direction:column;gap:12px}' +
+            '#ctx-body>*{flex-shrink:0}' +
             '#ctx-fmt-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}' +
             '#ctx-fmt{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(57,255,156,.12);border:1px solid rgba(57,255,156,.32);color:#7dffbe;font:600 11px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;text-transform:uppercase}' +
             '#ctx-st{font-size:11px;color:#8c96ab}' +
             '#ctx-sum{font-size:15px;line-height:1.48;color:#f2f5fa;background:rgba(7,9,14,.72);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 13px;box-shadow:inset 0 1px 4px rgba(0,0,0,.45)}' +
             '#ctx-kws{display:flex;flex-wrap:wrap;gap:6px}' +
             '.ctx-kw{font:500 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;padding:4px 8px;border-radius:999px;background:rgba(255,184,77,.12);border:1px solid rgba(255,184,77,.28);color:#ffd285}' +
-            '#ctx-status{font:500 11px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;color:#8fa1bf;min-height:14px}' +
+            '#ctx-status{font:500 11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#8fa1bf;min-height:14px;word-break:break-word}' +
             '#ctx-listen-bar{display:none;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:10px;background:rgba(255,184,77,.10);border:1px solid rgba(255,184,77,.28);font-size:12px;color:#f5d59c}' +
             '#ctx-listen-bar button{background:#ffb84d;color:#11141b;border:0;border-radius:8px;padding:6px 10px;font:600 11.5px/1 system-ui;cursor:pointer;white-space:nowrap}' +
             '.ctx-det{border-top:1px solid rgba(255,255,255,.08);padding-top:9px}' +

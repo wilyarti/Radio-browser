@@ -50,7 +50,7 @@ async function ensureModel(modelId, preferWebGPU, dtypeWasm, dtypeGpu) {
             if (p.status === 'progress' && typeof p.progress === 'number') {
                 post({ type: 'status', text: `Downloading ${p.file || shortName}: ${Math.round(p.progress)}%` });
             } else if (p.status === 'ready') {
-                post({ type: 'status', text: 'Model ready, analysing broadcast…' });
+                post({ type: 'status', text: 'Model ready…' });
             }
         }
     });
@@ -80,18 +80,28 @@ async function ensureModel(modelId, preferWebGPU, dtypeWasm, dtypeGpu) {
 self.addEventListener('message', async ev => {
     const msg = ev.data || {};
     const id = msg.id;
+    if (msg.type === 'warmup') {
+        try {
+            const { device } = await ensureModel(msg.modelId, msg.preferWebGPU, msg.dtypeWasm, msg.dtypeGpu);
+            post({ type: 'warmed', id, device });
+        } catch (err) {
+            post({ type: 'error', id, message: String(err && err.message ? err.message : err) });
+        }
+        return;
+    }
     if (msg.type !== 'run') return;
     try {
         const { pipe: p, device } = await ensureModel(msg.modelId, msg.preferWebGPU, msg.dtypeWasm, msg.dtypeGpu);
         post({ type: 'status', text: `Analysing with ${msg.label || msg.modelId} (${device.toUpperCase()})…` });
         const messages = [
-            { role: 'system', content: 'You summarize noisy foreign radio transcripts into strict JSON.' },
+            { role: 'system', content: msg.systemPrompt || 'You summarize radio broadcasts in plain English.' },
             { role: 'user', content: msg.prompt }
         ];
         const res = await p(messages, {
-            max_new_tokens: msg.maxNewTokens || 96,
+            max_new_tokens: msg.maxNewTokens || 64,
             do_sample: false,
-            temperature: 0.1
+            repetition_penalty: 1.25,
+            no_repeat_ngram_size: 3
         });
         const gen = res && res[0] && res[0].generated_text;
         const reply = Array.isArray(gen) ? (gen[gen.length - 1]?.content || '') : String(gen || '');

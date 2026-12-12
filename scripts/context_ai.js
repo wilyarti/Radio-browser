@@ -30,9 +30,12 @@ window.ContextAI = (function () {
     let modal = null;
     let busy = false;
     let autoTimer = null;
-    let localPipe = null;
-    let localLoading = false;
+    let localWorker = null;
+    let localWorkerModel = '';
+    let localReqId = 0;
+    let localPending = null;
     let nanoSession = null;
+    const isMobile = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
 
     function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
@@ -168,67 +171,95 @@ window.ContextAI = (function () {
         return { parsed: parseJsonResult(out), engine: 'Gemini Nano (on-device)' };
     }
 
-    async function runLocalQwen(prompt, onStatus) {
-        if (!localPipe) {
-            if (localLoading) throw new Error('Local model is already loading…');
-            localLoading = true;
-            try {
-                onStatus('Loading Transformers.js runtime…');
-                const tf = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1');
-                if (tf.env) {
-                    tf.env.allowLocalModels = false;
-                    tf.env.useBrowserCache = true;
-                }
-                let hasWebGPU = false;
-                try {
-                    if (typeof navigator !== 'undefined' && navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
-                        const adapter = await navigator.gpu.requestAdapter();
-                        hasWebGPU = !!adapter;
-                    }
-                } catch {}
-                const mkOpts = dev => ({
-                    dtype: 'q4',
-                    device: dev,
-                    progress_callback: p => {
-                        if (!p) return;
-                        if (p.status === 'progress' && typeof p.progress === 'number') {
-                            onStatus(`Downloading ${p.file || 'Qwen2.5-0.5B'}: ${Math.round(p.progress)}%`);
-                        } else if (p.status === 'ready') {
-                            onStatus('Model ready, analysing broadcast…');
-                        }
-                    }
-                });
-                const tryLoad = async dev => {
-                    onStatus(`Downloading Qwen2.5-0.5B (${dev.toUpperCase()}, ~390 MB once)…`);
-                    return await tf.pipeline('text-generation', 'onnx-community/Qwen2.5-0.5B-Instruct', mkOpts(dev));
-                };
-                if (hasWebGPU) {
-                    try {
-                        localPipe = await tryLoad('webgpu');
-                    } catch (e) {
-                        onStatus('WebGPU unavailable on this device, falling back to WASM…');
-                        localPipe = await tryLoad('wasm');
-                    }
-                } else {
-                    localPipe = await tryLoad('wasm');
-                }
-            } finally {
-                localLoading = false;
-            }
+    const LOCAL_MODELS = {
+        local: {
+            modelId: 'onnx-community/SmolLM2-135M-Instruct-ONNX-MHA',
+            label: 'Local SmolLM2-135M',
+            dtypeWasm: 'q8',
+            dtypeGpu: 'q4f16',
+            maxNewTokens: 96
+        },
+        local_qwen: {
+            modelId: 'onnx-community/Qwen2.5-0.5B-Instruct',
+            label: 'Local Qwen2.5-0.5B',
+            dtypeWasm: 'q4',
+            dtypeGpu: 'q4',
+            maxNewTokens: 110
         }
-        onStatus('Analysing with local Qwen2.5-0.5B…');
-        const messages = [
-            { role: 'system', content: 'You summarize noisy foreign radio transcripts into strict JSON.' },
-            { role: 'user', content: prompt }
-        ];
-        const res = await localPipe(messages, {
-            max_new_tokens: 110,
-            do_sample: false,
-            temperature: 0.1
+    };
+
+    function unloadLocalWorker() {
+        if (localWorker) {
+            try { localWorker.terminate(); } catch {}
+            localWorker = null;
+            localWorkerModel = '';
+        }
+        if (localPending) {
+            const rej = localPending.reject;
+            localPending = null;
+            rej(new Error('Local AI worker unloaded.'));
+        }
+    }
+
+    async function probeWebGPU() {
+        try {
+            if (typeof navigator !== 'undefined' && navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
+                return !!(await navigator.gpu.requestAdapter());
+            }
+        } catch {}
+        return false;
+    }
+
+    async function runLocalModel(presetKey, prompt, onStatus) {
+        const spec = LOCAL_MODELS[presetKey] || LOCAL_MODELS.local;
+        const hasWebGPU = await probeWebGPU();
+        if (presetKey === 'local_qwen' && isMobile && !hasWebGPU) {
+            throw new Error('Qwen2.5-0.5B WASM (~1 GB RAM) crashes mobile Chrome tabs while speech capture is active. Switch Engine to Local Lite (SmolLM2-135M) or Gemini 2.5 Flash-Lite API (0 MB RAM).');
+        }
+        if (localPending) throw new Error('Local model is already running…');
+        if (localWorker && localWorkerModel && localWorkerModel !== spec.modelId) {
+            unloadLocalWorker();
+        }
+        if (!localWorker) {
+            const v = (typeof window !== 'undefined' && window.RM_V) ? ('?v=' + encodeURIComponent(window.RM_V)) : '';
+            localWorker = new Worker('scripts/context_worker.js' + v, { type: 'module' });
+            localWorkerModel = spec.modelId;
+            localWorker.addEventListener('message', ev => {
+                const msg = ev.data || {};
+                if (msg.type === 'status') {
+                    if (localPending && localPending.onStatus) localPending.onStatus(msg.text);
+                } else if (msg.type === 'result' && localPending && msg.id === localPending.id) {
+                    const p = localPending;
+                    localPending = null;
+                    p.resolve({ parsed: parseJsonResult(msg.text), engine: msg.engine || spec.label });
+                } else if (msg.type === 'error' && localPending && msg.id === localPending.id) {
+                    const p = localPending;
+                    localPending = null;
+                    p.reject(new Error(msg.message || 'Local model error'));
+                }
+            });
+            localWorker.addEventListener('error', ev => {
+                const msg = (ev && ev.message) ? ev.message : 'Local AI worker crashed (out of memory). Try Heuristic or Gemini API.';
+                unloadLocalWorker();
+                if (onStatus) onStatus(msg);
+            });
+        }
+        const id = ++localReqId;
+        onStatus(`Starting ${spec.label} in background worker…`);
+        return await new Promise((resolve, reject) => {
+            localPending = { id, resolve, reject, onStatus };
+            localWorker.postMessage({
+                type: 'run',
+                id,
+                modelId: spec.modelId,
+                label: spec.label,
+                preferWebGPU: hasWebGPU,
+                dtypeWasm: spec.dtypeWasm,
+                dtypeGpu: spec.dtypeGpu,
+                maxNewTokens: spec.maxNewTokens,
+                prompt
+            });
         });
-        const gen = res && res[0] && res[0].generated_text;
-        const reply = Array.isArray(gen) ? (gen[gen.length - 1]?.content || '') : String(gen || '');
-        return { parsed: parseJsonResult(reply), engine: 'Local Qwen2.5-0.5B' };
     }
 
     async function runGeminiApi(prompt, onStatus) {
@@ -352,8 +383,9 @@ window.ContextAI = (function () {
             '          <select id="ctx-backend">' +
             '            <option value="auto">Auto (Chrome Nano → Local → Gemini → Heuristic)</option>' +
             '            <option value="nano">Chrome Built-in AI (Gemini Nano, 0 MB)</option>' +
-            '            <option value="local">Local On-Device Qwen2.5-0.5B (~390 MB, WebGPU/WASM)</option>' +
-            '            <option value="gemini">Gemini 2.5 Flash-Lite API (BYOK, instant)</option>' +
+            '            <option value="local">Local Lite — SmolLM2-135M (~137 MB, Mobile-safe)</option>' +
+            '            <option value="local_qwen">Local Qwen2.5-0.5B (~400 MB, Desktop WebGPU)</option>' +
+            '            <option value="gemini">Gemini 2.5 Flash-Lite API (BYOK, 0 MB, best)</option>' +
             '            <option value="heuristic">Heuristic only (instant, 0 MB)</option>' +
             '          </select>' +
             '        </label>' +
@@ -401,6 +433,9 @@ window.ContextAI = (function () {
         backSel.addEventListener('change', () => {
             cfg.backend = backSel.value;
             saveCfg();
+            if (cfg.backend !== 'local' && cfg.backend !== 'local_qwen') {
+                unloadLocalWorker();
+            }
         });
         keyInp.addEventListener('change', () => {
             cfg.geminiKey = keyInp.value.trim();
@@ -451,19 +486,19 @@ window.ContextAI = (function () {
 
             if (mode === 'nano') {
                 result = await runNano(prompt, setStatus);
-            } else if (mode === 'local') {
-                result = await runLocalQwen(prompt, setStatus);
+            } else if (mode === 'local' || mode === 'local_qwen') {
+                result = await runLocalModel(mode, prompt, setStatus);
             } else if (mode === 'gemini') {
                 result = await runGeminiApi(prompt, setStatus);
             } else if (mode === 'heuristic') {
                 result = runHeuristic(bundle);
             } else {
-                // Auto priority: Chrome Built-in AI -> loaded Local Qwen -> BYOK Gemini -> Heuristic
+                // Auto priority: Chrome Built-in AI -> loaded Local Worker -> BYOK Gemini -> Heuristic
                 if (await hasNano()) {
                     try { result = await runNano(prompt, setStatus); } catch {}
                 }
-                if (!result && localPipe) {
-                    try { result = await runLocalQwen(prompt, setStatus); } catch {}
+                if (!result && localWorker) {
+                    try { result = await runLocalModel(localWorkerModel === LOCAL_MODELS.local_qwen.modelId ? 'local_qwen' : 'local', prompt, setStatus); } catch {}
                 }
                 if (!result && (cfg.geminiKey || '').trim()) {
                     try { result = await runGeminiApi(prompt, setStatus); } catch (e) { setStatus(e.message); }

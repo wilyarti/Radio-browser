@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 Zero Ultra Pty Ltd. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=v1.5.68'.slice(3);
+const JS_BUILD = '?v=v1.5.69'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -2327,7 +2327,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         tagSel = [];
         hits = r.hits;
         hitSet = new Set(hits.map(h => h.i));
-        $$('#title').textContent = '🔎 ' + text;
+        $$('#title').innerHTML = ICO_SEARCH + ' ' + esc(text);
         $$('#meta').textContent = tr('results', {n: r.matched});
         $$('#chips').innerHTML = pq.labels.map(([k, v, code]) => `<span class="chip${code ? ' tap' : ''}"${code ? ` data-code="${esc(code)}" title="tap: language only / country only / both"` : ''}><b>${esc(k)}</b> ${esc(v)}</span>`).join('') + pq.words.map(w => `<span class="chip"><b>${esc(tr('search'))}</b> ${esc(w)}</span>`).join('');
         $$('#btns').innerHTML = hits.length ? `<button class="play" id="bplay">▶ ${esc(tr('play_top_match'))}</button>` : '';
@@ -2861,14 +2861,24 @@ if (/[?&]fresh=/.test(location.search)) try {
         }
     }
 
+    const ICO_SEARCH = '<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+    const ICO_MIC = '<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg>';
+    const ICO_NOTE = '<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+    const ICO_GLOBE = '<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+    const ICO_SPEECH = '<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H5l2.5-3.5A8 8 0 1 1 21 12Z"/></svg>';
+
     function drawNpStatus(st) {
         const el = $$('#np');
         if (!el || !st) return;
         const q = st.len > 1 && st.pos >= 0 ? ` · ${st.pos + 1}/${st.len}${st.label ? ' ' + st.label : ''}` : '';
-        el.textContent = st.state === 'stopped' ? '' : st.state === 'playing' ? '♪ ' + tr('playing_status') + q
-            : st.state === 'loading' ? '… ' + tr('connecting_status') + q : st.state === 'paused' ? '❚❚ ' + tr('paused_status') + q
-                : st.state === 'retrying' ? '⟳ ' + tr('retrying_in', {err: errTxt(st.err), s: Math.round(st.retryIn / 1000)})
-                    : '⚠ ' + (RadioCore.SKIPPABLE.has(st.err) ? tr('skipping_suffix', {err: errTxt(st.err)}) : errTxt(st.err));
+        if (st.state === 'playing') {
+            el.innerHTML = ICO_NOTE + ' ' + esc(tr('playing_status') + q);
+        } else {
+            el.textContent = st.state === 'stopped' ? ''
+                : st.state === 'loading' ? '… ' + tr('connecting_status') + q : st.state === 'paused' ? '❚❚ ' + tr('paused_status') + q
+                    : st.state === 'retrying' ? '⟳ ' + tr('retrying_in', {err: errTxt(st.err), s: Math.round(st.retryIn / 1000)})
+                        : '⚠ ' + (RadioCore.SKIPPABLE.has(st.err) ? tr('skipping_suffix', {err: errTxt(st.err)}) : errTxt(st.err));
+        }
         drawNpSongBar(st);
     }
 
@@ -3306,17 +3316,17 @@ if (/[?&]fresh=/.test(location.search)) try {
     filCountSafe = filCount;
 
     function drawQF() {
-        $$('#qf').innerHTML = `<div class="qfrow"><button class="qfc${FIL.cc.length ? ' on' : ''}" data-pick="cc">🌍 ${esc(tr('country'))}${FIL.cc.length ? ' (' + FIL.cc.length + ')' : ''} ▾</button>`
-            + `<button class="qfc${FIL.lang.length ? ' on' : ''}" data-pick="lang">🗣 ${esc(tr('language_label'))}${FIL.lang.length ? ' (' + FIL.lang.length + ')' : ''} ▾</button>`
+        $$('#qf').innerHTML = `<div class="qfrow"><button class="qfc${FIL.cc.length ? ' on' : ''}" data-pick="cc">${ICO_GLOBE} ${esc(tr('country'))}${FIL.cc.length ? ' (' + FIL.cc.length + ')' : ''} ▾</button>`
+            + `<button class="qfc${FIL.lang.length ? ' on' : ''}" data-pick="lang">${ICO_SPEECH} ${esc(tr('language_label'))}${FIL.lang.length ? ' (' + FIL.lang.length + ')' : ''} ▾</button>`
             + QFS.map(([k, key]) => `<button class="qfc${QF === k ? ' on' : ''}" data-k="${k}">${esc(tr(key))}</button>`).join('')
-            + `<button class="qfc${CV ? ' on' : ''}" data-cv="1" title="${esc(tr('clean_voice'))}">🎙 ${esc(tr('clean_voice'))}</button>`
+            + `<button class="qfc${CV ? ' on' : ''}" data-cv="1" title="${esc(tr('clean_voice'))}">${ICO_MIC} ${esc(tr('clean_voice'))}</button>`
             + `<button class="qfc${EZ ? ' on' : ''}" data-ez="1" title="${esc(tr('easy_speech'))}">${esc(tr('easy'))}</button></div>`;
         $$('#qfa').innerHTML = FIL.cc.map(c => `<button class="qfx" data-rc="${esc(c)}">${flag(c)} ${esc(ccName(c))} ✕</button>`).join('')
             + FIL.lang.map(g => `<button class="qfx" data-rl="${esc(g)}">${esc(langLabel(g))} ✕</button>`).join('')
             + (QF ? `<button class="qfx" data-rq="1">${esc(tr(QFS.find(x => x[0] === QF)[1]))} ✕</button>` : '')
-            + (CV ? `<button class="qfx" data-rcv="1">🎙 ${esc(tr('clean_voice'))} ✕</button>` : '')
+            + (CV ? `<button class="qfx" data-rcv="1">${ICO_MIC} ${esc(tr('clean_voice'))} ✕</button>` : '')
             + (EZ ? `<button class="qfx" data-rez="1">${esc(tr('easy'))} ✕</button>` : '')
-            + (CTX ? `<button class="qfx" data-rx="1">🔎 ${esc(CTX.text)} ✕</button>` : '');
+            + (CTX ? `<button class="qfx" data-rx="1">${ICO_SEARCH} ${esc(CTX.text)} ✕</button>` : '');
         drawSearchBar();
     }
 
@@ -3648,7 +3658,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         await loadSeed();
         sel = -1;
         tagSel = [];
-        $$('#title').textContent = '🎙 ' + tr('clean_voice');
+        $$('#title').innerHTML = ICO_MIC + ' ' + esc(tr('clean_voice'));
         $$('#chips').innerHTML = '';
         $$('#btns').innerHTML = '';
         const out = [];
@@ -4562,7 +4572,7 @@ if (/[?&]fresh=/.test(location.search)) try {
         draw();
     }
 
-    const bar = (x, label, tip) => `<span class="sb" title="${esc(tip)}">${label}<span class="sbt"><i style="width:${Math.round(Math.max(0.04, Math.min(1, x)) * 100)}%"></i></span></span>`;
+    const bar = (x, label, tip) => `<span class="sb" title="${esc(tip)}"><span class="sbl">${label}</span><span class="sbt"><i style="width:${Math.round(Math.max(0.04, Math.min(1, x)) * 100)}%"></i></span></span>`;
 
     function drawSnd() {
         const el = $$('#snd');
@@ -4578,11 +4588,12 @@ if (/[?&]fresh=/.test(location.search)) try {
         const warm = 0.5 - 0.22 * (z('centroid') + z('tilt')),
             noise = 0.5 + 0.18 * (z('floor') + z('hiss') + Math.max(0, z('hum'))) - 0.18 * z('snr');
         const space = Math.min(1, D('silence') * 2.2 + D('p_long') / 12),
-            live = sess && sess.i === i && snd.active() ? ` <span class="sbn">● ${esc(tr('live'))}</span>` : '';
+            live = sess && sess.i === i && snd.active() ? `<span class="sb-sep" aria-hidden="true"></span><span class="sbn-live"><i class="sbn-dot"></i>${esc(tr('live'))}</span>` : '';
         el.innerHTML = bar(warm, 'warm', `spectral tilt ${D('tilt').toFixed(1)} dB/oct, centroid ${Math.round(2 ** D('centroid'))} Hz`)
             + bar(noise, 'noise', `floor ${D('floor').toFixed(0)} dBFS, SNR ${D('snr').toFixed(0)} dB, hiss ${D('hiss').toFixed(0)} dBFS, hum ${D('hum').toFixed(1)} dB`)
             + bar(space, 'space', `silence ${Math.round(D('silence') * 100)}%, long pauses ${D('p_long').toFixed(1)}/min, music bed ${Math.round(D('busy') * 100)}%`)
-            + `<span class="sbn" title="${esc(tr('clean_voice'))}">🎙 ${Math.round(cleanOf(v) * 100)}%</span>`
+            + `<span class="sb-sep" aria-hidden="true"></span>`
+            + `<span class="sbn" title="${esc(tr('clean_voice'))}">${ICO_MIC}${Math.round(cleanOf(v) * 100)}%</span>`
             + `<span class="sbn">${Math.round(Math.max(0, Math.min(1, D('speech'))) * 100)}% · ${(D('bw')).toFixed(0)} kHz</span>` + live;
     }
 

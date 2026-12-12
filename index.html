@@ -8,10 +8,10 @@
     <meta name="viewport"
           content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
     <meta name="theme-color" content="#0d0f14">
-    <link rel="manifest" href="manifest.webmanifest?v=v1.5.68">
-    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=v1.5.68">
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=v1.5.68">
-    <link rel="stylesheet" type="text/css" href="style/custom.css?v=v1.5.68">
+    <link rel="manifest" href="manifest.webmanifest?v=v1.5.69">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=v1.5.69">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=v1.5.69">
+    <link rel="stylesheet" type="text/css" href="style/custom.css?v=v1.5.69">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Radio Map">
@@ -28,7 +28,7 @@
         <div id="qfa"></div>
     </div>
     <div id="sbar" role="button" aria-expanded="false" aria-controls="sbody" aria-label="Search and filters">
-        <span id="sico" aria-hidden="true">🔍</span>
+        <span id="sico" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
         <span id="ssum">Search</span>
         <div id="sgrab"></div>
     </div>
@@ -173,9 +173,9 @@
     // Automated runs (webdriver, headless Chrome, loopback dev server, ?test=1) are tagged test=1 so the hourly Trending job ignores them.
     window.RM_TEST = !!(window.RM_TEST || navigator.webdriver || /HeadlessChrome|Lighthouse/i.test(navigator.userAgent) || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /(?:^|[?&])test=1(?:&|$)/.test(location.search));
 </script>
-<script src="scripts/sentry.min.js?v=v1.5.68"></script>
+<script src="scripts/sentry.min.js?v=v1.5.69"></script>
 <script>
-    window.RM_V = "v1.5.68"; window.RM_H = {"flagged.json":"2cf550f468","bin/search_simd.wasm":"f0e5aaa3d4","bin/search_scalar.wasm":"06a38789b9","bin/stations.bin.gz":"493859bb66","bin/geo.bin.gz":"54b1fb0234","bin/world.bin.gz":"dd79e69305","scripts/hls.min.js":"7c47cd97d7","scripts/sentry.min.js":"74ae02e015","bin/soundprof_simd.wasm":"cc87069528","bin/soundprof_scalar.wasm":"99f4903db1","bin/sound_seed.bin.gz":"252c96748f","bin/gloss.wasm":"fdb0de1fa0","bin/audio_engine.wasm":"ee741e0212","translation/gloss_ru.bin.gz":"618780c5b4","translation/gloss_ko.bin.gz":"568ffb59c6","bin/clockvis.wasm":"b7c4a0657d","scripts/sherpa-asr.js":"eeedb2e25e","scripts/sherpa-onnx-wasm-combined.js":"6fc0d68e01","translation/sherpa-onnx-wasm-combined.wasm.gz":"1226f38c5b","translation/sherpa-ru-small-int8.tar.gz":"ff5ef0b6c9","translation/sherpa-ko-72m-c64.tar.gz":"ea5af3276e","translation/gloss_zh.bin.gz":"404a6f4bfc","translation/sherpa-zh-multi-int8.tar.gz":"e97bbe5767","translation/gloss_es.bin.gz":"ae72794704","translation/sherpa-es-kroko-int8.tar.part1.gz":"7bbc1e89ac","translation/sherpa-es-kroko-int8.tar.part2.gz":"9aac7333c4","icons/icon-192.png":"6d72ab37ca","icons/icon-512.png":"45186ddd4b","icons/icon-maskable-512.png":"dfe7c7f551","icons/apple-touch-icon.png":"1a35f1f652","translation/gloss_jp.bin.gz":"606d5d1100","translation/sherpa-jp-moonshine.tar.gz":"b9fa361948"};   // asset version, stamped on every deploy
+    window.RM_V = "v1.5.69"; window.RM_H = {"flagged.json":"2cf550f468","bin/search_simd.wasm":"f0e5aaa3d4","bin/search_scalar.wasm":"06a38789b9","bin/stations.bin.gz":"493859bb66","bin/geo.bin.gz":"54b1fb0234","bin/world.bin.gz":"dd79e69305","scripts/hls.min.js":"7c47cd97d7","scripts/sentry.min.js":"74ae02e015","bin/soundprof_simd.wasm":"cc87069528","bin/soundprof_scalar.wasm":"99f4903db1","bin/sound_seed.bin.gz":"252c96748f","bin/gloss.wasm":"fdb0de1fa0","bin/audio_engine.wasm":"ee741e0212","translation/gloss_ru.bin.gz":"618780c5b4","translation/gloss_ko.bin.gz":"568ffb59c6","bin/clockvis.wasm":"b7c4a0657d","scripts/sherpa-asr.js":"eeedb2e25e","scripts/sherpa-onnx-wasm-combined.js":"6fc0d68e01","translation/sherpa-onnx-wasm-combined.wasm.gz":"1226f38c5b","translation/sherpa-ru-small-int8.tar.gz":"ff5ef0b6c9","translation/sherpa-ko-72m-c64.tar.gz":"ea5af3276e","translation/gloss_zh.bin.gz":"404a6f4bfc","translation/sherpa-zh-multi-int8.tar.gz":"e97bbe5767","translation/gloss_es.bin.gz":"ae72794704","translation/sherpa-es-kroko-int8.tar.part1.gz":"7bbc1e89ac","translation/sherpa-es-kroko-int8.tar.part2.gz":"9aac7333c4","icons/icon-192.png":"6d72ab37ca","icons/icon-512.png":"45186ddd4b","icons/icon-maskable-512.png":"dfe7c7f551","icons/apple-touch-icon.png":"1a35f1f652","translation/gloss_jp.bin.gz":"606d5d1100","translation/sherpa-jp-moonshine.tar.gz":"b9fa361948"};   // asset version, stamped on every deploy
     (function () {
         if (!window.Sentry) return;
 
@@ -257,23 +257,23 @@
             Sentry.captureException(new Error('Sentry setup test'));
         }
     })();
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('scripts/sw.js?v=v1.5.68', {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('scripts/sw.js?v=v1.5.69', {
         scope: './',
         updateViaCache: 'none'
     })
         .then(r => r.update()).catch(e => console.warn('sw', e));
 </script>
-<script src="scripts/console_log.js?v=v1.5.68" defer></script>
-<script src="scripts/radiocore.js?v=v1.5.68" defer></script>
-<script src="scripts/sound.js?v=v1.5.68" defer></script>
-<script src="scripts/audio_engine.js?v=v1.5.68" defer></script>
-<script src="scripts/clockvis.js?v=v1.5.68" defer></script>
-<script src="scripts/blobvis.js?v=v1.5.68" defer></script>
-<script src="scripts/flamevis.js?v=v1.5.68" defer></script>
-<script src="scripts/meshvis.js?v=v1.5.68" defer></script>
-<script src="scripts/ekgvis.js?v=v1.5.68" defer></script>
-<script src="scripts/rugloss.js?v=v1.5.68" defer></script>
-<script src="scripts/i18n.js?v=v1.5.68" defer></script>
-<script src="scripts/app.js?v=v1.5.68" defer></script>
+<script src="scripts/console_log.js?v=v1.5.69" defer></script>
+<script src="scripts/radiocore.js?v=v1.5.69" defer></script>
+<script src="scripts/sound.js?v=v1.5.69" defer></script>
+<script src="scripts/audio_engine.js?v=v1.5.69" defer></script>
+<script src="scripts/clockvis.js?v=v1.5.69" defer></script>
+<script src="scripts/blobvis.js?v=v1.5.69" defer></script>
+<script src="scripts/flamevis.js?v=v1.5.69" defer></script>
+<script src="scripts/meshvis.js?v=v1.5.69" defer></script>
+<script src="scripts/ekgvis.js?v=v1.5.69" defer></script>
+<script src="scripts/rugloss.js?v=v1.5.69" defer></script>
+<script src="scripts/i18n.js?v=v1.5.69" defer></script>
+<script src="scripts/app.js?v=v1.5.69" defer></script>
 </body>
 </html>

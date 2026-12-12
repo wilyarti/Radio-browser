@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 Zero Ultra Pty Ltd. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=v1.5.72'.slice(3);
+const JS_BUILD = '?v=v1.5.73'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -2346,31 +2346,75 @@ if (/[?&]fresh=/.test(location.search)) try {
 // ---------- on-device listening stats (IndexedDB, falls back to localStorage; never leaves the phone) ----------
 // Portable format (docs/TASTE.md): { v:1, stations: { <radio-browser stationuuid>: { s: listen seconds, n: plays, k: skips(<10 s), t: last played unix s, h: 0|1 heart } } }
     const STORE_KEY = 'radiomap.stats.v1';
-    const idb = (() => {
-        try {
-            return indexedDB.open('radiomap', 1);
-        } catch {
-            return null;
+    let statsDbP = null;
+    function openStatsDB(force) {
+        if (force) statsDbP = null;
+        if (statsDbP) return statsDbP;
+        statsDbP = new Promise(res => {
+            let req;
+            try {
+                req = indexedDB.open('radiomap', 1);
+            } catch {
+                statsDbP = null;
+                return res(null);
+            }
+            req.onupgradeneeded = () => {
+                if (!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv');
+            };
+            req.onsuccess = () => {
+                const db = req.result;
+                db.onclose = () => { statsDbP = null; };
+                db.onversionchange = () => { try { db.close(); } catch {} statsDbP = null; };
+                res(db);
+            };
+            req.onerror = () => { statsDbP = null; res(null); };
+        });
+        return statsDbP;
+    }
+
+    async function putStatsNow() {
+        for (let attempt = 0; attempt < 2; attempt++) {
+            const db = await openStatsDB(attempt > 0);
+            if (!db) break;
+            try {
+                await new Promise(res => {
+                    const tx = db.transaction('kv', 'readwrite');
+                    tx.objectStore('kv').put(stats, STORE_KEY);
+                    tx.oncomplete = res;
+                    tx.onerror = res;
+                    tx.onabort = res;
+                });
+                return;
+            } catch {
+                statsDbP = null;
+            }
         }
-    })();
-    const dbp = new Promise(res => {
-        if (!idb) return res(null);
-        idb.onupgradeneeded = () => idb.result.createObjectStore('kv');
-        idb.onsuccess = () => res(idb.result);
-        idb.onerror = () => res(null);
-    });
+        try {
+            localStorage.setItem(STORE_KEY, JSON.stringify(stats));
+        } catch {
+        }
+    }
 
     async function loadStats() {
-        const db = await dbp;
-        if (db) await new Promise(r => {
-            const g = db.transaction('kv').objectStore('kv').get(STORE_KEY);
-            g.onsuccess = () => {
-                if (g.result) stats = g.result;
-                r();
-            };
-            g.onerror = r;
-        });
-        else try {
+        let loaded = false;
+        for (let attempt = 0; attempt < 2 && !loaded; attempt++) {
+            const db = await openStatsDB(attempt > 0);
+            if (!db) break;
+            try {
+                await new Promise(r => {
+                    const g = db.transaction('kv').objectStore('kv').get(STORE_KEY);
+                    g.onsuccess = () => {
+                        if (g.result) stats = g.result;
+                        loaded = true;
+                        r();
+                    };
+                    g.onerror = r;
+                });
+            } catch {
+                statsDbP = null;
+            }
+        }
+        if (!loaded) try {
             const j = localStorage.getItem(STORE_KEY);
             if (j) stats = JSON.parse(j);
         } catch {
@@ -2382,13 +2426,7 @@ if (/[?&]fresh=/.test(location.search)) try {
 
     function saveStats() {
         clearTimeout(saveT);
-        saveT = setTimeout(async () => {
-            const db = await dbp;
-            if (db) db.transaction('kv', 'readwrite').objectStore('kv').put(stats, STORE_KEY); else try {
-                localStorage.setItem(STORE_KEY, JSON.stringify(stats));
-            } catch {
-            }
-        }, 300);
+        saveT = setTimeout(() => { putStatsNow().catch(() => {}); }, 300);
     }
 
     const uidx = new Map(UUID.map((u, i) => [u, i]));
@@ -3072,25 +3110,8 @@ if (/[?&]fresh=/.test(location.search)) try {
             at: j.transcript.at || Date.now(),
             mode: 'restored'
         });
-        await dbp.then(db => new Promise(res => {
-            clearTimeout(saveT);   // written before any reload
-            if (!db) {
-                try {
-                    localStorage.setItem(STORE_KEY, JSON.stringify(stats));
-                } catch {
-                }
-                return res();
-            }
-            try {
-                const tx = db.transaction('kv', 'readwrite');
-                tx.objectStore('kv').put(stats, STORE_KEY);
-                tx.oncomplete = res;
-                tx.onerror = res;
-                tx.onabort = res;
-            } catch {
-                res();
-            }
-        }));
+        clearTimeout(saveT);   // written before any reload
+        await putStatsNow();
         registerCustoms();
         return {format: isNew ? 'backup v' + j.v : 'history (old format)', stations: n, settings: keys, transcript: tr};
     }
@@ -3476,12 +3497,7 @@ if (/[?&]fresh=/.test(location.search)) try {
 
     function saveNow() {
         clearTimeout(saveT);
-        dbp.then(db => {
-            if (db) db.transaction('kv', 'readwrite').objectStore('kv').put(stats, STORE_KEY); else try {
-                localStorage.setItem(STORE_KEY, JSON.stringify(stats));
-            } catch {
-            }
-        });
+        putStatsNow().catch(() => {});
     }
 
 // classify a media error: the <audio> element hides the HTTP status, so probe the URL ourselves.

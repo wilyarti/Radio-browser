@@ -1,14 +1,15 @@
-// Radio Map: RU / ES / KO / ZH gloss (BSD-2). English glosses under the player for Russian, Spanish, Korean or Mandarin speech.
-// RU and ES are word-by-word. KO and ZH are sentence mode: nothing until an utterance ends (final / silence / 4 s chunk),
+// Radio Map: RU / ES / KO / ZH / JA gloss (BSD-2). English glosses under the player for Russian, Spanish, Korean, Mandarin or Japanese speech.
+// RU and ES are word-by-word. KO, ZH and JA are sentence mode: nothing until an utterance ends (final / silence / 4-4.5 s chunk),
 // then the line with per-word glosses is held until the next sentence. Audio is delayed per language so the
-// line appears as that sentence is heard (KO/ZH 5.0 s, cap 6 s; RU/ES 1.8 s).
+// line appears as that sentence is heard (KO/ZH/JA 5.0 s, cap 6 s; RU/ES 1.8 s).
 // Russian: sherpa-onnx streaming Zipformer small-ru int8 (word mode, 1.8 s delay, natural endpoint, 20 s safety cap).
 // Spanish: sherpa-onnx streaming Zipformer Kroko es int8 (same word mode), gloss_es.bin.gz (kaikki.org Wiktionary, CC BY-SA;
 //   inflected forms -> lemma; case and edge punctuation folded before lookup via the per-language 'fold' option).
 // Korean: sherpa-onnx 72M Zipformer, gloss_ko.bin.gz (kaikki.org Wiktionary, CC BY-SA; endings stripped in gloss.wasm).
 // Chinese: sherpa-onnx multi-zh-hans int8 Zipformer, gloss_zh.bin.gz (CC-CEDICT, CC BY-SA; max-match + pinyin).
-// Speech recognition: sherpa-onnx WASM SIMD for Russian, Spanish, Korean and Chinese.
-// Lemma lookup: gloss.wasm over gloss_{ru,es,ko,zh}.bin.gz. Top ~2k words render bright; rarer lemmas are dimmer.
+// Japanese: sherpa-onnx offline Moonshine Tiny JA int8, gloss_jp.bin.gz (JMdict, CC BY-SA; Intl.Segmenter + readings).
+// Speech recognition: sherpa-onnx WASM SIMD for Russian, Spanish, Korean, Chinese and Japanese.
+// Lemma lookup: gloss.wasm over gloss_{ru,es,ko,zh,jp}.bin.gz. Top ~2k words render bright; rarer lemmas are dimmer.
 // Only runs while the page is visible, glosses are on, and the station is on the CORS player. Hidden / off ->
 // recogniser stopped, audio back to live. Mode is per-language config, not per station.
 window.RuGloss = function (o) {
@@ -90,6 +91,23 @@ window.RuGloss = function (o) {
             seg: 'maxmatch',
             sizes: 'about 65 MB once (Chinese speech model 59.2 MB, sherpa-onnx WASM 4.3 MB, dictionary 1.7 MB; about 190 MB of memory while on)'
         },
+        ja: {
+            code: 'JA',
+            name: 'Japanese',
+            engine: 'sherpa',
+            offline: true,
+            model: 'translation/sherpa-jp-moonshine.tar.gz',
+            wasm: 'translation/sherpa-onnx-wasm-combined.wasm.gz',
+            dict: 'translation/gloss_jp.bin.gz',
+            mode: 'sent',
+            delay: 5.0,
+            lag: 0.8,
+            chars: 40,
+            chunk: 4.5,
+            dl: KEY + '.dl.ja',
+            seg: 'ja',
+            sizes: 'about 52 MB once (Japanese speech model 47.3 MB, sherpa-onnx WASM 4.3 MB, dictionary 0.8 MB; about 170 MB of memory while on)'
+        },
     };
     // Google Play edition: the Spanish (Kroko) model is not shipped there, so Spanish is not offered.
     try {
@@ -103,7 +121,7 @@ window.RuGloss = function (o) {
     let rec = null, node = null, chunks = [], fed = 0, words = [], utt = [], sents = [], raf = 0, lastKey = '',
         session = 0;
     let sherpaMod = null, sherpaRec = null, sherpaStream = null, sherpaReady = false, sherpaLang = '', glWasm = null,
-        dictLang = '';
+        dictLang = '', offBuf = [], offLen = 0, offSil = 0, jaSeg = null;
     let utt0 = 0, forcing = false, lastAsr = 0, dropped = 0, recMs = 0, recAud = 0, skipAud = 0;
     let txLines = [], txMeta = {station: '', lang: '', t0: 0}, txLast = null, txOffered = [];
     const sync = [];   // display time - heard time (s): per word (RU) or per sentence (KO)
@@ -401,48 +419,81 @@ window.RuGloss = function (o) {
             tars.length = 0;
         }
         const files = untar(tar);
-        const enc = sherpaPick(files, /encoder.*\.onnx$/, true);
-        const dec = sherpaPick(files, /decoder.*\.onnx$/, false);   // fp32 decoder if both exist
-        const joi = sherpaPick(files, /joiner.*\.onnx$/, true);
-        const tok = Object.keys(files).find(n => /tokens\.txt$/.test(n));
-        if (!enc || !dec || !joi || !tok) throw new Error('sherpa model missing encoder/decoder/joiner/tokens');
-        sherpaMod.FS.writeFile('/encoder.onnx', files[enc]);
-        sherpaMod.FS.writeFile('/decoder.onnx', files[dec]);
-        sherpaMod.FS.writeFile('/joiner.onnx', files[joi]);
-        sherpaMod.FS.writeFile('/tokens.txt', files[tok]);
-        sherpaRec = createOnlineRecognizer(sherpaMod, {
-            featConfig: {sampleRate: 16000, featureDim: 80},
-            modelConfig: {
-                transducer: {encoder: '/encoder.onnx', decoder: '/decoder.onnx', joiner: '/joiner.onnx'},
-                paraformer: {encoder: '', decoder: ''},
-                zipformer2Ctc: {model: ''},
-                nemoCtc: {model: ''},
-                toneCtc: {model: ''},
-                tokens: '/tokens.txt',
-                numThreads: 1,
-                provider: 'cpu',
-                debug: 0,
-                modelType: X.modelType || 'zipformer2',
-                modelingUnit: 'cjkchar',
-                bpeVocab: '',
-            },
-            decodingMethod: 'greedy_search',
-            maxActivePaths: 4,
-            enableEndpoint: 1,
-            rule1MinTrailingSilence: 2.4,
-            rule2MinTrailingSilence: 1.2,
-            rule3MinUtteranceLength: 20,
-            hotwordsFile: '',
-            hotwordsScore: 1.5,
-            ctcFstDecoderConfig: {graph: '', maxActive: 3000},
-            ruleFsts: '',
-            ruleFars: '',
-        });
-        // The recogniser has read the files into its own memory: drop the MEMFS copies (the model is large for ES).
-        for (const f of ['/encoder.onnx', '/decoder.onnx', '/joiner.onnx', '/tokens.txt']) {
-            try {
-                sherpaMod.FS.unlink(f);
-            } catch {
+        if (X.offline) {
+            const enc = Object.keys(files).find(n => /encoder.*\.(ort|onnx)$/.test(n));
+            const dec = Object.keys(files).find(n => /decoder.*merged.*\.(ort|onnx)$/.test(n));
+            const tok = Object.keys(files).find(n => /tokens\.txt$/.test(n));
+            if (!enc || !dec || !tok) throw new Error('sherpa offline model missing encoder/decoder_merged/tokens');
+            sherpaMod.FS.writeFile('/encoder_model.ort', files[enc]);
+            sherpaMod.FS.writeFile('/decoder_model_merged.ort', files[dec]);
+            sherpaMod.FS.writeFile('/tokens.txt', files[tok]);
+            sherpaRec = new window.OfflineRecognizer({
+                featConfig: {sampleRate: 16000, featureDim: 80},
+                modelConfig: {
+                    moonshine: {
+                        preprocessor: '',
+                        encoder: '/encoder_model.ort',
+                        uncachedDecoder: '',
+                        cachedDecoder: '',
+                        mergedDecoder: '/decoder_model_merged.ort',
+                    },
+                    tokens: '/tokens.txt',
+                    numThreads: 1,
+                    provider: 'cpu',
+                    debug: 0,
+                },
+                decodingMethod: 'greedy_search',
+            }, sherpaMod);
+            for (const f of ['/encoder_model.ort', '/decoder_model_merged.ort', '/tokens.txt']) {
+                try {
+                    sherpaMod.FS.unlink(f);
+                } catch {
+                }
+            }
+        } else {
+            const enc = sherpaPick(files, /encoder.*\.onnx$/, true);
+            const dec = sherpaPick(files, /decoder.*\.onnx$/, false);   // fp32 decoder if both exist
+            const joi = sherpaPick(files, /joiner.*\.onnx$/, true);
+            const tok = Object.keys(files).find(n => /tokens\.txt$/.test(n));
+            if (!enc || !dec || !joi || !tok) throw new Error('sherpa model missing encoder/decoder/joiner/tokens');
+            sherpaMod.FS.writeFile('/encoder.onnx', files[enc]);
+            sherpaMod.FS.writeFile('/decoder.onnx', files[dec]);
+            sherpaMod.FS.writeFile('/joiner.onnx', files[joi]);
+            sherpaMod.FS.writeFile('/tokens.txt', files[tok]);
+            sherpaRec = createOnlineRecognizer(sherpaMod, {
+                featConfig: {sampleRate: 16000, featureDim: 80},
+                modelConfig: {
+                    transducer: {encoder: '/encoder.onnx', decoder: '/decoder.onnx', joiner: '/joiner.onnx'},
+                    paraformer: {encoder: '', decoder: ''},
+                    zipformer2Ctc: {model: ''},
+                    nemoCtc: {model: ''},
+                    toneCtc: {model: ''},
+                    tokens: '/tokens.txt',
+                    numThreads: 1,
+                    provider: 'cpu',
+                    debug: 0,
+                    modelType: X.modelType || 'zipformer2',
+                    modelingUnit: 'cjkchar',
+                    bpeVocab: '',
+                },
+                decodingMethod: 'greedy_search',
+                maxActivePaths: 4,
+                enableEndpoint: 1,
+                rule1MinTrailingSilence: 2.4,
+                rule2MinTrailingSilence: 1.2,
+                rule3MinUtteranceLength: 20,
+                hotwordsFile: '',
+                hotwordsScore: 1.5,
+                ctcFstDecoderConfig: {graph: '', maxActive: 3000},
+                ruleFsts: '',
+                ruleFars: '',
+            });
+            // The recogniser has read the files into its own memory: drop the MEMFS copies (the model is large for ES).
+            for (const f of ['/encoder.onnx', '/decoder.onnx', '/joiner.onnx', '/tokens.txt']) {
+                try {
+                    sherpaMod.FS.unlink(f);
+                } catch {
+                }
             }
         }
         if (!sherpaRec || !sherpaRec.handle) throw new Error('sherpa recogniser failed');
@@ -539,8 +590,39 @@ window.RuGloss = function (o) {
     }
 
     function sherpaFlush() {
-        if (!sherpaRec || !sherpaStream || !gl) return;
-        const r = sherpaRec.getResult(sherpaStream) || {};
+        if (!sherpaRec || !gl) return;
+        let r = {};
+        if (L.offline) {
+            if (!offLen) return;
+            const pcm = new Float32Array(offLen);
+            let at = 0;
+            for (const b of offBuf) {
+                pcm.set(b, at);
+                at += b.length;
+            }
+            offBuf = [];
+            offLen = 0;
+            offSil = 0;
+            const t0 = performance.now();
+            const decodeOffline = () => {
+                const s = sherpaRec.createStream();
+                try {
+                    s.acceptWaveform(16000, pcm);
+                    sherpaRec.decode(s);
+                    r = sherpaRec.getResult(s) || {};
+                } catch (err) {
+                    diag('err', {msg: 'sherpa-offline: ' + (err.message || err), stack: err.stack || ''});
+                } finally {
+                    try { s.free(); } catch {}
+                }
+            };
+            rmSpan('gloss.asr.decode', 'speech.decode', {lang}, decodeOffline);
+            recMs += performance.now() - t0;
+            recAud += pcm.length / 16000;
+        } else {
+            if (!sherpaStream) return;
+            r = sherpaRec.getResult(sherpaStream) || {};
+        }
         const tBase = utt0 || Math.max(0, fed - (L.chunk || 4));
         if (L.mode === 'word') {
             onResult({result: sherpaToWords(r, tBase)});
@@ -554,9 +636,9 @@ window.RuGloss = function (o) {
         }
         const text = resText(r);
         const ts = Array.isArray(r.timestamps) ? r.timestamps : [];
-        // Space-separated tokens (KO) or character-string max-match (ZH). Timestamps
+        // Space-separated tokens (KO), character-string max-match (ZH), or Intl.Segmenter + max-match (JA). Timestamps
         // restart after reset(), so map them onto the fed timeline starting at utt0.
-        const parts = L.seg === 'maxmatch' ? segmentZh(text) : text.split(/\s+/).filter(Boolean);
+        const parts = L.seg === 'maxmatch' ? segmentZh(text) : L.seg === 'ja' ? segmentJa(text) : text.split(/\s+/).filter(Boolean);
         const dur = ts.length >= 2 ? Math.max(0.2, ts[ts.length - 1] - ts[0] + 0.16) : Math.max(0.4, parts.length * 0.2);
         const words = parts.map((w, i) => {
             const s = tBase + dur * i / parts.length, e = tBase + dur * (i + 1) / parts.length;
@@ -579,9 +661,11 @@ window.RuGloss = function (o) {
                 engine: 'sherpa', ...stInfo()
             });
         }
-        try {
-            sherpaRec.reset(sherpaStream);
-        } catch {
+        if (!L.offline && sherpaStream) {
+            try {
+                sherpaRec.reset(sherpaStream);
+            } catch {
+            }
         }
         utt0 = 0;
         lastAsr = fed;
@@ -618,6 +702,19 @@ window.RuGloss = function (o) {
             }
             out.push(hit || chars[i]);
             i += hit ? [...hit].length : 1;
+        }
+        return out;
+    }
+
+    function segmentJa(text) {
+        if (typeof Intl === 'undefined' || !Intl.Segmenter) return segmentZh(text);
+        if (!jaSeg) jaSeg = new Intl.Segmenter('ja', {granularity: 'word'});
+        const out = [];
+        for (const seg of jaSeg.segment(text)) {
+            const w = seg.segment.trim();
+            if (!w || !seg.isWordLike) continue;
+            if (gl && !gl.find(w) && [...w].length > 2) out.push(...segmentZh(w));
+            else out.push(w);
         }
         return out;
     }
@@ -777,8 +874,12 @@ window.RuGloss = function (o) {
                 sherpaStream.free();
             } catch {
             }
+            sherpaStream = null;
         }
-        sherpaStream = sherpaRec.createStream();
+        if (!L.offline) sherpaStream = sherpaRec.createStream();
+        offBuf = [];
+        offLen = 0;
+        offSil = 0;
         rec = {_sherpa: true};
         chunks = [];
         fed = 0;
@@ -813,6 +914,15 @@ window.RuGloss = function (o) {
                         }
                     }
                 }
+            } else if (sherpa && L.offline) {
+                if (!utt0) utt0 = fed;
+                offBuf.push(m.pcm);
+                offLen += m.pcm.length;
+                if ((m.rms || 0) < 0.012) offSil += sec;
+                else offSil = 0;
+                lastAsr = fed;
+                fed += sec;
+                if ((offSil >= 0.45 && offLen >= 16000 * 0.6) || (L.chunk && offLen >= 16000 * L.chunk)) sherpaFlush();
             } else if (sherpa) {
                 if (!utt0) utt0 = fed;
                 const t0 = performance.now();
@@ -900,6 +1010,15 @@ window.RuGloss = function (o) {
                 } catch {
                 }
             }
+        }
+        if (L.offline && offLen) {
+            try {
+                if (offLen >= 16000 * 0.6) sherpaFlush();
+            } catch {
+            }
+            offBuf = [];
+            offLen = 0;
+            offSil = 0;
         }
         if (sherpaStream) {
             try {

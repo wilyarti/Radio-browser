@@ -58,7 +58,7 @@ self.addEventListener('fetch', e => {
             const r = await fetch(req, {cache: 'no-store'});
             // Large model archives are stored in IndexedDB by the page. Do not tee them into
             // Cache Storage here (cloning a huge body can fail the page fetch). Smaller static files still cache.
-            if (r.ok && !/sherpa-ru|sherpa-ko|sherpa-zh|sherpa-es/.test(u.pathname)) {
+            if (r.ok && !/sherpa-ru|sherpa-ko|sherpa-zh|sherpa-es|sherpa-jp/.test(u.pathname)) {
                 const copy = r.clone();
                 const old = (await c.keys()).filter(k => new URL(k.url).pathname === u.pathname);
                 Promise.all(old.map(k => c.delete(k))).then(() => c.put(req, copy)).catch(() => {

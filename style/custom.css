@@ -1442,3 +1442,46 @@ html[dir="rtl"] #topbar {
     left: auto;
     right: 10px;
 }
+
+/* Mobile UI polish (v1.5.80): scrollable #nav with slim horizontal scrollbar, non-clipping 6-button #npc, clean #snd */
+#nav {
+    max-width: calc(100vw - 152px);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+    -webkit-overflow-scrolling: touch;
+}
+#nav::-webkit-scrollbar {
+    height: 3px;
+}
+#nav::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.28);
+    border-radius: 3px;
+}
+#nav::-webkit-scrollbar-track {
+    background: transparent;
+}
+@media (max-width: 480px) {
+    #npc {
+        gap: 6px;
+        flex-wrap: nowrap;
+    }
+    .npb {
+        min-width: 42px;
+        height: 42px;
+        padding: 0 9px;
+        font-size: 17px;
+    }
+    #nptog {
+        min-width: 64px;
+    }
+    #snd {
+        gap: 5px 8px;
+        padding: 5px 8px;
+        font-size: 10px;
+    }
+    .sbar {
+        width: 28px;
+    }
+}

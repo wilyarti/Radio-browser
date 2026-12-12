@@ -1,6 +1,6 @@
 // Radio Map: station similarity map. BSD 2-Clause, (c) 2026 Zero Ultra Pty Ltd. Station data: Radio Browser (CC0).
 // build of this file, stamped on deploy (site-tools/stamp.py). index.html carries its own build in window.RM_V.
-const JS_BUILD = '?v=v1.5.82'.slice(3);
+const JS_BUILD = '?v=v1.5.83'.slice(3);
 // Shell repair, shared by the build check and the init-failure screen: drop the service worker and the cached shell
 // (HTML/JS), keep the station data cache ('radiomap-assets'), speech models (IndexedDB 'radiomap-models'), the diagnostics log, and the listening history, reload fresh.
 async function rmRepair(why) {
@@ -4178,23 +4178,23 @@ if (/[?&]fresh=/.test(location.search)) try {
     let focusEl = null, focusUrl = null, focusStopping = false;
     function ensureFocusAnchor() {
         if (focusEl) return focusEl;
-        const sr = 8000, secs = 2, samples = sr * secs, dataLen = samples * 2;
+        // 10s silent 8-bit PCM WAV (80 KB) at volume=1.0: exceeds Chromium's 5s MediaSession
+        // minimum duration so Android Chrome grants AUDIOFOCUS_GAIN and posts the lock-screen notification.
+        const sr = 8000, secs = 10, dataLen = sr * secs;
         const buf = new ArrayBuffer(44 + dataLen);
         const dv = new DataView(buf);
         const wStr = (off, s) => { for (let k = 0; k < s.length; k++) dv.setUint8(off + k, s.charCodeAt(k)); };
         wStr(0, 'RIFF'); dv.setUint32(4, 36 + dataLen, true); wStr(8, 'WAVE');
         wStr(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true);
-        dv.setUint16(22, 1, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true);
-        dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+        dv.setUint16(22, 1, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr, true);
+        dv.setUint16(32, 1, true); dv.setUint16(34, 8, true);
         wStr(36, 'data'); dv.setUint32(40, dataLen, true);
-        // 1-LSB sub-audible dither (-90 dBFS, played at volume=0.01 -> -130 dBFS) so Chromium's
-        // AudioStreamMonitor treats the element as audible and requests AUDIOFOCUS_GAIN.
-        for (let k = 0; k < samples; k++) dv.setInt16(44 + k * 2, (k & 1) ? 1 : -1, true);
+        new Uint8Array(buf, 44).fill(0x80);
         focusUrl = URL.createObjectURL(new Blob([buf], {type: 'audio/wav'}));
         focusEl = new Audio(focusUrl);
         focusEl.loop = true;
         focusEl.preload = 'auto';
-        focusEl.volume = 0.01;
+        focusEl.volume = 1.0;
         focusEl.setAttribute('playsinline', '');
         focusEl.addEventListener('pause', () => {
             if (focusStopping || halStopping) return;

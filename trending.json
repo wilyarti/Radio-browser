@@ -1,23 +1,55 @@
 {
- "generated": "2026-12-13T00:12:41Z",
+ "generated": "2026-12-13T13:31:41Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
-   {
-    "uuid": "d7fde6f3-9f1b-4ea3-b50f-f58b26b51165",
-    "name": "SAM Ibiza",
-    "language": "english",
-    "country": "ES",
-    "listen_s": 1342,
-    "sessions": 1
-   },
    {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 339,
-    "sessions": 2
+    "listen_s": 4646,
+    "sessions": 12
+   },
+   {
+    "uuid": "961a35ee-0601-11e8-ae97-52543be04c81",
+    "name": "Говорит Москва",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 984,
+    "sessions": 1
+   },
+   {
+    "uuid": "a98306d0-3fdc-4664-a786-36dff905d29e",
+    "name": "Вести ФМ Липецк 90.3 FM",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 894,
+    "sessions": 1
+   },
+   {
+    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
+    "name": "Misterio FM",
+    "language": "spanish",
+    "country": "ES",
+    "listen_s": 770,
+    "sessions": 6
+   },
+   {
+    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
+    "name": "ГУСЬ.Фонк",
+    "language": "",
+    "country": "RU",
+    "listen_s": 646,
+    "sessions": 3
+   },
+   {
+    "uuid": "452c8c70-4a49-4a2b-a586-66e57d8353c2",
+    "name": "UnbCast",
+    "language": "portuguese",
+    "country": "BR",
+    "listen_s": 298,
+    "sessions": 1
    },
    {
     "uuid": "6de596bd-2246-48c2-87bc-6346f442e647",
@@ -28,59 +60,75 @@
     "sessions": 1
    },
    {
-    "uuid": "0eed3332-c2b2-4eda-9d0c-897322162663",
-    "name": "NHKワールド・ラジオ日本",
-    "language": "japanese",
-    "country": "JP",
-    "listen_s": 236,
-    "sessions": 5
-   },
-   {
-    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
-    "name": "Misterio FM",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 235,
-    "sessions": 2
-   },
-   {
     "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
     "name": "Christmas FM Non-stop!",
     "language": "italian",
     "country": "FI",
-    "listen_s": 222,
-    "sessions": 2
+    "listen_s": 243,
+    "sessions": 4
    },
    {
-    "uuid": "00526b4f-47a3-432d-baca-f914c1273f0b",
-    "name": "Cope Madrid FM",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 202,
+    "uuid": "d6840161-12bd-42ba-97f0-059ee1894c3c",
+    "name": "RTL La Collection Georges Lang",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 224,
     "sessions": 1
    },
    {
-    "uuid": "57cf528a-02be-4805-a510-6d05bb0ff996",
-    "name": "REPLAY NEWS - 日本語 5分ごとのニュースラジオ",
-    "language": "japanese",
-    "country": "JP",
-    "listen_s": 82,
-    "sessions": 1
-   },
-   {
-    "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
-    "name": "Радио «Комсомольская Правда» | КП Россия",
+    "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
+    "name": "Русское Радио",
     "language": "russian",
     "country": "RU",
-    "listen_s": 77,
+    "listen_s": 219,
+    "sessions": 3
+   },
+   {
+    "uuid": "4a06aa78-1352-497f-bf12-111f56fa0ddb",
+    "name": "Σαντορίνη",
+    "language": "greek",
+    "country": "GR",
+    "listen_s": 146,
     "sessions": 1
    },
    {
-    "uuid": "17e85b1e-1eaf-465e-8753-4178e605f7b9",
-    "name": "Arab Mix 256",
-    "language": "",
-    "country": "EG",
-    "listen_s": 52,
+    "uuid": "70f97520-176a-4436-b9cc-829c5c4eae9c",
+    "name": "RTS Option Musique",
+    "language": "french",
+    "country": "CH",
+    "listen_s": 114,
+    "sessions": 1
+   },
+   {
+    "uuid": "b73ebce9-f70d-4dc7-85c5-62e627215e8e",
+    "name": "Cabilliant NONSTOP",
+    "language": "english",
+    "country": "US",
+    "listen_s": 81,
+    "sessions": 1
+   },
+   {
+    "uuid": "963f870c-0601-11e8-ae97-52543be04c81",
+    "name": "CKWM \"Magic 94.9\" Kentville, NS",
+    "language": "english",
+    "country": "CA",
+    "listen_s": 61,
+    "sessions": 1
+   },
+   {
+    "uuid": "cd000b7b-4185-4ddb-bc71-5bd70053c190",
+    "name": "Exclusively ZZ Top",
+    "language": "english",
+    "country": "AE",
+    "listen_s": 56,
+    "sessions": 1
+   },
+   {
+    "uuid": "801e5a35-c4a3-491b-974c-14646d2330d9",
+    "name": "Tuneria",
+    "language": "english",
+    "country": "CA",
+    "listen_s": 45,
     "sessions": 1
    },
    {
@@ -92,19 +140,59 @@
     "sessions": 1
    },
    {
-    "uuid": "a6d3e86c-0d17-4dd5-a587-5b30f31fd837",
-    "name": "NHK WORLD RADIO",
-    "language": "chinese",
-    "country": "JP",
-    "listen_s": 26,
+    "uuid": "7bc834ab-7f5b-4dba-8262-2c2ae23a1370",
+    "name": "Radio Globe",
+    "language": "",
+    "country": "SE",
+    "listen_s": 36,
+    "sessions": 1
+   },
+   {
+    "uuid": "bd561f63-26fa-4bd1-b986-aa5025d7870b",
+    "name": "Christmas Hits Radio NL",
+    "language": "dutch",
+    "country": "NL",
+    "listen_s": 35,
     "sessions": 2
    },
    {
-    "uuid": "1bca74bf-82e7-4631-87b6-1e96be3bae43",
-    "name": "SOUND UP STATION NFRS",
-    "language": "japanese",
-    "country": "JP",
-    "listen_s": 24,
+    "uuid": "3435491a-b5e4-4004-adb1-a2dbb2984fec",
+    "name": "EURO FOLK RADIO (128 kbps MP3)",
+    "language": "english",
+    "country": "US",
+    "listen_s": 35,
+    "sessions": 1
+   },
+   {
+    "uuid": "e237dbb0-8814-4ed9-9139-105ead401e1b",
+    "name": "ABC 540kHz AM Longreach QLD Western Queensland Local Radio 20220701",
+    "language": "english",
+    "country": "AU",
+    "listen_s": 33,
+    "sessions": 1
+   },
+   {
+    "uuid": "680021a3-8477-45c7-9d3a-8731b9477792",
+    "name": "Roger Radio",
+    "language": "english",
+    "country": "DE",
+    "listen_s": 30,
+    "sessions": 1
+   },
+   {
+    "uuid": "0deb7fbb-71e4-422c-8124-884e2ba74aa2",
+    "name": "Pinata",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 29,
+    "sessions": 1
+   },
+   {
+    "uuid": "961d7c0b-0601-11e8-ae97-52543be04c81",
+    "name": "Radio Caprice - Alt Country",
+    "language": "",
+    "country": "RU",
+    "listen_s": 26,
     "sessions": 1
    },
    {
@@ -116,14 +204,6 @@
     "sessions": 1
    },
    {
-    "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
-    "name": "Русское Радио",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 21,
-    "sessions": 1
-   },
-   {
     "uuid": "91a6af56-fbb9-4e1b-8567-a706961a40da",
     "name": "EL HERALDO RADIO 94.1 (Acapulco) - 94.1 FM - XHCSAB-FM - Heraldo Media Group - A",
     "language": "spanish",
@@ -132,20 +212,28 @@
     "sessions": 1
    },
    {
-    "uuid": "fc1d4165-28ef-465e-96e9-77f0b24b5361",
-    "name": "Radio Motown",
-    "language": "english",
-    "country": "US",
-    "listen_s": 15,
+    "uuid": "63688c44-e90b-11e8-a471-52543be04c81",
+    "name": "РАДИО ВАНЯ",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 17,
     "sessions": 1
    },
    {
-    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
-    "name": "ГУСЬ.Фонк",
+    "uuid": "ef1367f3-e46b-4345-bec2-6675cf728fbf",
+    "name": "W RADIO 92.1 (Puebla) - 92.1 FM - XHEG-FM - Grupo Radio Cañón - Puebla, Puebla",
+    "language": "spanish",
+    "country": "MX",
+    "listen_s": 17,
+    "sessions": 1
+   },
+   {
+    "uuid": "71a8ea7b-860a-40b9-85cb-e9efcd8b4ca0",
+    "name": "Radio Trainwreck Live",
     "language": "",
-    "country": "RU",
-    "listen_s": 14,
-    "sessions": 2
+    "country": "AU",
+    "listen_s": 16,
+    "sessions": 1
    },
    {
     "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
@@ -156,43 +244,19 @@
     "sessions": 1
    },
    {
-    "uuid": "4b1c00b7-53ef-4168-bf8e-1a0fa6a9298c",
-    "name": "Fox news",
-    "language": "",
-    "country": "AS",
-    "listen_s": 8,
+    "uuid": "c9802580-7f04-46ea-be34-d8d0b98e8710",
+    "name": "Radio Exterior de España",
+    "language": "arabic",
+    "country": "ES",
+    "listen_s": 11,
     "sessions": 1
    },
    {
-    "uuid": "a8b3b57d-1c9f-42e4-8e67-766911f20440",
-    "name": "103.5 WEZL",
-    "language": "english",
-    "country": "US",
-    "listen_s": 7,
-    "sessions": 1
-   },
-   {
-    "uuid": "e7da377b-da20-4773-9a28-b196e5566c1a",
-    "name": "Global-ФМ Тамбов 99.5 FM",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 7,
-    "sessions": 1
-   },
-   {
-    "uuid": "e06ae684-fbb4-43d0-ad17-4b9870703e6b",
-    "name": "神戸長田FMわぃわぃ (Radio FMYY)",
-    "language": "japanese",
-    "country": "JP",
-    "listen_s": 5,
-    "sessions": 2
-   },
-   {
-    "uuid": "9482ef7a-8b37-4f44-b199-196d13c6aef7",
-    "name": "Radio Astral 102.9 FM",
-    "language": "spanish",
-    "country": "SV",
-    "listen_s": 5,
+    "uuid": "c725047d-109c-4ef9-8943-f771539cf18a",
+    "name": "Ι.Μ. Τρίκκης Γαρδικίου και Πύλης 102",
+    "language": "greek",
+    "country": "GR",
+    "listen_s": 10,
     "sessions": 1
    },
    {
@@ -200,23 +264,71 @@
     "name": "2SM Sydney 1269AM",
     "language": "english",
     "country": "AU",
+    "listen_s": 9,
+    "sessions": 2
+   },
+   {
+    "uuid": "e1fe4418-5a75-488b-ad97-9e344ea078e7",
+    "name": "Game FM",
+    "language": "english",
+    "country": "DE",
+    "listen_s": 9,
+    "sessions": 1
+   },
+   {
+    "uuid": "d39ab442-6c34-4097-afd0-e298ac21e50c",
+    "name": "Nostalgie HQ",
+    "language": "",
+    "country": "FR",
+    "listen_s": 8,
+    "sessions": 1
+   },
+   {
+    "uuid": "abf0d086-aeaa-4c06-9196-bc9a0721b8b8",
+    "name": "PBS 106.7FM",
+    "language": "",
+    "country": "AU",
+    "listen_s": 7,
+    "sessions": 1
+   },
+   {
+    "uuid": "8336650b-5916-4cd8-96c1-72f5fa76f79e",
+    "name": "Star Radio",
+    "language": "english",
+    "country": "CL",
+    "listen_s": 6,
+    "sessions": 1
+   },
+   {
+    "uuid": "edc9e891-a60f-41cd-a622-7a8e5fc6e491",
+    "name": "The JOY FM 88.1FM Jacksonville",
+    "language": "english",
+    "country": "US",
     "listen_s": 5,
     "sessions": 1
    },
    {
-    "uuid": "63688c44-e90b-11e8-a471-52543be04c81",
-    "name": "РАДИО ВАНЯ",
-    "language": "russian",
-    "country": "RU",
+    "uuid": "9db7f22c-3997-40e6-a039-c045069ec42f",
+    "name": "24/7 Country Walks Radio",
+    "language": "english",
+    "country": "GB",
     "listen_s": 4,
     "sessions": 1
    },
    {
-    "uuid": "208977ef-5c3e-4797-928e-43a2847fc210",
-    "name": "Radio Rebelde AM 740",
-    "language": "spanish",
-    "country": "AR",
-    "listen_s": 3,
+    "uuid": "c7e4f9da-30ae-442a-bfe8-3f24f9023ee7",
+    "name": "1.FM - Rap Pregame",
+    "language": "english",
+    "country": "CH",
+    "listen_s": 2,
+    "sessions": 1
+   },
+   {
+    "uuid": "1653b791-7005-4e95-be20-4e7b626a4a20",
+    "name": "Sky News Australia Radio",
+    "language": "english",
+    "country": "AU",
+    "listen_s": 2,
     "sessions": 1
    },
    {
@@ -236,26 +348,18 @@
     "sessions": 1
    },
    {
-    "uuid": "5de8baec-2c0a-11e9-a35e-52543be04c81",
-    "name": "Classic FM 1027",
-    "language": "english",
-    "country": "ZA",
-    "listen_s": 2,
-    "sessions": 1
-   },
-   {
-    "uuid": "82b044f4-4aac-4d26-8adc-99aec1a8becf",
-    "name": "Sol Radio",
-    "language": "spanish",
+    "uuid": "ca3ad1f0-cc12-47ac-b1c0-85ad671b3560",
+    "name": "copesal",
+    "language": "",
     "country": "ES",
     "listen_s": 1,
     "sessions": 1
    },
    {
-    "uuid": "ca3ad1f0-cc12-47ac-b1c0-85ad671b3560",
-    "name": "copesal",
-    "language": "",
-    "country": "ES",
+    "uuid": "e723f7f8-0db1-4bc5-a64c-64d8377f9f9a",
+    "name": "ORF Hitradio Ö3 | HQ",
+    "language": "german",
+    "country": "AT",
     "listen_s": 1,
     "sessions": 1
    }
@@ -266,16 +370,24 @@
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 9755,
-    "sessions": 28
+    "listen_s": 14070,
+    "sessions": 39
    },
    {
     "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 6668,
-    "sessions": 20
+    "listen_s": 7232,
+    "sessions": 25
+   },
+   {
+    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
+    "name": "ГУСЬ.Фонк",
+    "language": "",
+    "country": "RU",
+    "listen_s": 2135,
+    "sessions": 12
    },
    {
     "uuid": "becb9341-6e9f-47c7-a7f6-7ecfc449b320",
@@ -302,14 +414,6 @@
     "sessions": 7
    },
    {
-    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
-    "name": "ГУСЬ.Фонк",
-    "language": "",
-    "country": "RU",
-    "listen_s": 1492,
-    "sessions": 10
-   },
-   {
     "uuid": "d7fde6f3-9f1b-4ea3-b50f-f58b26b51165",
     "name": "SAM Ibiza",
     "language": "english",
@@ -322,16 +426,8 @@
     "name": "France Inter",
     "language": "french",
     "country": "FR",
-    "listen_s": 1180,
-    "sessions": 10
-   },
-   {
-    "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
-    "name": "Радио «Комсомольская Правда» | КП Россия",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 1137,
-    "sessions": 8
+    "listen_s": 1175,
+    "sessions": 9
    },
    {
     "uuid": "a8b3b57d-1c9f-42e4-8e67-766911f20440",
@@ -342,12 +438,28 @@
     "sessions": 2
    },
    {
+    "uuid": "961a35ee-0601-11e8-ae97-52543be04c81",
+    "name": "Говорит Москва",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 988,
+    "sessions": 4
+   },
+   {
+    "uuid": "a98306d0-3fdc-4664-a786-36dff905d29e",
+    "name": "Вести ФМ Липецк 90.3 FM",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 902,
+    "sessions": 2
+   },
+   {
     "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
     "name": "Christmas FM Non-stop!",
     "language": "italian",
     "country": "FI",
-    "listen_s": 863,
-    "sessions": 27
+    "listen_s": 884,
+    "sessions": 29
    },
    {
     "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
@@ -358,12 +470,12 @@
     "sessions": 8
    },
    {
-    "uuid": "af55bae9-259a-11e9-a80b-52543be04c81",
-    "name": "Bassdrive AAC 56k",
-    "language": "english",
-    "country": "US",
-    "listen_s": 548,
-    "sessions": 10
+    "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
+    "name": "Русское Радио",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 643,
+    "sessions": 7
    },
    {
     "uuid": "9879d09e-bd34-41f7-897d-59687634e470",
@@ -398,12 +510,20 @@
     "sessions": 3
    },
    {
-    "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
-    "name": "Русское Радио",
+    "uuid": "af55bae9-259a-11e9-a80b-52543be04c81",
+    "name": "Bassdrive AAC 56k",
+    "language": "english",
+    "country": "US",
+    "listen_s": 439,
+    "sessions": 9
+   },
+   {
+    "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
+    "name": "Радио «Комсомольская Правда» | КП Россия",
     "language": "russian",
     "country": "RU",
-    "listen_s": 481,
-    "sessions": 6
+    "listen_s": 434,
+    "sessions": 7
    },
    {
     "uuid": "960f6740-0601-11e8-ae97-52543be04c81",
@@ -446,22 +566,6 @@
     "sessions": 1
    },
    {
-    "uuid": "3dd63f93-4d16-11e9-a4d7-52543be04c81",
-    "name": "Radio Caprice - Liquid Funk",
-    "language": "",
-    "country": "RU",
-    "listen_s": 334,
-    "sessions": 4
-   },
-   {
-    "uuid": "fd04e1de-3b9c-4b22-ac13-f1ef48a65d94",
-    "name": "TokFM",
-    "language": "polish",
-    "country": "PL",
-    "listen_s": 324,
-    "sessions": 2
-   },
-   {
     "uuid": "ba4fb8a4-ae15-4100-9de3-ca9bfcb800f8",
     "name": "Mundo Oculto - PlexusRadio.com",
     "language": "english",
@@ -470,12 +574,28 @@
     "sessions": 5
    },
    {
+    "uuid": "452c8c70-4a49-4a2b-a586-66e57d8353c2",
+    "name": "UnbCast",
+    "language": "portuguese",
+    "country": "BR",
+    "listen_s": 298,
+    "sessions": 1
+   },
+   {
     "uuid": "e23a948f-b571-49be-85a2-4f6df822fc00",
     "name": "Европа плюс",
     "language": "russian",
     "country": "RU",
-    "listen_s": 283,
-    "sessions": 4
+    "listen_s": 278,
+    "sessions": 3
+   },
+   {
+    "uuid": "d6840161-12bd-42ba-97f0-059ee1894c3c",
+    "name": "RTL La Collection Georges Lang",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 224,
+    "sessions": 1
    },
    {
     "uuid": "00526b4f-47a3-432d-baca-f914c1273f0b",
@@ -484,14 +604,6 @@
     "country": "ES",
     "listen_s": 202,
     "sessions": 1
-   },
-   {
-    "uuid": "4d259d0d-9d4a-4188-9a51-de723257488f",
-    "name": "RNE 1 - Zaragoza",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 199,
-    "sessions": 2
    },
    {
     "uuid": "961362ef-0601-11e8-ae97-52543be04c81",
@@ -508,6 +620,14 @@
     "country": "EG",
     "listen_s": 152,
     "sessions": 2
+   },
+   {
+    "uuid": "4a06aa78-1352-497f-bf12-111f56fa0ddb",
+    "name": "Σαντορίνη",
+    "language": "greek",
+    "country": "GR",
+    "listen_s": 146,
+    "sessions": 1
    },
    {
     "uuid": "756c4ac1-c020-4139-86c2-57cc4dd12643",
@@ -542,19 +662,19 @@
     "sessions": 1
    },
    {
+    "uuid": "70f97520-176a-4436-b9cc-829c5c4eae9c",
+    "name": "RTS Option Musique",
+    "language": "french",
+    "country": "CH",
+    "listen_s": 114,
+    "sessions": 1
+   },
+   {
     "uuid": "004410a2-5bd5-4402-9dbb-80955daad24e",
     "name": "AFTERMATH.FM",
     "language": "english",
     "country": "US",
     "listen_s": 110,
-    "sessions": 1
-   },
-   {
-    "uuid": "103b2fad-e64a-4859-b1f7-30e519f809db",
-    "name": "Planet black",
-    "language": "malayalam",
-    "country": "AS",
-    "listen_s": 107,
     "sessions": 1
    },
    {
@@ -614,6 +734,14 @@
     "sessions": 1
    },
    {
+    "uuid": "b73ebce9-f70d-4dc7-85c5-62e627215e8e",
+    "name": "Cabilliant NONSTOP",
+    "language": "english",
+    "country": "US",
+    "listen_s": 81,
+    "sessions": 1
+   },
+   {
     "uuid": "7a732ce1-be36-4527-888b-a281fecd2f32",
     "name": "Frecuencia Arena 98.3",
     "language": "spanish",
@@ -636,30 +764,6 @@
     "country": "LT",
     "listen_s": 71,
     "sessions": 4
-   },
-   {
-    "uuid": "a3cfc26f-09ec-405b-b2ba-76354cc5f912",
-    "name": "Phonkio Radio",
-    "language": "",
-    "country": "BR",
-    "listen_s": 68,
-    "sessions": 1
-   },
-   {
-    "uuid": "e928bf7b-7de2-4447-87ec-369d1be1b9f5",
-    "name": "Bollywood Gaane Purane",
-    "language": "",
-    "country": "IN",
-    "listen_s": 68,
-    "sessions": 1
-   },
-   {
-    "uuid": "962a8d6a-0601-11e8-ae97-52543be04c81",
-    "name": "1.FM - Dubstep Forward Radio",
-    "language": "english",
-    "country": "CH",
-    "listen_s": 67,
-    "sessions": 2
    }
   ]
  }

@@ -1,16 +1,8 @@
 {
- "generated": "2026-12-12T08:14:25Z",
+ "generated": "2026-12-13T00:12:41Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
-   {
-    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
-    "name": "Sunshine Live - Drum 'N' Bass",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 2069,
-    "sessions": 6
-   },
    {
     "uuid": "d7fde6f3-9f1b-4ea3-b50f-f58b26b51165",
     "name": "SAM Ibiza",
@@ -20,28 +12,20 @@
     "sessions": 1
    },
    {
-    "uuid": "9879d09e-bd34-41f7-897d-59687634e470",
-    "name": "KOWN-LP 95.7 The Boss",
-    "language": "english",
-    "country": "US",
-    "listen_s": 513,
-    "sessions": 1
-   },
-   {
-    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
-    "name": "Misterio FM",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 337,
+    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
+    "name": "Sunshine Live - Drum 'N' Bass",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 339,
     "sessions": 2
    },
    {
-    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
-    "name": "ГУСЬ.Фонк",
-    "language": "",
-    "country": "RU",
-    "listen_s": 337,
-    "sessions": 5
+    "uuid": "6de596bd-2246-48c2-87bc-6346f442e647",
+    "name": "ABC Radio Wide Bay",
+    "language": "english",
+    "country": "AU",
+    "listen_s": 295,
+    "sessions": 1
    },
    {
     "uuid": "0eed3332-c2b2-4eda-9d0c-897322162663",
@@ -52,6 +36,22 @@
     "sessions": 5
    },
    {
+    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
+    "name": "Misterio FM",
+    "language": "spanish",
+    "country": "ES",
+    "listen_s": 235,
+    "sessions": 2
+   },
+   {
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 222,
+    "sessions": 2
+   },
+   {
     "uuid": "00526b4f-47a3-432d-baca-f914c1273f0b",
     "name": "Cope Madrid FM",
     "language": "spanish",
@@ -60,20 +60,12 @@
     "sessions": 1
    },
    {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 125,
-    "sessions": 3
-   },
-   {
     "uuid": "57cf528a-02be-4805-a510-6d05bb0ff996",
     "name": "REPLAY NEWS - 日本語 5分ごとのニュースラジオ",
     "language": "japanese",
     "country": "JP",
-    "listen_s": 83,
-    "sessions": 2
+    "listen_s": 82,
+    "sessions": 1
    },
    {
     "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
@@ -81,14 +73,6 @@
     "language": "russian",
     "country": "RU",
     "listen_s": 77,
-    "sessions": 1
-   },
-   {
-    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
-    "name": "Sud Radio",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 67,
     "sessions": 1
    },
    {
@@ -100,12 +84,20 @@
     "sessions": 1
    },
    {
+    "uuid": "0f6a62db-6b20-4a6d-945d-fc8d005978a3",
+    "name": "88.7 WICR - The Diamond",
+    "language": "english",
+    "country": "US",
+    "listen_s": 38,
+    "sessions": 1
+   },
+   {
     "uuid": "a6d3e86c-0d17-4dd5-a587-5b30f31fd837",
     "name": "NHK WORLD RADIO",
     "language": "chinese",
     "country": "JP",
-    "listen_s": 33,
-    "sessions": 3
+    "listen_s": 26,
+    "sessions": 2
    },
    {
     "uuid": "1bca74bf-82e7-4631-87b6-1e96be3bae43",
@@ -116,19 +108,27 @@
     "sessions": 1
    },
    {
-    "uuid": "d668a92f-5d9e-474b-9eaf-d10e20f2800e",
-    "name": "Star FM Maximum Rock | National",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 20,
+    "uuid": "c948ef44-10f7-49a9-a188-cac6f27220e4",
+    "name": "From The Heart Radio",
+    "language": "english",
+    "country": "VI",
+    "listen_s": 23,
     "sessions": 1
    },
    {
-    "uuid": "77249a09-b682-4cfc-b127-49feb9b00349",
-    "name": "WSLT 88.5 \"Salt And Light\" Statesboro, Georgia",
-    "language": "english",
-    "country": "US",
-    "listen_s": 17,
+    "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
+    "name": "Русское Радио",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 21,
+    "sessions": 1
+   },
+   {
+    "uuid": "91a6af56-fbb9-4e1b-8567-a706961a40da",
+    "name": "EL HERALDO RADIO 94.1 (Acapulco) - 94.1 FM - XHCSAB-FM - Heraldo Media Group - A",
+    "language": "spanish",
+    "country": "MX",
+    "listen_s": 19,
     "sessions": 1
    },
    {
@@ -140,27 +140,19 @@
     "sessions": 1
    },
    {
-    "uuid": "becac46e-edad-44a8-9bf2-bac91a2259f9",
-    "name": "Nisville Radio",
-    "language": "english",
-    "country": "RS",
-    "listen_s": 13,
-    "sessions": 1
+    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
+    "name": "ГУСЬ.Фонк",
+    "language": "",
+    "country": "RU",
+    "listen_s": 14,
+    "sessions": 2
    },
    {
-    "uuid": "c0e6a993-d3c6-4ce9-b411-3bad4ee0801a",
-    "name": "ABC Radio Western Queensland",
-    "language": "english",
-    "country": "AU",
-    "listen_s": 13,
-    "sessions": 1
-   },
-   {
-    "uuid": "404291cb-e11e-4e2b-9ac3-6a040d989e7d",
-    "name": "WASP-LP 104.5 Huntingdon, West Virginia",
-    "language": "english",
-    "country": "US",
-    "listen_s": 8,
+    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
+    "name": "France Inter",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 11,
     "sessions": 1
    },
    {
@@ -170,14 +162,6 @@
     "country": "AS",
     "listen_s": 8,
     "sessions": 1
-   },
-   {
-    "uuid": "e06ae684-fbb4-43d0-ad17-4b9870703e6b",
-    "name": "神戸長田FMわぃわぃ (Radio FMYY)",
-    "language": "japanese",
-    "country": "JP",
-    "listen_s": 8,
-    "sessions": 4
    },
    {
     "uuid": "a8b3b57d-1c9f-42e4-8e67-766911f20440",
@@ -196,10 +180,26 @@
     "sessions": 1
    },
    {
+    "uuid": "e06ae684-fbb4-43d0-ad17-4b9870703e6b",
+    "name": "神戸長田FMわぃわぃ (Radio FMYY)",
+    "language": "japanese",
+    "country": "JP",
+    "listen_s": 5,
+    "sessions": 2
+   },
+   {
     "uuid": "9482ef7a-8b37-4f44-b199-196d13c6aef7",
     "name": "Radio Astral 102.9 FM",
     "language": "spanish",
     "country": "SV",
+    "listen_s": 5,
+    "sessions": 1
+   },
+   {
+    "uuid": "9989ba6f-0cf0-4c7a-8890-b1fe40f01710",
+    "name": "2SM Sydney 1269AM",
+    "language": "english",
+    "country": "AU",
     "listen_s": 5,
     "sessions": 1
    },
@@ -212,14 +212,6 @@
     "sessions": 1
    },
    {
-    "uuid": "9626acfe-0601-11e8-ae97-52543be04c81",
-    "name": "Radio Bari",
-    "language": "italian",
-    "country": "IT",
-    "listen_s": 3,
-    "sessions": 1
-   },
-   {
     "uuid": "208977ef-5c3e-4797-928e-43a2847fc210",
     "name": "Radio Rebelde AM 740",
     "language": "spanish",
@@ -228,10 +220,18 @@
     "sessions": 1
    },
    {
-    "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
-    "name": "Classic Vinyl HD",
-    "language": "english",
-    "country": "US",
+    "uuid": "aef8d6b4-f09a-4c7a-b465-c56fb885734b",
+    "name": "NEGOCIOS.COM",
+    "language": "spanish",
+    "country": "ES",
+    "listen_s": 2,
+    "sessions": 1
+   },
+   {
+    "uuid": "b5a3e6e2-c26d-420f-ac46-d26e04382f7b",
+    "name": "Rock Space Radio",
+    "language": "spanish",
+    "country": "ES",
     "listen_s": 2,
     "sessions": 1
    },
@@ -250,6 +250,14 @@
     "country": "ES",
     "listen_s": 1,
     "sessions": 1
+   },
+   {
+    "uuid": "ca3ad1f0-cc12-47ac-b1c0-85ad671b3560",
+    "name": "copesal",
+    "language": "",
+    "country": "ES",
+    "listen_s": 1,
+    "sessions": 1
    }
   ],
   "7d": [
@@ -258,16 +266,16 @@
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 9425,
-    "sessions": 27
+    "listen_s": 9755,
+    "sessions": 28
    },
    {
     "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 6432,
-    "sessions": 18
+    "listen_s": 6668,
+    "sessions": 20
    },
    {
     "uuid": "becb9341-6e9f-47c7-a7f6-7ecfc449b320",
@@ -298,8 +306,8 @@
     "name": "ГУСЬ.Фонк",
     "language": "",
     "country": "RU",
-    "listen_s": 1489,
-    "sessions": 9
+    "listen_s": 1492,
+    "sessions": 10
    },
    {
     "uuid": "d7fde6f3-9f1b-4ea3-b50f-f58b26b51165",
@@ -314,8 +322,8 @@
     "name": "France Inter",
     "language": "french",
     "country": "FR",
-    "listen_s": 1169,
-    "sessions": 9
+    "listen_s": 1180,
+    "sessions": 10
    },
    {
     "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
@@ -334,28 +342,20 @@
     "sessions": 2
    },
    {
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 863,
+    "sessions": 27
+   },
+   {
     "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
     "name": "Classic Vinyl HD",
     "language": "english",
     "country": "US",
     "listen_s": 713,
     "sessions": 8
-   },
-   {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 641,
-    "sessions": 25
-   },
-   {
-    "uuid": "4d259d0d-9d4a-4188-9a51-de723257488f",
-    "name": "RNE 1 - Zaragoza",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 589,
-    "sessions": 3
    },
    {
     "uuid": "af55bae9-259a-11e9-a80b-52543be04c81",
@@ -386,7 +386,7 @@
     "name": "NHKワールド・ラジオ日本",
     "language": "japanese",
     "country": "JP",
-    "listen_s": 500,
+    "listen_s": 499,
     "sessions": 6
    },
    {
@@ -402,8 +402,8 @@
     "name": "Русское Радио",
     "language": "russian",
     "country": "RU",
-    "listen_s": 460,
-    "sessions": 5
+    "listen_s": 481,
+    "sessions": 6
    },
    {
     "uuid": "960f6740-0601-11e8-ae97-52543be04c81",
@@ -428,6 +428,14 @@
     "country": "AU",
     "listen_s": 372,
     "sessions": 1
+   },
+   {
+    "uuid": "6de596bd-2246-48c2-87bc-6346f442e647",
+    "name": "ABC Radio Wide Bay",
+    "language": "english",
+    "country": "AU",
+    "listen_s": 371,
+    "sessions": 2
    },
    {
     "uuid": "9606d076-0601-11e8-ae97-52543be04c81",
@@ -462,14 +470,6 @@
     "sessions": 5
    },
    {
-    "uuid": "3c481eff-6cfa-400d-b355-358aaff199d7",
-    "name": "3AW - Melbourne - 693 AM (MP3)",
-    "language": "english",
-    "country": "AU",
-    "listen_s": 284,
-    "sessions": 2
-   },
-   {
     "uuid": "e23a948f-b571-49be-85a2-4f6df822fc00",
     "name": "Европа плюс",
     "language": "russian",
@@ -484,6 +484,14 @@
     "country": "ES",
     "listen_s": 202,
     "sessions": 1
+   },
+   {
+    "uuid": "4d259d0d-9d4a-4188-9a51-de723257488f",
+    "name": "RNE 1 - Zaragoza",
+    "language": "spanish",
+    "country": "ES",
+    "listen_s": 199,
+    "sessions": 2
    },
    {
     "uuid": "961362ef-0601-11e8-ae97-52543be04c81",
@@ -606,22 +614,6 @@
     "sessions": 1
    },
    {
-    "uuid": "b449c3c0-db5f-4f01-a81e-3bc1c769e188",
-    "name": "West Coast – G-Funk & Hip-Hop",
-    "language": "english",
-    "country": "US",
-    "listen_s": 78,
-    "sessions": 1
-   },
-   {
-    "uuid": "6de596bd-2246-48c2-87bc-6346f442e647",
-    "name": "ABC Radio Wide Bay",
-    "language": "english",
-    "country": "AU",
-    "listen_s": 76,
-    "sessions": 1
-   },
-   {
     "uuid": "7a732ce1-be36-4527-888b-a281fecd2f32",
     "name": "Frecuencia Arena 98.3",
     "language": "spanish",
@@ -652,6 +644,22 @@
     "country": "BR",
     "listen_s": 68,
     "sessions": 1
+   },
+   {
+    "uuid": "e928bf7b-7de2-4447-87ec-369d1be1b9f5",
+    "name": "Bollywood Gaane Purane",
+    "language": "",
+    "country": "IN",
+    "listen_s": 68,
+    "sessions": 1
+   },
+   {
+    "uuid": "962a8d6a-0601-11e8-ae97-52543be04c81",
+    "name": "1.FM - Dubstep Forward Radio",
+    "language": "english",
+    "country": "CH",
+    "listen_s": 67,
+    "sessions": 2
    }
   ]
  }

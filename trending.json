@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14T05:06:50Z",
+ "generated": "2026-12-14T22:44:44Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -8,63 +8,23 @@
     "name": "Русское Радио",
     "language": "russian",
     "country": "RU",
-    "listen_s": 4568,
-    "sessions": 4
+    "listen_s": 4223,
+    "sessions": 3
+   },
+   {
+    "uuid": "a8f3e898-4c8d-42f1-828c-b5e083dd226f",
+    "name": "Kosh Radio اذاعة كوش",
+    "language": "arabic",
+    "country": "SD",
+    "listen_s": 223,
+    "sessions": 1
    },
    {
     "uuid": "a98306d0-3fdc-4664-a786-36dff905d29e",
     "name": "Вести ФМ Липецк 90.3 FM",
     "language": "russian",
     "country": "RU",
-    "listen_s": 2775,
-    "sessions": 3
-   },
-   {
-    "uuid": "961a35ee-0601-11e8-ae97-52543be04c81",
-    "name": "Говорит Москва",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 1680,
-    "sessions": 1
-   },
-   {
-    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
-    "name": "Sunshine Live - Drum 'N' Bass",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 1577,
-    "sessions": 4
-   },
-   {
-    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
-    "name": "ГУСЬ.Фонк",
-    "language": "",
-    "country": "RU",
-    "listen_s": 1089,
-    "sessions": 2
-   },
-   {
-    "uuid": "4ee5a87d-e445-4ce2-8cad-da534e8be10b",
-    "name": "Phonk Nation Radio",
-    "language": "english",
-    "country": "CZ",
-    "listen_s": 480,
-    "sessions": 1
-   },
-   {
-    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
-    "name": "Misterio FM",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 359,
-    "sessions": 1
-   },
-   {
-    "uuid": "d6840161-12bd-42ba-97f0-059ee1894c3c",
-    "name": "RTL La Collection Georges Lang",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 329,
+    "listen_s": 208,
     "sessions": 1
    },
    {
@@ -72,7 +32,23 @@
     "name": "Infowars - Alex Jones [Talk Stream Live]",
     "language": "english",
     "country": "US",
-    "listen_s": 241,
+    "listen_s": 175,
+    "sessions": 1
+   },
+   {
+    "uuid": "961362ef-0601-11e8-ae97-52543be04c81",
+    "name": "Jazz Radio Gospel",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 173,
+    "sessions": 1
+   },
+   {
+    "uuid": "4ce3f3f1-b68e-11e9-acb2-52543be04c81",
+    "name": "ROCKANTENNE Heavy Metal (64 kbps AAC)",
+    "language": "",
+    "country": "DE",
+    "listen_s": 118,
     "sessions": 1
    },
    {
@@ -80,39 +56,47 @@
     "name": "WRN Rus",
     "language": "russian",
     "country": "RU",
-    "listen_s": 240,
+    "listen_s": 103,
+    "sessions": 2
+   },
+   {
+    "uuid": "15580ab2-1817-11e9-a80b-52543be04c81",
+    "name": "Metal Heart",
+    "language": "",
+    "country": "CZ",
+    "listen_s": 84,
     "sessions": 1
    },
    {
-    "uuid": "b73ebce9-f70d-4dc7-85c5-62e627215e8e",
-    "name": "Cabilliant NONSTOP",
-    "language": "english",
-    "country": "US",
-    "listen_s": 145,
+    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
+    "name": "Misterio FM",
+    "language": "spanish",
+    "country": "ES",
+    "listen_s": 30,
     "sessions": 1
    },
    {
-    "uuid": "4a06aa78-1352-497f-bf12-111f56fa0ddb",
-    "name": "Σαντορίνη",
-    "language": "greek",
-    "country": "GR",
-    "listen_s": 140,
+    "uuid": "c078ce1a-2d32-472a-8b51-3a5b051d09b4",
+    "name": "Radioactivo 98.5",
+    "language": "spanish",
+    "country": "MX",
+    "listen_s": 9,
     "sessions": 1
    },
    {
-    "uuid": "63688c44-e90b-11e8-a471-52543be04c81",
-    "name": "РАДИО ВАНЯ",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 102,
+    "uuid": "4ef03374-f664-4b2c-91b2-b37b9ab4c32a",
+    "name": "Rajshahi FM",
+    "language": "",
+    "country": "BD",
+    "listen_s": 8,
     "sessions": 1
    },
    {
-    "uuid": "cd000b7b-4185-4ddb-bc71-5bd70053c190",
-    "name": "Exclusively ZZ Top",
-    "language": "english",
-    "country": "AE",
-    "listen_s": 70,
+    "uuid": "dad0436b-f31e-436a-b819-dd28670d4d3a",
+    "name": "Rock Antenne Heavy Metal",
+    "language": "",
+    "country": "DE",
+    "listen_s": 5,
     "sessions": 1
    }
   ],
@@ -122,287 +106,135 @@
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 12300,
-    "sessions": 26
+    "listen_s": 11867,
+    "sessions": 35
    },
    {
     "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 5910,
-    "sessions": 12
+    "listen_s": 4710,
+    "sessions": 21
    },
    {
     "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
     "name": "Русское Радио",
     "language": "russian",
     "country": "RU",
-    "listen_s": 4898,
-    "sessions": 6
+    "listen_s": 4480,
+    "sessions": 8
    },
    {
     "uuid": "a98306d0-3fdc-4664-a786-36dff905d29e",
     "name": "Вести ФМ Липецк 90.3 FM",
     "language": "russian",
     "country": "RU",
-    "listen_s": 2834,
-    "sessions": 4
-   },
-   {
-    "uuid": "d7fde6f3-9f1b-4ea3-b50f-f58b26b51165",
-    "name": "SAM Ibiza",
-    "language": "english",
-    "country": "ES",
-    "listen_s": 2409,
-    "sessions": 1
-   },
-   {
-    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
-    "name": "Sud Radio",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 2365,
-    "sessions": 5
-   },
-   {
-    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
-    "name": "France Inter",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 2086,
+    "listen_s": 3319,
     "sessions": 3
-   },
-   {
-    "uuid": "becb9341-6e9f-47c7-a7f6-7ecfc449b320",
-    "name": "SOULLESS",
-    "language": "english",
-    "country": "UA",
-    "listen_s": 1796,
-    "sessions": 4
-   },
-   {
-    "uuid": "961a35ee-0601-11e8-ae97-52543be04c81",
-    "name": "Говорит Москва",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 1680,
-    "sessions": 1
    },
    {
     "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
     "name": "ГУСЬ.Фонк",
     "language": "",
     "country": "RU",
-    "listen_s": 1641,
-    "sessions": 4
-   },
-   {
-    "uuid": "a8b3b57d-1c9f-42e4-8e67-766911f20440",
-    "name": "103.5 WEZL",
-    "language": "english",
-    "country": "US",
-    "listen_s": 1202,
-    "sessions": 1
-   },
-   {
-    "uuid": "452c8c70-4a49-4a2b-a586-66e57d8353c2",
-    "name": "UnbCast",
-    "language": "portuguese",
-    "country": "BR",
-    "listen_s": 965,
-    "sessions": 1
+    "listen_s": 2037,
+    "sessions": 11
    },
    {
     "uuid": "b4fc1d10-6a5f-4b9b-9610-ea4f0e8befd0",
     "name": "ГУСЬ.Драм",
     "language": "",
     "country": "RU",
-    "listen_s": 956,
+    "listen_s": 1547,
     "sessions": 2
    },
    {
-    "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
-    "name": "Classic Vinyl HD",
+    "uuid": "becb9341-6e9f-47c7-a7f6-7ecfc449b320",
+    "name": "SOULLESS",
+    "language": "english",
+    "country": "UA",
+    "listen_s": 1533,
+    "sessions": 8
+   },
+   {
+    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
+    "name": "Sud Radio",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 1371,
+    "sessions": 5
+   },
+   {
+    "uuid": "d7fde6f3-9f1b-4ea3-b50f-f58b26b51165",
+    "name": "SAM Ibiza",
+    "language": "english",
+    "country": "ES",
+    "listen_s": 1342,
+    "sessions": 1
+   },
+   {
+    "uuid": "a8b3b57d-1c9f-42e4-8e67-766911f20440",
+    "name": "103.5 WEZL",
     "language": "english",
     "country": "US",
-    "listen_s": 862,
+    "listen_s": 1009,
     "sessions": 2
    },
    {
-    "uuid": "4ee5a87d-e445-4ce2-8cad-da534e8be10b",
-    "name": "Phonk Nation Radio",
-    "language": "english",
-    "country": "CZ",
-    "listen_s": 669,
+    "uuid": "961a35ee-0601-11e8-ae97-52543be04c81",
+    "name": "Говорит Москва",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 986,
     "sessions": 2
-   },
-   {
-    "uuid": "17e85b1e-1eaf-465e-8753-4178e605f7b9",
-    "name": "Arab Mix 256",
-    "language": "",
-    "country": "EG",
-    "listen_s": 517,
-    "sessions": 2
-   },
-   {
-    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
-    "name": "Radio Armisa",
-    "language": "english",
-    "country": "IT",
-    "listen_s": 515,
-    "sessions": 3
-   },
-   {
-    "uuid": "6de596bd-2246-48c2-87bc-6346f442e647",
-    "name": "ABC Radio Wide Bay",
-    "language": "english",
-    "country": "AU",
-    "listen_s": 480,
-    "sessions": 1
    },
    {
     "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
     "name": "Christmas FM Non-stop!",
     "language": "italian",
     "country": "FI",
-    "listen_s": 463,
-    "sessions": 4
-   },
-   {
-    "uuid": "af55bae9-259a-11e9-a80b-52543be04c81",
-    "name": "Bassdrive AAC 56k",
-    "language": "english",
-    "country": "US",
-    "listen_s": 367,
-    "sessions": 3
-   },
-   {
-    "uuid": "d6840161-12bd-42ba-97f0-059ee1894c3c",
-    "name": "RTL La Collection Georges Lang",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 329,
-    "sessions": 1
-   },
-   {
-    "uuid": "e91f98e4-35af-4342-899f-9bcacb6482ad",
-    "name": "Infowars - Alex Jones [Talk Stream Live]",
-    "language": "english",
-    "country": "US",
-    "listen_s": 292,
-    "sessions": 2
-   },
-   {
-    "uuid": "e23a948f-b571-49be-85a2-4f6df822fc00",
-    "name": "Европа плюс",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 270,
-    "sessions": 2
-   },
-   {
-    "uuid": "9606d076-0601-11e8-ae97-52543be04c81",
-    "name": "Радио России (Radio Russia)",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 242,
-    "sessions": 1
-   },
-   {
-    "uuid": "960f6740-0601-11e8-ae97-52543be04c81",
-    "name": "RMF 5 Lagodne Przeboje",
-    "language": "polish",
-    "country": "PL",
-    "listen_s": 242,
-    "sessions": 1
-   },
-   {
-    "uuid": "df64368c-e3db-4496-9baa-36cf667c0db2",
-    "name": "La Grande  (Río Grande) - 97.1 FM - XHZC-FM - Río Grande, ZA",
-    "language": "spanish",
-    "country": "MX",
-    "listen_s": 242,
-    "sessions": 1
-   },
-   {
-    "uuid": "00526b4f-47a3-432d-baca-f914c1273f0b",
-    "name": "Cope Madrid FM",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 240,
-    "sessions": 1
-   },
-   {
-    "uuid": "406b6273-5994-41e2-b130-8014230873db",
-    "name": "_MX2✨",
-    "language": "arabic",
-    "country": "SA",
-    "listen_s": 240,
-    "sessions": 1
+    "listen_s": 566,
+    "sessions": 19
    },
    {
     "uuid": "9879d09e-bd34-41f7-897d-59687634e470",
     "name": "KOWN-LP 95.7 The Boss",
     "language": "english",
     "country": "US",
-    "listen_s": 240,
+    "listen_s": 513,
     "sessions": 1
    },
    {
-    "uuid": "f1d48470-3ac9-11ea-8dd7-52543be04c81",
-    "name": "WRN Rus",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 240,
-    "sessions": 1
-   },
-   {
-    "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
-    "name": "Радио «Комсомольская Правда» | КП Россия",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 239,
-    "sessions": 2
+    "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
+    "name": "Classic Vinyl HD",
+    "language": "english",
+    "country": "US",
+    "listen_s": 511,
+    "sessions": 5
    },
    {
     "uuid": "0eed3332-c2b2-4eda-9d0c-897322162663",
     "name": "NHKワールド・ラジオ日本",
     "language": "japanese",
     "country": "JP",
-    "listen_s": 227,
-    "sessions": 2
+    "listen_s": 499,
+    "sessions": 6
+   },
+   {
+    "uuid": "960f6740-0601-11e8-ae97-52543be04c81",
+    "name": "RMF 5 Lagodne Przeboje",
+    "language": "polish",
+    "country": "PL",
+    "listen_s": 382,
+    "sessions": 1
    },
    {
     "uuid": "f63c58f7-261a-4660-9175-c6b3ebd4a203",
     "name": "BOB! national",
     "language": "german",
     "country": "DE",
-    "listen_s": 215,
-    "sessions": 1
-   },
-   {
-    "uuid": "0f6a62db-6b20-4a6d-945d-fc8d005978a3",
-    "name": "88.7 WICR - The Diamond",
-    "language": "english",
-    "country": "US",
-    "listen_s": 206,
-    "sessions": 1
-   },
-   {
-    "uuid": "bd1c441c-132a-4d48-a3f3-bdb386f4b09a",
-    "name": "Classic FM HD",
-    "language": "english",
-    "country": "GB",
-    "listen_s": 185,
-    "sessions": 1
-   },
-   {
-    "uuid": "57cf528a-02be-4805-a510-6d05bb0ff996",
-    "name": "REPLAY NEWS - 日本語 5分ごとのニュースラジオ",
-    "language": "japanese",
-    "country": "JP",
-    "listen_s": 179,
+    "listen_s": 377,
     "sessions": 1
    },
    {
@@ -410,55 +242,103 @@
     "name": "ABC 837kHz AM Rockhampton QLD Central Queensland Local Radio 20231009",
     "language": "english",
     "country": "AU",
-    "listen_s": 174,
+    "listen_s": 372,
     "sessions": 1
    },
    {
-    "uuid": "c2b1c572-59f5-4334-a17f-9e04fcd682a2",
-    "name": "Gen 98.7 FM Jakarta",
-    "language": "indonesian",
-    "country": "ID",
-    "listen_s": 164,
+    "uuid": "9606d076-0601-11e8-ae97-52543be04c81",
+    "name": "Радио России (Radio Russia)",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 360,
     "sessions": 1
    },
    {
-    "uuid": "d668a92f-5d9e-474b-9eaf-d10e20f2800e",
-    "name": "Star FM Maximum Rock | National",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 158,
+    "uuid": "452c8c70-4a49-4a2b-a586-66e57d8353c2",
+    "name": "UnbCast",
+    "language": "portuguese",
+    "country": "BR",
+    "listen_s": 298,
     "sessions": 1
    },
    {
-    "uuid": "b73ebce9-f70d-4dc7-85c5-62e627215e8e",
-    "name": "Cabilliant NONSTOP",
+    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
+    "name": "France Inter",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 296,
+    "sessions": 3
+   },
+   {
+    "uuid": "6de596bd-2246-48c2-87bc-6346f442e647",
+    "name": "ABC Radio Wide Bay",
+    "language": "english",
+    "country": "AU",
+    "listen_s": 295,
+    "sessions": 1
+   },
+   {
+    "uuid": "a8f3e898-4c8d-42f1-828c-b5e083dd226f",
+    "name": "Kosh Radio اذاعة كوش",
+    "language": "arabic",
+    "country": "SD",
+    "listen_s": 235,
+    "sessions": 2
+   },
+   {
+    "uuid": "d6840161-12bd-42ba-97f0-059ee1894c3c",
+    "name": "RTL La Collection Georges Lang",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 224,
+    "sessions": 1
+   },
+   {
+    "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
+    "name": "Радио «Комсомольская Правда» | КП Россия",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 216,
+    "sessions": 4
+   },
+   {
+    "uuid": "00526b4f-47a3-432d-baca-f914c1273f0b",
+    "name": "Cope Madrid FM",
+    "language": "spanish",
+    "country": "ES",
+    "listen_s": 202,
+    "sessions": 1
+   },
+   {
+    "uuid": "961362ef-0601-11e8-ae97-52543be04c81",
+    "name": "Jazz Radio Gospel",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 196,
+    "sessions": 2
+   },
+   {
+    "uuid": "e91f98e4-35af-4342-899f-9bcacb6482ad",
+    "name": "Infowars - Alex Jones [Talk Stream Live]",
     "language": "english",
     "country": "US",
-    "listen_s": 145,
+    "listen_s": 175,
     "sessions": 1
+   },
+   {
+    "uuid": "17e85b1e-1eaf-465e-8753-4178e605f7b9",
+    "name": "Arab Mix 256",
+    "language": "",
+    "country": "EG",
+    "listen_s": 152,
+    "sessions": 2
    },
    {
     "uuid": "4a06aa78-1352-497f-bf12-111f56fa0ddb",
     "name": "Σαντορίνη",
     "language": "greek",
     "country": "GR",
-    "listen_s": 140,
-    "sessions": 1
-   },
-   {
-    "uuid": "a6d3e86c-0d17-4dd5-a587-5b30f31fd837",
-    "name": "NHK WORLD RADIO",
-    "language": "chinese",
-    "country": "JP",
-    "listen_s": 138,
-    "sessions": 1
-   },
-   {
-    "uuid": "63688c44-e90b-11e8-a471-52543be04c81",
-    "name": "РАДИО ВАНЯ",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 102,
+    "listen_s": 146,
     "sessions": 1
    },
    {
@@ -466,23 +346,119 @@
     "name": "Record Neurofunk",
     "language": "russian",
     "country": "RU",
-    "listen_s": 82,
+    "listen_s": 130,
     "sessions": 1
    },
    {
-    "uuid": "b94b5e28-8fb4-445f-81c3-ad8526fc34b9",
-    "name": "ProgressiveUA",
+    "uuid": "4ee5a87d-e445-4ce2-8cad-da534e8be10b",
+    "name": "Phonk Nation Radio",
+    "language": "english",
+    "country": "CZ",
+    "listen_s": 128,
+    "sessions": 1
+   },
+   {
+    "uuid": "a56fe78e-d685-4b17-8da4-16ce1fcdb31c",
+    "name": "94 Rock",
+    "language": "english",
+    "country": "US",
+    "listen_s": 128,
+    "sessions": 1
+   },
+   {
+    "uuid": "4ce3f3f1-b68e-11e9-acb2-52543be04c81",
+    "name": "ROCKANTENNE Heavy Metal (64 kbps AAC)",
     "language": "",
-    "country": "UA",
-    "listen_s": 81,
+    "country": "DE",
+    "listen_s": 118,
     "sessions": 1
    },
    {
-    "uuid": "eeebf3a9-34b7-49d0-8d6f-b270d8a7e775",
-    "name": "Радио RDTK",
+    "uuid": "af55bae9-259a-11e9-a80b-52543be04c81",
+    "name": "Bassdrive AAC 56k",
+    "language": "english",
+    "country": "US",
+    "listen_s": 117,
+    "sessions": 5
+   },
+   {
+    "uuid": "70f97520-176a-4436-b9cc-829c5c4eae9c",
+    "name": "RTS Option Musique",
+    "language": "french",
+    "country": "CH",
+    "listen_s": 114,
+    "sessions": 1
+   },
+   {
+    "uuid": "f1d48470-3ac9-11ea-8dd7-52543be04c81",
+    "name": "WRN Rus",
     "language": "russian",
-    "country": "LT",
-    "listen_s": 80,
+    "country": "RU",
+    "listen_s": 103,
+    "sessions": 2
+   },
+   {
+    "uuid": "be3907df-64a7-4df9-8158-61b7dc8c881c",
+    "name": "98 Rock",
+    "language": "portuguese",
+    "country": "BR",
+    "listen_s": 102,
+    "sessions": 1
+   },
+   {
+    "uuid": "188577fe-af05-4d1d-b02e-ce992005372c",
+    "name": "- 0 N - Reggae on Radio",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 97,
+    "sessions": 1
+   },
+   {
+    "uuid": "a6d3e86c-0d17-4dd5-a587-5b30f31fd837",
+    "name": "NHK WORLD RADIO",
+    "language": "chinese",
+    "country": "JP",
+    "listen_s": 95,
+    "sessions": 5
+   },
+   {
+    "uuid": "57cf528a-02be-4805-a510-6d05bb0ff996",
+    "name": "REPLAY NEWS - 日本語 5分ごとのニュースラジオ",
+    "language": "japanese",
+    "country": "JP",
+    "listen_s": 90,
+    "sessions": 3
+   },
+   {
+    "uuid": "86fed58e-f579-4122-9d14-8eec9fd1e532",
+    "name": "Radio Latino Usa",
+    "language": "spanish",
+    "country": "US",
+    "listen_s": 86,
+    "sessions": 1
+   },
+   {
+    "uuid": "15580ab2-1817-11e9-a80b-52543be04c81",
+    "name": "Metal Heart",
+    "language": "",
+    "country": "CZ",
+    "listen_s": 84,
+    "sessions": 1
+   },
+   {
+    "uuid": "75c070b7-da4c-41ce-8f74-95ca562c733f",
+    "name": "55KRC",
+    "language": "english",
+    "country": "US",
+    "listen_s": 83,
+    "sessions": 1
+   },
+   {
+    "uuid": "b73ebce9-f70d-4dc7-85c5-62e627215e8e",
+    "name": "Cabilliant NONSTOP",
+    "language": "english",
+    "country": "US",
+    "listen_s": 81,
     "sessions": 1
    },
    {
@@ -490,31 +466,39 @@
     "name": "96.3 Easy Rock - DWRK",
     "language": "english",
     "country": "PH",
-    "listen_s": 78,
+    "listen_s": 72,
     "sessions": 1
    },
    {
-    "uuid": "cd000b7b-4185-4ddb-bc71-5bd70053c190",
-    "name": "Exclusively ZZ Top",
-    "language": "english",
-    "country": "AE",
-    "listen_s": 70,
-    "sessions": 1
-   },
-   {
-    "uuid": "33eb7f6a-bb3a-4bb4-a5fb-56c9fb5143b0",
-    "name": "Hotmix Salsa",
+    "uuid": "e928bf7b-7de2-4447-87ec-369d1be1b9f5",
+    "name": "Bollywood Gaane Purane",
     "language": "",
-    "country": "FR",
-    "listen_s": 66,
+    "country": "IN",
+    "listen_s": 68,
     "sessions": 1
    },
    {
-    "uuid": "961fa34a-0601-11e8-ae97-52543be04c81",
-    "name": "181.FM - Classic Hits 181",
+    "uuid": "963f870c-0601-11e8-ae97-52543be04c81",
+    "name": "CKWM \"Magic 94.9\" Kentville, NS",
     "language": "english",
-    "country": "US",
-    "listen_s": 62,
+    "country": "CA",
+    "listen_s": 61,
+    "sessions": 1
+   },
+   {
+    "uuid": "22551760-3a87-11ea-8dd7-52543be04c81",
+    "name": "SLAM! HARDSTYLE",
+    "language": "dutch",
+    "country": "",
+    "listen_s": 60,
+    "sessions": 1
+   },
+   {
+    "uuid": "5781edfa-c857-4519-a5a9-9a2fa7a48190",
+    "name": "Шура Каретный 18+ Радио",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 57,
     "sessions": 1
    }
   ]

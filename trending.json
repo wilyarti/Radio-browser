@@ -1,46 +1,62 @@
 {
- "generated": "2026-12-14T22:44:44Z",
+ "generated": "2026-12-15T16:50:22Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
    {
-    "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
-    "name": "Русское Радио",
+    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
+    "name": "Sunshine Live - Drum 'N' Bass",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 3018,
+    "sessions": 2
+   },
+   {
+    "uuid": "e23a948f-b571-49be-85a2-4f6df822fc00",
+    "name": "Европа плюс",
     "language": "russian",
     "country": "RU",
-    "listen_s": 4223,
-    "sessions": 3
-   },
-   {
-    "uuid": "a8f3e898-4c8d-42f1-828c-b5e083dd226f",
-    "name": "Kosh Radio اذاعة كوش",
-    "language": "arabic",
-    "country": "SD",
-    "listen_s": 223,
+    "listen_s": 2181,
     "sessions": 1
    },
    {
-    "uuid": "a98306d0-3fdc-4664-a786-36dff905d29e",
-    "name": "Вести ФМ Липецк 90.3 FM",
-    "language": "russian",
+    "uuid": "0aaa2f7c-66f3-4ff1-9e5e-8c9f0d12e257",
+    "name": "RT Español",
+    "language": "spanish",
     "country": "RU",
-    "listen_s": 208,
+    "listen_s": 1733,
+    "sessions": 2
+   },
+   {
+    "uuid": "4d259d0d-9d4a-4188-9a51-de723257488f",
+    "name": "RNE 1 - Zaragoza",
+    "language": "spanish",
+    "country": "ES",
+    "listen_s": 960,
     "sessions": 1
    },
    {
-    "uuid": "e91f98e4-35af-4342-899f-9bcacb6482ad",
-    "name": "Infowars - Alex Jones [Talk Stream Live]",
-    "language": "english",
-    "country": "US",
-    "listen_s": 175,
-    "sessions": 1
-   },
-   {
-    "uuid": "961362ef-0601-11e8-ae97-52543be04c81",
-    "name": "Jazz Radio Gospel",
+    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
+    "name": "Sud Radio",
     "language": "french",
     "country": "FR",
-    "listen_s": 173,
+    "listen_s": 360,
+    "sessions": 1
+   },
+   {
+    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
+    "name": "Misterio FM",
+    "language": "spanish",
+    "country": "ES",
+    "listen_s": 316,
+    "sessions": 2
+   },
+   {
+    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
+    "name": "ГУСЬ.Фонк",
+    "language": "",
+    "country": "RU",
+    "listen_s": 289,
     "sessions": 1
    },
    {
@@ -52,14 +68,6 @@
     "sessions": 1
    },
    {
-    "uuid": "f1d48470-3ac9-11ea-8dd7-52543be04c81",
-    "name": "WRN Rus",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 103,
-    "sessions": 2
-   },
-   {
     "uuid": "15580ab2-1817-11e9-a80b-52543be04c81",
     "name": "Metal Heart",
     "language": "",
@@ -68,11 +76,67 @@
     "sessions": 1
    },
    {
-    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
-    "name": "Misterio FM",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 30,
+    "uuid": "c4a4812c-6040-473c-af1b-8151d498cd90",
+    "name": "Садовод",
+    "language": "rus",
+    "country": "RU",
+    "listen_s": 77,
+    "sessions": 1
+   },
+   {
+    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
+    "name": "Radio Armisa",
+    "language": "english",
+    "country": "IT",
+    "listen_s": 49,
+    "sessions": 1
+   },
+   {
+    "uuid": "733a59f1-3646-466c-9b5e-4a09cf67865c",
+    "name": "Rádio Record 77,1 FM",
+    "language": "portuguese",
+    "country": "BR",
+    "listen_s": 37,
+    "sessions": 1
+   },
+   {
+    "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
+    "name": "Classic Vinyl HD",
+    "language": "english",
+    "country": "US",
+    "listen_s": 24,
+    "sessions": 3
+   },
+   {
+    "uuid": "f1d48470-3ac9-11ea-8dd7-52543be04c81",
+    "name": "WRN Rus",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 24,
+    "sessions": 1
+   },
+   {
+    "uuid": "b98c8ab0-5378-4a4f-806b-fc58589f6366",
+    "name": "Rádio Sertaneja Raiz",
+    "language": "portuguese",
+    "country": "BR",
+    "listen_s": 22,
+    "sessions": 1
+   },
+   {
+    "uuid": "9b8abf01-0deb-4b96-85f1-dd7e45563415",
+    "name": "Rádio Web Clube Sertanejo",
+    "language": "portuguese",
+    "country": "BR",
+    "listen_s": 16,
+    "sessions": 1
+   },
+   {
+    "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
+    "name": "Русское Радио",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 13,
     "sessions": 1
    },
    {
@@ -92,11 +156,91 @@
     "sessions": 1
    },
    {
+    "uuid": "875ed109-2dd2-47e4-b9b3-3fd10ca3d8ba",
+    "name": "마포FM",
+    "language": "korean",
+    "country": "KR",
+    "listen_s": 7,
+    "sessions": 1
+   },
+   {
+    "uuid": "eeebf3a9-34b7-49d0-8d6f-b270d8a7e775",
+    "name": "Радио RDTK",
+    "language": "russian",
+    "country": "LT",
+    "listen_s": 6,
+    "sessions": 1
+   },
+   {
+    "uuid": "bd561f63-26fa-4bd1-b986-aa5025d7870b",
+    "name": "Christmas Hits Radio NL",
+    "language": "dutch",
+    "country": "NL",
+    "listen_s": 5,
+    "sessions": 1
+   },
+   {
+    "uuid": "c70e692b-c258-11ea-ab49-52543be04c81",
+    "name": "ATB RADIO",
+    "language": "spanish",
+    "country": "",
+    "listen_s": 5,
+    "sessions": 1
+   },
+   {
     "uuid": "dad0436b-f31e-436a-b819-dd28670d4d3a",
     "name": "Rock Antenne Heavy Metal",
     "language": "",
     "country": "DE",
     "listen_s": 5,
+    "sessions": 1
+   },
+   {
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 4,
+    "sessions": 1
+   },
+   {
+    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
+    "name": "France Inter",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 4,
+    "sessions": 1
+   },
+   {
+    "uuid": "9904955d-15b2-4a16-9cf9-06e43ffb8a2a",
+    "name": "Radio metropolitana Arequipa",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 4,
+    "sessions": 1
+   },
+   {
+    "uuid": "961a35ee-0601-11e8-ae97-52543be04c81",
+    "name": "Говорит Москва",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 4,
+    "sessions": 1
+   },
+   {
+    "uuid": "9a4e3bac-30ae-47c8-af63-338741d13208",
+    "name": "Radio Terra 1330",
+    "language": "portuguese",
+    "country": "BR",
+    "listen_s": 4,
+    "sessions": 1
+   },
+   {
+    "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
+    "name": "Радио «Комсомольская Правда» | КП Россия",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 2,
     "sessions": 1
    }
   ],
@@ -106,24 +250,16 @@
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 11867,
+    "listen_s": 13440,
     "sessions": 35
-   },
-   {
-    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
-    "name": "Misterio FM",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 4710,
-    "sessions": 21
    },
    {
     "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
     "name": "Русское Радио",
     "language": "russian",
     "country": "RU",
-    "listen_s": 4480,
-    "sessions": 8
+    "listen_s": 4493,
+    "sessions": 9
    },
    {
     "uuid": "a98306d0-3fdc-4664-a786-36dff905d29e",
@@ -134,12 +270,44 @@
     "sessions": 3
    },
    {
+    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
+    "name": "Misterio FM",
+    "language": "spanish",
+    "country": "ES",
+    "listen_s": 3191,
+    "sessions": 19
+   },
+   {
     "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
     "name": "ГУСЬ.Фонк",
     "language": "",
     "country": "RU",
-    "listen_s": 2037,
-    "sessions": 11
+    "listen_s": 2326,
+    "sessions": 12
+   },
+   {
+    "uuid": "e23a948f-b571-49be-85a2-4f6df822fc00",
+    "name": "Европа плюс",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 2219,
+    "sessions": 3
+   },
+   {
+    "uuid": "0aaa2f7c-66f3-4ff1-9e5e-8c9f0d12e257",
+    "name": "RT Español",
+    "language": "spanish",
+    "country": "RU",
+    "listen_s": 1733,
+    "sessions": 2
+   },
+   {
+    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
+    "name": "Sud Radio",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 1732,
+    "sessions": 6
    },
    {
     "uuid": "b4fc1d10-6a5f-4b9b-9610-ea4f0e8befd0",
@@ -154,16 +322,8 @@
     "name": "SOULLESS",
     "language": "english",
     "country": "UA",
-    "listen_s": 1533,
-    "sessions": 8
-   },
-   {
-    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
-    "name": "Sud Radio",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 1371,
-    "sessions": 5
+    "listen_s": 1464,
+    "sessions": 7
    },
    {
     "uuid": "d7fde6f3-9f1b-4ea3-b50f-f58b26b51165",
@@ -186,16 +346,32 @@
     "name": "Говорит Москва",
     "language": "russian",
     "country": "RU",
-    "listen_s": 986,
-    "sessions": 2
+    "listen_s": 990,
+    "sessions": 3
+   },
+   {
+    "uuid": "4d259d0d-9d4a-4188-9a51-de723257488f",
+    "name": "RNE 1 - Zaragoza",
+    "language": "spanish",
+    "country": "ES",
+    "listen_s": 960,
+    "sessions": 1
    },
    {
     "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
     "name": "Christmas FM Non-stop!",
     "language": "italian",
     "country": "FI",
-    "listen_s": 566,
+    "listen_s": 555,
     "sessions": 19
+   },
+   {
+    "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
+    "name": "Classic Vinyl HD",
+    "language": "english",
+    "country": "US",
+    "listen_s": 535,
+    "sessions": 8
    },
    {
     "uuid": "9879d09e-bd34-41f7-897d-59687634e470",
@@ -204,14 +380,6 @@
     "country": "US",
     "listen_s": 513,
     "sessions": 1
-   },
-   {
-    "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
-    "name": "Classic Vinyl HD",
-    "language": "english",
-    "country": "US",
-    "listen_s": 511,
-    "sessions": 5
    },
    {
     "uuid": "0eed3332-c2b2-4eda-9d0c-897322162663",
@@ -254,20 +422,20 @@
     "sessions": 1
    },
    {
+    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
+    "name": "France Inter",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 300,
+    "sessions": 4
+   },
+   {
     "uuid": "452c8c70-4a49-4a2b-a586-66e57d8353c2",
     "name": "UnbCast",
     "language": "portuguese",
     "country": "BR",
     "listen_s": 298,
     "sessions": 1
-   },
-   {
-    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
-    "name": "France Inter",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 296,
-    "sessions": 3
    },
    {
     "uuid": "6de596bd-2246-48c2-87bc-6346f442e647",
@@ -298,8 +466,8 @@
     "name": "Радио «Комсомольская Правда» | КП Россия",
     "language": "russian",
     "country": "RU",
-    "listen_s": 216,
-    "sessions": 4
+    "listen_s": 218,
+    "sessions": 5
    },
    {
     "uuid": "00526b4f-47a3-432d-baca-f914c1273f0b",
@@ -374,14 +542,6 @@
     "sessions": 1
    },
    {
-    "uuid": "af55bae9-259a-11e9-a80b-52543be04c81",
-    "name": "Bassdrive AAC 56k",
-    "language": "english",
-    "country": "US",
-    "listen_s": 117,
-    "sessions": 5
-   },
-   {
     "uuid": "70f97520-176a-4436-b9cc-829c5c4eae9c",
     "name": "RTS Option Musique",
     "language": "french",
@@ -430,6 +590,14 @@
     "sessions": 3
    },
    {
+    "uuid": "af55bae9-259a-11e9-a80b-52543be04c81",
+    "name": "Bassdrive AAC 56k",
+    "language": "english",
+    "country": "US",
+    "listen_s": 89,
+    "sessions": 4
+   },
+   {
     "uuid": "86fed58e-f579-4122-9d14-8eec9fd1e532",
     "name": "Radio Latino Usa",
     "language": "spanish",
@@ -444,6 +612,14 @@
     "country": "CZ",
     "listen_s": 84,
     "sessions": 1
+   },
+   {
+    "uuid": "c4a4812c-6040-473c-af1b-8151d498cd90",
+    "name": "Садовод",
+    "language": "rus",
+    "country": "RU",
+    "listen_s": 83,
+    "sessions": 2
    },
    {
     "uuid": "75c070b7-da4c-41ce-8f74-95ca562c733f",
@@ -467,38 +643,6 @@
     "language": "english",
     "country": "PH",
     "listen_s": 72,
-    "sessions": 1
-   },
-   {
-    "uuid": "e928bf7b-7de2-4447-87ec-369d1be1b9f5",
-    "name": "Bollywood Gaane Purane",
-    "language": "",
-    "country": "IN",
-    "listen_s": 68,
-    "sessions": 1
-   },
-   {
-    "uuid": "963f870c-0601-11e8-ae97-52543be04c81",
-    "name": "CKWM \"Magic 94.9\" Kentville, NS",
-    "language": "english",
-    "country": "CA",
-    "listen_s": 61,
-    "sessions": 1
-   },
-   {
-    "uuid": "22551760-3a87-11ea-8dd7-52543be04c81",
-    "name": "SLAM! HARDSTYLE",
-    "language": "dutch",
-    "country": "",
-    "listen_s": 60,
-    "sessions": 1
-   },
-   {
-    "uuid": "5781edfa-c857-4519-a5a9-9a2fa7a48190",
-    "name": "Шура Каретный 18+ Радио",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 57,
     "sessions": 1
    }
   ]

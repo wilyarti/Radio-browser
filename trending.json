@@ -1,15 +1,23 @@
 {
- "generated": "2026-12-17T19:45:36Z",
+ "generated": "2026-12-17T23:39:21Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
+   {
+    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
+    "name": "Sunshine Live - Drum 'N' Bass",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 936,
+    "sessions": 2
+   },
    {
     "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 793,
-    "sessions": 4
+    "listen_s": 791,
+    "sessions": 3
    },
    {
     "uuid": "6703d74f-c6f7-486a-82a6-dd9c760f6752",
@@ -34,14 +42,6 @@
     "country": "TR",
     "listen_s": 335,
     "sessions": 3
-   },
-   {
-    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
-    "name": "Sud Radio",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 328,
-    "sessions": 1
    },
    {
     "uuid": "101c0368-d755-462b-805d-f226d2e8f2be",
@@ -113,14 +113,6 @@
     "language": "english",
     "country": "IE",
     "listen_s": 116,
-    "sessions": 1
-   },
-   {
-    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
-    "name": "Sunshine Live - Drum 'N' Bass",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 89,
     "sessions": 1
    },
    {
@@ -196,6 +188,14 @@
     "sessions": 1
    },
    {
+    "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
+    "name": "Русское Радио",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 38,
+    "sessions": 1
+   },
+   {
     "uuid": "b236ea2c-035a-4bc0-a659-63b6aae1819c",
     "name": "Radio Sangwari",
     "language": "hindi",
@@ -209,14 +209,6 @@
     "language": "filipino",
     "country": "PH",
     "listen_s": 35,
-    "sessions": 1
-   },
-   {
-    "uuid": "042d3140-227c-4fac-9387-4903b692d5f2",
-    "name": "RTL",
-    "language": "",
-    "country": "FR",
-    "listen_s": 34,
     "sessions": 1
    },
    {
@@ -388,6 +380,14 @@
     "sessions": 1
    },
    {
+    "uuid": "ce38da1c-df6f-4330-bb1e-1c8836a30de0",
+    "name": "drumbases.pace",
+    "language": "english",
+    "country": "US",
+    "listen_s": 19,
+    "sessions": 1
+   },
+   {
     "uuid": "481b991b-14f4-4777-b146-1853f19ae7ab",
     "name": "Radio Sangwari",
     "language": "",
@@ -410,7 +410,7 @@
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 11442,
+    "listen_s": 11610,
     "sessions": 26
    },
    {
@@ -426,8 +426,8 @@
     "name": "Русское Радио",
     "language": "russian",
     "country": "RU",
-    "listen_s": 4455,
-    "sessions": 7
+    "listen_s": 4493,
+    "sessions": 8
    },
    {
     "uuid": "a98306d0-3fdc-4664-a786-36dff905d29e",
@@ -526,14 +526,6 @@
     "sessions": 1
    },
    {
-    "uuid": "cbd211e4-d49c-41d3-9539-3a262e298e24",
-    "name": "ABC 837kHz AM Rockhampton QLD Central Queensland Local Radio 20231009",
-    "language": "english",
-    "country": "AU",
-    "listen_s": 372,
-    "sessions": 1
-   },
-   {
     "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
     "name": "Always Elvis Radio",
     "language": "",
@@ -622,14 +614,6 @@
     "sessions": 1
    },
    {
-    "uuid": "becb9341-6e9f-47c7-a7f6-7ecfc449b320",
-    "name": "SOULLESS",
-    "language": "english",
-    "country": "UA",
-    "listen_s": 182,
-    "sessions": 2
-   },
-   {
     "uuid": "e91f98e4-35af-4342-899f-9bcacb6482ad",
     "name": "Infowars - Alex Jones [Talk Stream Live]",
     "language": "english",
@@ -682,14 +666,6 @@
     "name": "Phonk Nation Radio",
     "language": "english",
     "country": "CZ",
-    "listen_s": 128,
-    "sessions": 1
-   },
-   {
-    "uuid": "a56fe78e-d685-4b17-8da4-16ce1fcdb31c",
-    "name": "94 Rock",
-    "language": "english",
-    "country": "US",
     "listen_s": 128,
     "sessions": 1
    },
@@ -803,6 +779,30 @@
     "language": "",
     "country": "DE",
     "listen_s": 72,
+    "sessions": 1
+   },
+   {
+    "uuid": "e928bf7b-7de2-4447-87ec-369d1be1b9f5",
+    "name": "Bollywood Gaane Purane",
+    "language": "",
+    "country": "IN",
+    "listen_s": 68,
+    "sessions": 1
+   },
+   {
+    "uuid": "cd389a2f-49de-4e8d-895d-fe5122bd1414",
+    "name": "Exclusively Kenny G",
+    "language": "english",
+    "country": "AE",
+    "listen_s": 66,
+    "sessions": 1
+   },
+   {
+    "uuid": "91ff5c64-9080-4976-b506-aee6c755a94a",
+    "name": "Star FM Eesti",
+    "language": "estonia",
+    "country": "EE",
+    "listen_s": 65,
     "sessions": 1
    }
   ]

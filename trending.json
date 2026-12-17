@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17T15:07:11Z",
+ "generated": "2026-12-17T19:45:36Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -24,7 +24,7 @@
     "name": "Always Elvis Radio",
     "language": "",
     "country": "DK",
-    "listen_s": 362,
+    "listen_s": 364,
     "sessions": 1
    },
    {
@@ -92,6 +92,14 @@
     "sessions": 1
    },
    {
+    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
+    "name": "Always ELVIS Radio",
+    "language": "",
+    "country": "DK",
+    "listen_s": 127,
+    "sessions": 1
+   },
+   {
     "uuid": "a8691211-8021-447b-8d1f-873fd1af4e96",
     "name": "EBS Radio",
     "language": "romanian",
@@ -105,14 +113,6 @@
     "language": "english",
     "country": "IE",
     "listen_s": 116,
-    "sessions": 1
-   },
-   {
-    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
-    "name": "Always ELVIS Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 112,
     "sessions": 1
    },
    {
@@ -164,11 +164,19 @@
     "sessions": 1
    },
    {
-    "uuid": "56b9da5d-3f0d-49d4-8a41-4d4885c887e5",
-    "name": "W RADIO 1000 (Tapachula) - 1000 AM - XETAC-AM - Grupo Radio Cañón - Tapachula, C",
-    "language": "spanish",
-    "country": "MX",
-    "listen_s": 58,
+    "uuid": "12e68964-5928-4623-b82e-4bf9a4963780",
+    "name": "RMC Info Talk Sport",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 44,
+    "sessions": 1
+   },
+   {
+    "uuid": "4e9a60c7-3c7d-437d-81b0-c1bd148097ce",
+    "name": "香港電台第四台",
+    "language": "chinese",
+    "country": "HK",
+    "listen_s": 43,
     "sessions": 1
    },
    {
@@ -178,6 +186,22 @@
     "country": "RU",
     "listen_s": 42,
     "sessions": 1
+   },
+   {
+    "uuid": "c3ccfb01-d0e4-41e0-af53-2ce1f02a568c",
+    "name": "Radio linea de refugio",
+    "language": "spanish",
+    "country": "NI",
+    "listen_s": 39,
+    "sessions": 1
+   },
+   {
+    "uuid": "b236ea2c-035a-4bc0-a659-63b6aae1819c",
+    "name": "Radio Sangwari",
+    "language": "hindi",
+    "country": "IN",
+    "listen_s": 38,
+    "sessions": 2
    },
    {
     "uuid": "b19f97fa-f333-4ce1-a53b-3e70d4166e52",
@@ -212,6 +236,14 @@
     "sessions": 1
    },
    {
+    "uuid": "adca3071-8636-4114-a18e-2d458054ed58",
+    "name": "Historyradio.org low bandwidth",
+    "language": "english",
+    "country": "DK",
+    "listen_s": 33,
+    "sessions": 1
+   },
+   {
     "uuid": "e4df1ea1-b0c6-43b1-a0fb-fa685a42d72f",
     "name": "Quran Radio راديو القرآن - Maher Al Mueaqly - ماهر المعيقلي",
     "language": "arabic",
@@ -224,6 +256,14 @@
     "name": "Bahrain 106.1 FM",
     "language": "arabic",
     "country": "BH",
+    "listen_s": 32,
+    "sessions": 1
+   },
+   {
+    "uuid": "5a56c267-a891-49b9-b54a-ca4890585f84",
+    "name": "Italia News 24",
+    "language": "italian",
+    "country": "IT",
     "listen_s": 32,
     "sessions": 1
    },
@@ -252,27 +292,11 @@
     "sessions": 1
    },
    {
-    "uuid": "12e68964-5928-4623-b82e-4bf9a4963780",
-    "name": "RMC Info Talk Sport",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 30,
-    "sessions": 1
-   },
-   {
     "uuid": "3a92fea1-a4f8-4e94-a750-c7b622f2d959",
     "name": "Miniradio",
     "language": "german",
     "country": "DE",
     "listen_s": 30,
-    "sessions": 1
-   },
-   {
-    "uuid": "b236ea2c-035a-4bc0-a659-63b6aae1819c",
-    "name": "Radio Sangwari",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 26,
     "sessions": 1
    },
    {
@@ -289,6 +313,22 @@
     "language": "polish",
     "country": "PL",
     "listen_s": 23,
+    "sessions": 1
+   },
+   {
+    "uuid": "fd68e3ca-2d7f-4650-a6a1-fca0ff04b23e",
+    "name": "AIR Ujjain",
+    "language": "hindi",
+    "country": "IN",
+    "listen_s": 22,
+    "sessions": 1
+   },
+   {
+    "uuid": "a996e9f4-b01e-4881-8fc7-7e034c8ae996",
+    "name": "สถานีวิทยุจังหวัดทหารบกลพบุรี AM 1197 KHz. Stereo",
+    "language": "thai",
+    "country": "TH",
+    "listen_s": 22,
     "sessions": 1
    },
    {
@@ -316,10 +356,34 @@
     "sessions": 1
    },
    {
+    "uuid": "a1ef1dfe-42cf-45d0-b6d8-d95e736396a1",
+    "name": "Shahimsha Online radio",
+    "language": "malayalam",
+    "country": "IN",
+    "listen_s": 20,
+    "sessions": 1
+   },
+   {
+    "uuid": "d22c0906-9ce1-435d-b4a8-05e68a16d7df",
+    "name": "DR P4  Midt & Vest",
+    "language": "danish",
+    "country": "DK",
+    "listen_s": 20,
+    "sessions": 1
+   },
+   {
     "uuid": "617baea8-d8cc-412d-ab01-09f8b7b7ef21",
     "name": "Kerhoradio",
     "language": "finnish",
     "country": "FI",
+    "listen_s": 19,
+    "sessions": 1
+   },
+   {
+    "uuid": "c11e8296-758d-4ece-a891-cad8236f8c09",
+    "name": "香港新城电台知讯台",
+    "language": "chinese",
+    "country": "HK",
     "listen_s": 19,
     "sessions": 1
    },
@@ -332,75 +396,11 @@
     "sessions": 1
    },
    {
-    "uuid": "129fe683-26b4-4c7b-977b-b894b47191f1",
-    "name": "NOTICIAS Y DEPORTES 1330 (Los Ángeles) - 1330 AM - KWKW - Lotus Communications -",
-    "language": "spanish",
-    "country": "MX",
-    "listen_s": 18,
-    "sessions": 1
-   },
-   {
-    "uuid": "d544b685-3bd1-4b8c-bdfa-13b2423ef813",
-    "name": "Grandprix Radio - BE",
-    "language": "dutch",
-    "country": "BE",
-    "listen_s": 18,
-    "sessions": 1
-   },
-   {
-    "uuid": "961acb20-0601-11e8-ae97-52543be04c81",
-    "name": "Радио Культура / Radio Kultura",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 17,
-    "sessions": 1
-   },
-   {
-    "uuid": "76011c48-8031-4b1c-8a32-e0c4406203eb",
-    "name": "JPI FM Solo",
-    "language": "indonesian",
-    "country": "ID",
-    "listen_s": 17,
-    "sessions": 1
-   },
-   {
-    "uuid": "b1b29013-42e2-4569-bfaa-609bc71516cb",
-    "name": "Radio Stanisławów",
-    "language": "",
-    "country": "PL",
-    "listen_s": 17,
-    "sessions": 1
-   },
-   {
-    "uuid": "d52cac9f-2ccf-4aa3-b28b-6a9efbb46479",
-    "name": "oldie-welle-Ingolstadt",
+    "uuid": "696dd628-51a3-4629-b3dc-c4998d538ac5",
+    "name": "RADIO SYLT",
     "language": "german",
     "country": "DE",
-    "listen_s": 16,
-    "sessions": 1
-   },
-   {
-    "uuid": "8a855228-2d53-475c-b97e-7957846eb42c",
-    "name": "Espacio4FM",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 15,
-    "sessions": 1
-   },
-   {
-    "uuid": "e74681e4-bb41-4f26-88ea-c8e5df73090f",
-    "name": "Radio Valle Camonica",
-    "language": "italian",
-    "country": "IT",
-    "listen_s": 15,
-    "sessions": 1
-   },
-   {
-    "uuid": "775bea1d-8c92-11e9-ad01-52543be04c81",
-    "name": "Gözyaşı FM",
-    "language": "turkish",
-    "country": "TR",
-    "listen_s": 14,
+    "listen_s": 18,
     "sessions": 1
    }
   ],
@@ -478,14 +478,6 @@
     "sessions": 10
    },
    {
-    "uuid": "a8b3b57d-1c9f-42e4-8e67-766911f20440",
-    "name": "103.5 WEZL",
-    "language": "english",
-    "country": "US",
-    "listen_s": 1009,
-    "sessions": 2
-   },
-   {
     "uuid": "961a35ee-0601-11e8-ae97-52543be04c81",
     "name": "Говорит Москва",
     "language": "russian",
@@ -546,7 +538,7 @@
     "name": "Always Elvis Radio",
     "language": "",
     "country": "DK",
-    "listen_s": 362,
+    "listen_s": 364,
     "sessions": 1
    },
    {
@@ -598,14 +590,6 @@
     "sessions": 5
    },
    {
-    "uuid": "a8f3e898-4c8d-42f1-828c-b5e083dd226f",
-    "name": "Kosh Radio اذاعة كوش",
-    "language": "arabic",
-    "country": "SD",
-    "listen_s": 235,
-    "sessions": 2
-   },
-   {
     "uuid": "fb325f39-3ec5-449f-87ed-c139bdaf1408",
     "name": "FOQO",
     "language": "portuguese",
@@ -619,6 +603,14 @@
     "language": "french",
     "country": "FR",
     "listen_s": 224,
+    "sessions": 1
+   },
+   {
+    "uuid": "a8f3e898-4c8d-42f1-828c-b5e083dd226f",
+    "name": "Kosh Radio اذاعة كوش",
+    "language": "arabic",
+    "country": "SD",
+    "listen_s": 223,
     "sessions": 1
    },
    {
@@ -702,6 +694,14 @@
     "sessions": 1
    },
    {
+    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
+    "name": "Always ELVIS Radio",
+    "language": "",
+    "country": "DK",
+    "listen_s": 127,
+    "sessions": 1
+   },
+   {
     "uuid": "a8691211-8021-447b-8d1f-873fd1af4e96",
     "name": "EBS Radio",
     "language": "romanian",
@@ -734,27 +734,11 @@
     "sessions": 1
    },
    {
-    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
-    "name": "Always ELVIS Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 112,
-    "sessions": 1
-   },
-   {
     "uuid": "f1d48470-3ac9-11ea-8dd7-52543be04c81",
     "name": "WRN Rus",
     "language": "russian",
     "country": "RU",
     "listen_s": 103,
-    "sessions": 2
-   },
-   {
-    "uuid": "17e85b1e-1eaf-465e-8753-4178e605f7b9",
-    "name": "Arab Mix 256",
-    "language": "",
-    "country": "EG",
-    "listen_s": 97,
     "sessions": 2
    },
    {
@@ -772,6 +756,14 @@
     "country": "JP",
     "listen_s": 83,
     "sessions": 2
+   },
+   {
+    "uuid": "b236ea2c-035a-4bc0-a659-63b6aae1819c",
+    "name": "Radio Sangwari",
+    "language": "hindi",
+    "country": "IN",
+    "listen_s": 82,
+    "sessions": 3
    },
    {
     "uuid": "b73ebce9-f70d-4dc7-85c5-62e627215e8e",
@@ -803,6 +795,14 @@
     "language": "rus",
     "country": "RU",
     "listen_s": 77,
+    "sessions": 1
+   },
+   {
+    "uuid": "1c6f5659-7ec3-4d96-9925-86d146267c21",
+    "name": "LOMOVOGT",
+    "language": "",
+    "country": "DE",
+    "listen_s": 72,
     "sessions": 1
    }
   ]

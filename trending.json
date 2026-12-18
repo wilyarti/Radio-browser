@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-18T18:08:44Z",
+ "generated": "2026-12-18T22:01:31Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -60,11 +60,43 @@
     "sessions": 1
    },
    {
+    "uuid": "f3c9f763-791c-4b1e-b4a2-30dc53e46f29",
+    "name": "Радіоточка",
+    "language": "ukrainian",
+    "country": "UA",
+    "listen_s": 12,
+    "sessions": 1
+   },
+   {
     "uuid": "499138df-1d11-4cda-ba38-d9deaa15ee8f",
     "name": "Duo Rock",
     "language": "estonia",
     "country": "EE",
     "listen_s": 7,
+    "sessions": 1
+   },
+   {
+    "uuid": "2c260d07-110c-473c-8a7f-df4b937b31a8",
+    "name": "Radio Manarat",
+    "language": "arabic",
+    "country": "MA",
+    "listen_s": 6,
+    "sessions": 1
+   },
+   {
+    "uuid": "8c01f241-6fe8-42b1-afd3-d6abf90ec78e",
+    "name": "Ankara Havalari",
+    "language": "",
+    "country": "TR",
+    "listen_s": 6,
+    "sessions": 1
+   },
+   {
+    "uuid": "c8ae4940-7857-4273-8640-e12d743bd659",
+    "name": "Radio UENF",
+    "language": "portuguese",
+    "country": "BR",
+    "listen_s": 6,
     "sessions": 1
    },
    {
@@ -81,6 +113,22 @@
     "language": "russian",
     "country": "RU",
     "listen_s": 5,
+    "sessions": 1
+   },
+   {
+    "uuid": "c8b5fd16-3a0a-4f39-8d68-db2143e4c5f3",
+    "name": "海南卫视伴音",
+    "language": "chinese",
+    "country": "CN",
+    "listen_s": 5,
+    "sessions": 1
+   },
+   {
+    "uuid": "c6a3534f-d974-4990-a53b-609614066163",
+    "name": "kishorekumarradio",
+    "language": "hindi",
+    "country": "IN",
+    "listen_s": 4,
     "sessions": 1
    },
    {
@@ -132,6 +180,30 @@
     "sessions": 1
    },
    {
+    "uuid": "880cb524-8432-48d0-adf3-be96949c0171",
+    "name": "Radio Kledu",
+    "language": "bambara",
+    "country": "ML",
+    "listen_s": 2,
+    "sessions": 1
+   },
+   {
+    "uuid": "986c5985-41d7-11ea-a95e-52543be04c81",
+    "name": "Radio 24 il sole 24 ore",
+    "language": "italian",
+    "country": "IT",
+    "listen_s": 2,
+    "sessions": 1
+   },
+   {
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 2,
+    "sessions": 1
+   },
+   {
     "uuid": "617baea8-d8cc-412d-ab01-09f8b7b7ef21",
     "name": "Kerhoradio",
     "language": "finnish",
@@ -154,16 +226,16 @@
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 10797,
-    "sessions": 17
+    "listen_s": 10586,
+    "sessions": 16
    },
    {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 8897,
-    "sessions": 20
+    "listen_s": 8699,
+    "sessions": 18
    },
    {
     "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
@@ -202,8 +274,8 @@
     "name": "Sud Radio",
     "language": "french",
     "country": "FR",
-    "listen_s": 1558,
-    "sessions": 4
+    "listen_s": 1491,
+    "sessions": 3
    },
    {
     "uuid": "d7fde6f3-9f1b-4ea3-b50f-f58b26b51165",
@@ -230,20 +302,20 @@
     "sessions": 2
    },
    {
-    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
-    "name": "ГУСЬ.Фонк",
-    "language": "",
-    "country": "RU",
-    "listen_s": 967,
-    "sessions": 7
-   },
-   {
     "uuid": "4d259d0d-9d4a-4188-9a51-de723257488f",
     "name": "RNE 1 - Zaragoza",
     "language": "spanish",
     "country": "ES",
     "listen_s": 960,
     "sessions": 1
+   },
+   {
+    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
+    "name": "ГУСЬ.Фонк",
+    "language": "",
+    "country": "RU",
+    "listen_s": 959,
+    "sessions": 6
    },
    {
     "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
@@ -254,14 +326,6 @@
     "sessions": 2
    },
    {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 595,
-    "sessions": 14
-   },
-   {
     "uuid": "6703d74f-c6f7-486a-82a6-dd9c760f6752",
     "name": "DrGnu - Soft Rock",
     "language": "english",
@@ -270,20 +334,20 @@
     "sessions": 1
    },
    {
-    "uuid": "9879d09e-bd34-41f7-897d-59687634e470",
-    "name": "KOWN-LP 95.7 The Boss",
-    "language": "english",
-    "country": "US",
-    "listen_s": 513,
-    "sessions": 1
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 505,
+    "sessions": 13
    },
    {
     "uuid": "8c01f241-6fe8-42b1-afd3-d6abf90ec78e",
     "name": "Ankara Havalari",
     "language": "",
     "country": "TR",
-    "listen_s": 335,
-    "sessions": 3
+    "listen_s": 341,
+    "sessions": 4
    },
    {
     "uuid": "93ec5cfb-80c8-471e-b01e-fe31a6c23fa8",
@@ -547,6 +611,14 @@
     "language": "english",
     "country": "CA",
     "listen_s": 61,
+    "sessions": 1
+   },
+   {
+    "uuid": "6e840075-4a36-4a97-8668-cf1773cc943a",
+    "name": "daBaba Radio",
+    "language": "",
+    "country": "IN",
+    "listen_s": 59,
     "sessions": 1
    }
   ]

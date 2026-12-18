@@ -1,8 +1,16 @@
 {
- "generated": "2026-12-18T12:50:17Z",
+ "generated": "2026-12-18T18:08:44Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
+   {
+    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
+    "name": "Always ELVIS Radio",
+    "language": "",
+    "country": "DK",
+    "listen_s": 1088,
+    "sessions": 1
+   },
    {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
     "name": "Sunshine Live - Drum 'N' Bass",
@@ -12,83 +20,27 @@
     "sessions": 1
    },
    {
+    "uuid": "93ec5cfb-80c8-471e-b01e-fe31a6c23fa8",
+    "name": "RADIO REEPERBAHN 90er",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 330,
+    "sessions": 1
+   },
+   {
     "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
     "name": "Always Elvis Radio",
     "language": "",
     "country": "DK",
-    "listen_s": 364,
+    "listen_s": 302,
     "sessions": 1
    },
    {
-    "uuid": "2907c326-9572-4de5-ac9b-b71c3e22a942",
-    "name": "ZOE.radio",
-    "language": "dutch",
-    "country": "BE",
-    "listen_s": 141,
-    "sessions": 1
-   },
-   {
-    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
-    "name": "Always ELVIS Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 127,
-    "sessions": 1
-   },
-   {
-    "uuid": "ca8c736b-8547-46a3-a5ea-b5c729f4dbf4",
-    "name": "Free FM Ireland",
-    "language": "english",
-    "country": "IE",
-    "listen_s": 116,
-    "sessions": 1
-   },
-   {
-    "uuid": "b2ad284d-bef1-4f68-8bbd-14195092ea5f",
-    "name": "Greatest Hits Radio 60s",
-    "language": "english",
-    "country": "GB",
-    "listen_s": 80,
-    "sessions": 1
-   },
-   {
-    "uuid": "91ff5c64-9080-4976-b506-aee6c755a94a",
-    "name": "Star FM Eesti",
-    "language": "estonia",
-    "country": "EE",
-    "listen_s": 65,
-    "sessions": 1
-   },
-   {
-    "uuid": "12e68964-5928-4623-b82e-4bf9a4963780",
-    "name": "RMC Info Talk Sport",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 44,
-    "sessions": 1
-   },
-   {
-    "uuid": "4e9a60c7-3c7d-437d-81b0-c1bd148097ce",
-    "name": "香港電台第四台",
-    "language": "chinese",
-    "country": "HK",
-    "listen_s": 43,
-    "sessions": 1
-   },
-   {
-    "uuid": "37980c08-4c94-4cc6-92b0-bf5d31dde421",
-    "name": "За!Радио (Мелитополь)",
-    "language": "rus",
-    "country": "RU",
-    "listen_s": 42,
-    "sessions": 1
-   },
-   {
-    "uuid": "c3ccfb01-d0e4-41e0-af53-2ce1f02a568c",
-    "name": "Radio linea de refugio",
-    "language": "spanish",
-    "country": "NI",
-    "listen_s": 39,
+    "uuid": "94ae6956-266c-457e-aad1-43c56f4cea8a",
+    "name": "Yle Radio Suomi Kajaani",
+    "language": "finnish",
+    "country": "FI",
+    "listen_s": 73,
     "sessions": 1
    },
    {
@@ -100,166 +52,6 @@
     "sessions": 1
    },
    {
-    "uuid": "eacbdd98-2e57-4016-ae2e-7371fc72b7f7",
-    "name": "AsiaFM 亚洲经典台【2023.10.17】",
-    "language": "chinese",
-    "country": "CN",
-    "listen_s": 33,
-    "sessions": 1
-   },
-   {
-    "uuid": "0772676d-9fe4-4945-b63f-3e88e5aeb374",
-    "name": "Mix Megapol 104,3",
-    "language": "swedish",
-    "country": "SE",
-    "listen_s": 33,
-    "sessions": 1
-   },
-   {
-    "uuid": "adca3071-8636-4114-a18e-2d458054ed58",
-    "name": "Historyradio.org low bandwidth",
-    "language": "english",
-    "country": "DK",
-    "listen_s": 33,
-    "sessions": 1
-   },
-   {
-    "uuid": "e4df1ea1-b0c6-43b1-a0fb-fa685a42d72f",
-    "name": "Quran Radio راديو القرآن - Maher Al Mueaqly - ماهر المعيقلي",
-    "language": "arabic",
-    "country": "KW",
-    "listen_s": 32,
-    "sessions": 1
-   },
-   {
-    "uuid": "3e1a2014-d426-4f74-b237-8c109054911e",
-    "name": "Bahrain 106.1 FM",
-    "language": "arabic",
-    "country": "BH",
-    "listen_s": 32,
-    "sessions": 1
-   },
-   {
-    "uuid": "5a56c267-a891-49b9-b54a-ca4890585f84",
-    "name": "Italia News 24",
-    "language": "italian",
-    "country": "IT",
-    "listen_s": 32,
-    "sessions": 1
-   },
-   {
-    "uuid": "c063268d-f6bf-49d3-8f4c-82dc95cd7292",
-    "name": "Megapolis FM 105.2 Kryvyi Rih",
-    "language": "ukrainian",
-    "country": "UA",
-    "listen_s": 32,
-    "sessions": 1
-   },
-   {
-    "uuid": "962a36dd-0601-11e8-ae97-52543be04c81",
-    "name": "Radio X",
-    "language": "italian",
-    "country": "IT",
-    "listen_s": 31,
-    "sessions": 1
-   },
-   {
-    "uuid": "66660b64-7df0-4f23-9656-5e1d8c728753",
-    "name": "Stichting Streekomroep de Bevelanden SOB FM",
-    "language": "dutch",
-    "country": "NL",
-    "listen_s": 30,
-    "sessions": 1
-   },
-   {
-    "uuid": "9a7f14e6-2826-47e4-8008-d54af25cf0d8",
-    "name": "baba radyo",
-    "language": "turkish",
-    "country": "TR",
-    "listen_s": 25,
-    "sessions": 1
-   },
-   {
-    "uuid": "be948551-d271-4928-bf2b-551bd119ce00",
-    "name": "Radio Pogoda Poznań",
-    "language": "polish",
-    "country": "PL",
-    "listen_s": 23,
-    "sessions": 1
-   },
-   {
-    "uuid": "fd68e3ca-2d7f-4650-a6a1-fca0ff04b23e",
-    "name": "AIR Ujjain",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 22,
-    "sessions": 1
-   },
-   {
-    "uuid": "a996e9f4-b01e-4881-8fc7-7e034c8ae996",
-    "name": "สถานีวิทยุจังหวัดทหารบกลพบุรี AM 1197 KHz. Stereo",
-    "language": "thai",
-    "country": "TH",
-    "listen_s": 22,
-    "sessions": 1
-   },
-   {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 22,
-    "sessions": 1
-   },
-   {
-    "uuid": "dc3592d3-3ada-4aae-ae41-0e4a1f5096ef",
-    "name": "101.RU - Дискотека СССР",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 21,
-    "sessions": 1
-   },
-   {
-    "uuid": "e8487975-8066-4183-889d-f1815b7d5f46",
-    "name": "Star rádió",
-    "language": "hungarian",
-    "country": "RO",
-    "listen_s": 21,
-    "sessions": 1
-   },
-   {
-    "uuid": "a1ef1dfe-42cf-45d0-b6d8-d95e736396a1",
-    "name": "Shahimsha Online radio",
-    "language": "malayalam",
-    "country": "IN",
-    "listen_s": 20,
-    "sessions": 1
-   },
-   {
-    "uuid": "d22c0906-9ce1-435d-b4a8-05e68a16d7df",
-    "name": "DR P4  Midt & Vest",
-    "language": "danish",
-    "country": "DK",
-    "listen_s": 20,
-    "sessions": 1
-   },
-   {
-    "uuid": "617baea8-d8cc-412d-ab01-09f8b7b7ef21",
-    "name": "Kerhoradio",
-    "language": "finnish",
-    "country": "FI",
-    "listen_s": 19,
-    "sessions": 1
-   },
-   {
-    "uuid": "c11e8296-758d-4ece-a891-cad8236f8c09",
-    "name": "香港新城电台知讯台",
-    "language": "chinese",
-    "country": "HK",
-    "listen_s": 19,
-    "sessions": 1
-   },
-   {
     "uuid": "ce38da1c-df6f-4330-bb1e-1c8836a30de0",
     "name": "drumbases.pace",
     "language": "english",
@@ -268,139 +60,91 @@
     "sessions": 1
    },
    {
-    "uuid": "696dd628-51a3-4629-b3dc-c4998d538ac5",
-    "name": "RADIO SYLT",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 18,
+    "uuid": "499138df-1d11-4cda-ba38-d9deaa15ee8f",
+    "name": "Duo Rock",
+    "language": "estonia",
+    "country": "EE",
+    "listen_s": 7,
     "sessions": 1
    },
    {
-    "uuid": "d544b685-3bd1-4b8c-bdfa-13b2423ef813",
-    "name": "Grandprix Radio - BE",
-    "language": "dutch",
-    "country": "BE",
-    "listen_s": 18,
+    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
+    "name": "France Inter",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 5,
     "sessions": 1
    },
    {
-    "uuid": "d3e8d3a0-d54e-4ae4-b8dc-45d57ad99074",
-    "name": "Radio 24",
+    "uuid": "a925ee80-9b35-424e-9989-345e8d0a2d63",
+    "name": "Радио Рекорд Нафталин FM",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 5,
+    "sessions": 1
+   },
+   {
+    "uuid": "f2b303dc-0b27-43d2-a52f-4f1d3d15f713",
+    "name": "Radio DSF - Finnmark",
+    "language": "norwegian",
+    "country": "NO",
+    "listen_s": 3,
+    "sessions": 1
+   },
+   {
+    "uuid": "f8125a54-33ed-469d-a10e-a2829e947b5b",
+    "name": "go!FM",
+    "language": "danish",
+    "country": "DK",
+    "listen_s": 3,
+    "sessions": 1
+   },
+   {
+    "uuid": "1c7e0fe0-22df-4487-a2f0-66414ce6aef2",
+    "name": "Drum & Bass on Party Vibe Radio",
     "language": "english",
-    "country": "IN",
-    "listen_s": 17,
+    "country": "GB",
+    "listen_s": 3,
     "sessions": 1
    },
    {
-    "uuid": "76011c48-8031-4b1c-8a32-e0c4406203eb",
-    "name": "JPI FM Solo",
-    "language": "indonesian",
-    "country": "ID",
-    "listen_s": 17,
-    "sessions": 1
-   },
-   {
-    "uuid": "b1b29013-42e2-4569-bfaa-609bc71516cb",
-    "name": "Radio Stanisławów",
-    "language": "",
-    "country": "PL",
-    "listen_s": 17,
-    "sessions": 1
-   },
-   {
-    "uuid": "7f060aaa-11e9-4759-b85d-4b532d56235b",
-    "name": "Rondó",
-    "language": "",
-    "country": "IS",
-    "listen_s": 16,
-    "sessions": 1
-   },
-   {
-    "uuid": "d52cac9f-2ccf-4aa3-b28b-6a9efbb46479",
-    "name": "oldie-welle-Ingolstadt",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 16,
-    "sessions": 1
-   },
-   {
-    "uuid": "8a855228-2d53-475c-b97e-7957846eb42c",
-    "name": "Espacio4FM",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 15,
-    "sessions": 1
-   },
-   {
-    "uuid": "e74681e4-bb41-4f26-88ea-c8e5df73090f",
-    "name": "Radio Valle Camonica",
-    "language": "italian",
-    "country": "IT",
-    "listen_s": 15,
-    "sessions": 1
-   },
-   {
-    "uuid": "775bea1d-8c92-11e9-ad01-52543be04c81",
-    "name": "Gözyaşı FM",
-    "language": "turkish",
-    "country": "TR",
-    "listen_s": 14,
-    "sessions": 1
-   },
-   {
-    "uuid": "c55c2fba-1807-48ad-84e9-911eb5721979",
-    "name": "FM La Paz",
-    "language": "",
-    "country": "BO",
-    "listen_s": 14,
-    "sessions": 1
-   },
-   {
-    "uuid": "e1daa82e-cd89-476a-9bf3-41746f17a785",
-    "name": "Bound FM",
-    "language": "english",
-    "country": "PH",
-    "listen_s": 12,
-    "sessions": 1
-   },
-   {
-    "uuid": "30d29cc7-d18a-4064-a840-4cea28d8259e",
-    "name": "RedFlow",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 12,
-    "sessions": 1
-   },
-   {
-    "uuid": "d1b6995d-3877-4f20-9f4d-4dea4eb6eadf",
-    "name": "HYPR demoscene radio",
+    "uuid": "5fa5e2f9-c8fd-4100-9bd3-447a768edd70",
+    "name": "Radio W&M",
     "language": "english",
     "country": "FI",
-    "listen_s": 12,
+    "listen_s": 3,
     "sessions": 1
    },
    {
-    "uuid": "b236ea2c-035a-4bc0-a659-63b6aae1819c",
-    "name": "Radio Sangwari",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 12,
-    "sessions": 1
+    "uuid": "adca3071-8636-4114-a18e-2d458054ed58",
+    "name": "Historyradio.org low bandwidth",
+    "language": "english",
+    "country": "DK",
+    "listen_s": 3,
+    "sessions": 2
    },
    {
-    "uuid": "52aa6e86-ec73-4056-aeeb-3ee7bd44b8dc",
-    "name": "2LT - Lithgow - 900 AM (MP3)",
+    "uuid": "343f4231-b1de-4480-b1f9-7a0a11795a26",
+    "name": "Totally Radio - 80s (MP3)",
     "language": "english",
     "country": "AU",
-    "listen_s": 11,
+    "listen_s": 2,
     "sessions": 1
    },
    {
-    "uuid": "c66fbde6-59bc-4fed-abd7-7eb7889c1f3f",
-    "name": "WHAV",
-    "language": "",
-    "country": "US",
-    "listen_s": 11,
+    "uuid": "617baea8-d8cc-412d-ab01-09f8b7b7ef21",
+    "name": "Kerhoradio",
+    "language": "finnish",
+    "country": "FI",
+    "listen_s": 2,
+    "sessions": 1
+   },
+   {
+    "uuid": "7a91980e-b725-4460-8e6f-a494d23db5cf",
+    "name": "Vendsyssel FM",
+    "language": "danish",
+    "country": "DK",
+    "listen_s": 2,
     "sessions": 1
    }
   ],
@@ -470,6 +214,14 @@
     "sessions": 1
    },
    {
+    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
+    "name": "Always ELVIS Radio",
+    "language": "",
+    "country": "DK",
+    "listen_s": 1216,
+    "sessions": 2
+   },
+   {
     "uuid": "961a35ee-0601-11e8-ae97-52543be04c81",
     "name": "Говорит Москва",
     "language": "russian",
@@ -492,6 +244,14 @@
     "country": "ES",
     "listen_s": 960,
     "sessions": 1
+   },
+   {
+    "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
+    "name": "Always Elvis Radio",
+    "language": "",
+    "country": "DK",
+    "listen_s": 666,
+    "sessions": 2
    },
    {
     "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
@@ -518,20 +278,20 @@
     "sessions": 1
    },
    {
-    "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
-    "name": "Always Elvis Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 364,
-    "sessions": 1
-   },
-   {
     "uuid": "8c01f241-6fe8-42b1-afd3-d6abf90ec78e",
     "name": "Ankara Havalari",
     "language": "",
     "country": "TR",
     "listen_s": 335,
     "sessions": 3
+   },
+   {
+    "uuid": "93ec5cfb-80c8-471e-b01e-fe31a6c23fa8",
+    "name": "RADIO REEPERBAHN 90er",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 330,
+    "sessions": 1
    },
    {
     "uuid": "101c0368-d755-462b-805d-f226d2e8f2be",
@@ -654,14 +414,6 @@
     "sessions": 1
    },
    {
-    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
-    "name": "Always ELVIS Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 127,
-    "sessions": 1
-   },
-   {
     "uuid": "a8691211-8021-447b-8d1f-873fd1af4e96",
     "name": "EBS Radio",
     "language": "romanian",
@@ -750,6 +502,14 @@
     "sessions": 1
    },
    {
+    "uuid": "94ae6956-266c-457e-aad1-43c56f4cea8a",
+    "name": "Yle Radio Suomi Kajaani",
+    "language": "finnish",
+    "country": "FI",
+    "listen_s": 73,
+    "sessions": 1
+   },
+   {
     "uuid": "1c6f5659-7ec3-4d96-9925-86d146267c21",
     "name": "LOMOVOGT",
     "language": "",
@@ -787,22 +547,6 @@
     "language": "english",
     "country": "CA",
     "listen_s": 61,
-    "sessions": 1
-   },
-   {
-    "uuid": "6e840075-4a36-4a97-8668-cf1773cc943a",
-    "name": "daBaba Radio",
-    "language": "",
-    "country": "IN",
-    "listen_s": 59,
-    "sessions": 1
-   },
-   {
-    "uuid": "56b9da5d-3f0d-49d4-8a41-4d4885c887e5",
-    "name": "W RADIO 1000 (Tapachula) - 1000 AM - XETAC-AM - Grupo Radio Cañón - Tapachula, C",
-    "language": "spanish",
-    "country": "MX",
-    "listen_s": 58,
     "sessions": 1
    }
   ]

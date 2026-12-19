@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-19T07:57:15Z",
+ "generated": "2026-12-19T14:14:14Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -8,8 +8,8 @@
     "name": "Always ELVIS Radio",
     "language": "",
     "country": "DK",
-    "listen_s": 1088,
-    "sessions": 1
+    "listen_s": 1884,
+    "sessions": 2
    },
    {
     "uuid": "93ec5cfb-80c8-471e-b01e-fe31a6c23fa8",
@@ -28,6 +28,54 @@
     "sessions": 1
    },
    {
+    "uuid": "a24b7e8c-d627-434e-ab61-61ab7b31ccec",
+    "name": "La Kalle 96.1",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 151,
+    "sessions": 1
+   },
+   {
+    "uuid": "d9d4f1d9-531b-47db-9de4-4db3faef9784",
+    "name": "Radio 1550, La Radio Joven. Huancayo. 88.9 FM.",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 136,
+    "sessions": 1
+   },
+   {
+    "uuid": "c6fa893b-8530-4d7c-803e-724e1575239f",
+    "name": "Radio Huancayo",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 122,
+    "sessions": 1
+   },
+   {
+    "uuid": "fb96f767-c155-41f5-b25f-1b6628d772e1",
+    "name": "La Noventera",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 120,
+    "sessions": 1
+   },
+   {
+    "uuid": "f35944d7-424b-437b-a577-971bb3fccfbd",
+    "name": "La Inolvidable 93.7 FM",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 112,
+    "sessions": 1
+   },
+   {
+    "uuid": "a6c8c797-e8b5-4a82-b5eb-756062a17c90",
+    "name": "Zitouna Zitouna FM",
+    "language": "arabic",
+    "country": "TN",
+    "listen_s": 93,
+    "sessions": 1
+   },
+   {
     "uuid": "94ae6956-266c-457e-aad1-43c56f4cea8a",
     "name": "Yle Radio Suomi Kajaani",
     "language": "finnish",
@@ -36,12 +84,60 @@
     "sessions": 1
    },
    {
-    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
-    "name": "France Inter",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 12,
-    "sessions": 2
+    "uuid": "8d0aec80-3705-4068-b982-866e5a3a3a3b",
+    "name": "Radio Onda Cero",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 65,
+    "sessions": 1
+   },
+   {
+    "uuid": "0d468016-910f-497f-b75e-26aed21086e9",
+    "name": "Quran Radio راديو القرآن - Abdulbasit Abdulsamad - عبدالباسط عبدالصمد",
+    "language": "arabic",
+    "country": "KW",
+    "listen_s": 40,
+    "sessions": 1
+   },
+   {
+    "uuid": "e1e7dafd-ba26-4e65-80fb-05da616174ea",
+    "name": "Onda De Libertad Radio | Contenido de liberación",
+    "language": "english",
+    "country": "PE",
+    "listen_s": 37,
+    "sessions": 1
+   },
+   {
+    "uuid": "cd917b43-a65d-4f09-a08f-699284125550",
+    "name": "Radio Moda 97.3 FM",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 32,
+    "sessions": 1
+   },
+   {
+    "uuid": "7d8b0cc4-bbe8-4ce2-a69c-f0a9914c6afd",
+    "name": "Full TECHNO",
+    "language": "",
+    "country": "PE",
+    "listen_s": 17,
+    "sessions": 1
+   },
+   {
+    "uuid": "0c773186-a382-4978-8e01-5650d325132d",
+    "name": "Radio Oxígeno",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 15,
+    "sessions": 1
+   },
+   {
+    "uuid": "e19db5d4-6d2d-41d5-b8fa-9b17fd406cac",
+    "name": "Hisparockas",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 13,
+    "sessions": 1
    },
    {
     "uuid": "f3c9f763-791c-4b1e-b4a2-30dc53e46f29",
@@ -49,6 +145,22 @@
     "language": "ukrainian",
     "country": "UA",
     "listen_s": 12,
+    "sessions": 1
+   },
+   {
+    "uuid": "d12f3c88-ea6f-4b90-9c6f-9a2a59c4af47",
+    "name": "Radio Techno",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 9,
+    "sessions": 1
+   },
+   {
+    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
+    "name": "France Inter",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 7,
     "sessions": 1
    },
    {
@@ -116,6 +228,14 @@
     "sessions": 1
    },
    {
+    "uuid": "d1a97206-70d8-477d-87de-fc728e898171",
+    "name": "La Salsa Maestra",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 3,
+    "sessions": 1
+   },
+   {
     "uuid": "5fa5e2f9-c8fd-4100-9bd3-447a768edd70",
     "name": "Radio W&M",
     "language": "english",
@@ -132,10 +252,18 @@
     "sessions": 2
    },
    {
-    "uuid": "343f4231-b1de-4480-b1f9-7a0a11795a26",
-    "name": "Totally Radio - 80s (MP3)",
-    "language": "english",
-    "country": "AU",
+    "uuid": "7f10e122-86c9-46c9-82e1-46c045d8af65",
+    "name": "BBN  Сеть Библейского Вещания",
+    "language": "russian",
+    "country": "US",
+    "listen_s": 2,
+    "sessions": 1
+   },
+   {
+    "uuid": "87103b39-9ff4-446f-ae1e-5f01b30800a2",
+    "name": "Translation of the Quran in urdu",
+    "language": "urdu",
+    "country": "KW",
     "listen_s": 2,
     "sessions": 1
    },
@@ -152,6 +280,14 @@
     "name": "Radio 24 il sole 24 ore",
     "language": "italian",
     "country": "IT",
+    "listen_s": 2,
+    "sessions": 1
+   },
+   {
+    "uuid": "1dabc359-467b-4b22-bb6d-86c8fc2c17b6",
+    "name": "Clasic Radio_Country -București",
+    "language": "romanian",
+    "country": "RO",
     "listen_s": 2,
     "sessions": 1
    },
@@ -178,6 +314,38 @@
     "country": "DK",
     "listen_s": 2,
     "sessions": 1
+   },
+   {
+    "uuid": "c3ccfb01-d0e4-41e0-af53-2ce1f02a568c",
+    "name": "Radio linea de refugio",
+    "language": "spanish",
+    "country": "NI",
+    "listen_s": 2,
+    "sessions": 1
+   },
+   {
+    "uuid": "68909f10-e33d-4979-831f-7a5113c61cbe",
+    "name": "Tamil Catholic Radio தமிழ் கத்தோலிக்க வானொலி",
+    "language": "tamil",
+    "country": "IN",
+    "listen_s": 1,
+    "sessions": 1
+   },
+   {
+    "uuid": "94f00da6-4a0a-460e-b2cb-0eb8060ab2cb",
+    "name": "Radio Don Bosco",
+    "language": "english",
+    "country": "MG",
+    "listen_s": 1,
+    "sessions": 1
+   },
+   {
+    "uuid": "963a8583-0601-11e8-ae97-52543be04c81",
+    "name": "Rádio Lumen",
+    "language": "slovak",
+    "country": "SK",
+    "listen_s": 1,
+    "sessions": 1
    }
   ],
   "7d": [
@@ -186,8 +354,8 @@
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 10460,
-    "sessions": 15
+    "listen_s": 10430,
+    "sessions": 14
    },
    {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
@@ -222,6 +390,14 @@
     "sessions": 1
    },
    {
+    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
+    "name": "Always ELVIS Radio",
+    "language": "",
+    "country": "DK",
+    "listen_s": 2012,
+    "sessions": 3
+   },
+   {
     "uuid": "0aaa2f7c-66f3-4ff1-9e5e-8c9f0d12e257",
     "name": "RT Español",
     "language": "spanish",
@@ -236,14 +412,6 @@
     "country": "FR",
     "listen_s": 1491,
     "sessions": 3
-   },
-   {
-    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
-    "name": "Always ELVIS Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 1216,
-    "sessions": 2
    },
    {
     "uuid": "961a35ee-0601-11e8-ae97-52543be04c81",
@@ -382,6 +550,14 @@
     "sessions": 1
    },
    {
+    "uuid": "a24b7e8c-d627-434e-ab61-61ab7b31ccec",
+    "name": "La Kalle 96.1",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 151,
+    "sessions": 1
+   },
+   {
     "uuid": "4a06aa78-1352-497f-bf12-111f56fa0ddb",
     "name": "Σαντορίνη",
     "language": "greek",
@@ -395,6 +571,14 @@
     "language": "dutch",
     "country": "BE",
     "listen_s": 141,
+    "sessions": 1
+   },
+   {
+    "uuid": "d9d4f1d9-531b-47db-9de4-4db3faef9784",
+    "name": "Radio 1550, La Radio Joven. Huancayo. 88.9 FM.",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 136,
     "sessions": 1
    },
    {
@@ -422,6 +606,22 @@
     "sessions": 1
    },
    {
+    "uuid": "c6fa893b-8530-4d7c-803e-724e1575239f",
+    "name": "Radio Huancayo",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 122,
+    "sessions": 1
+   },
+   {
+    "uuid": "fb96f767-c155-41f5-b25f-1b6628d772e1",
+    "name": "La Noventera",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 120,
+    "sessions": 1
+   },
+   {
     "uuid": "4ce3f3f1-b68e-11e9-acb2-52543be04c81",
     "name": "ROCKANTENNE Heavy Metal (64 kbps AAC)",
     "language": "",
@@ -446,12 +646,28 @@
     "sessions": 1
    },
    {
+    "uuid": "f35944d7-424b-437b-a577-971bb3fccfbd",
+    "name": "La Inolvidable 93.7 FM",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 112,
+    "sessions": 1
+   },
+   {
     "uuid": "f1d48470-3ac9-11ea-8dd7-52543be04c81",
     "name": "WRN Rus",
     "language": "russian",
     "country": "RU",
     "listen_s": 103,
     "sessions": 2
+   },
+   {
+    "uuid": "a6c8c797-e8b5-4a82-b5eb-756062a17c90",
+    "name": "Zitouna Zitouna FM",
+    "language": "arabic",
+    "country": "TN",
+    "listen_s": 93,
+    "sessions": 1
    },
    {
     "uuid": "15580ab2-1817-11e9-a80b-52543be04c81",
@@ -510,6 +726,14 @@
     "sessions": 1
    },
    {
+    "uuid": "8d0aec80-3705-4068-b982-866e5a3a3a3b",
+    "name": "Radio Onda Cero",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 65,
+    "sessions": 1
+   },
+   {
     "uuid": "91ff5c64-9080-4976-b506-aee6c755a94a",
     "name": "Star FM Eesti",
     "language": "estonia",
@@ -524,62 +748,6 @@
     "country": "DE",
     "listen_s": 62,
     "sessions": 1
-   },
-   {
-    "uuid": "963f870c-0601-11e8-ae97-52543be04c81",
-    "name": "CKWM \"Magic 94.9\" Kentville, NS",
-    "language": "english",
-    "country": "CA",
-    "listen_s": 61,
-    "sessions": 1
-   },
-   {
-    "uuid": "6e840075-4a36-4a97-8668-cf1773cc943a",
-    "name": "daBaba Radio",
-    "language": "",
-    "country": "IN",
-    "listen_s": 59,
-    "sessions": 1
-   },
-   {
-    "uuid": "56b9da5d-3f0d-49d4-8a41-4d4885c887e5",
-    "name": "W RADIO 1000 (Tapachula) - 1000 AM - XETAC-AM - Grupo Radio Cañón - Tapachula, C",
-    "language": "spanish",
-    "country": "MX",
-    "listen_s": 58,
-    "sessions": 1
-   },
-   {
-    "uuid": "cd000b7b-4185-4ddb-bc71-5bd70053c190",
-    "name": "Exclusively ZZ Top",
-    "language": "english",
-    "country": "AE",
-    "listen_s": 56,
-    "sessions": 1
-   },
-   {
-    "uuid": "80747ce9-cb13-44f5-9691-b68d03cdd05e",
-    "name": "RockRadio32",
-    "language": "",
-    "country": "HU",
-    "listen_s": 55,
-    "sessions": 1
-   },
-   {
-    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
-    "name": "Radio Armisa",
-    "language": "english",
-    "country": "IT",
-    "listen_s": 49,
-    "sessions": 1
-   },
-   {
-    "uuid": "0f6a62db-6b20-4a6d-945d-fc8d005978a3",
-    "name": "88.7 WICR - The Diamond",
-    "language": "english",
-    "country": "US",
-    "listen_s": 48,
-    "sessions": 2
    }
   ]
  }

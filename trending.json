@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-19T18:30:15Z",
+ "generated": "2026-12-19T22:12:35Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -8,7 +8,15 @@
     "name": "Always ELVIS Radio",
     "language": "",
     "country": "DK",
-    "listen_s": 1154,
+    "listen_s": 1161,
+    "sessions": 2
+   },
+   {
+    "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
+    "name": "Always Elvis Radio",
+    "language": "",
+    "country": "DK",
+    "listen_s": 917,
     "sessions": 2
    },
    {
@@ -68,6 +76,14 @@
     "sessions": 1
    },
    {
+    "uuid": "76efd4c4-b0f0-4cdf-b280-4e85bfd5945d",
+    "name": "Radio Lublin",
+    "language": "polish",
+    "country": "PL",
+    "listen_s": 55,
+    "sessions": 1
+   },
+   {
     "uuid": "0d468016-910f-497f-b75e-26aed21086e9",
     "name": "Quran Radio راديو القرآن - Abdulbasit Abdulsamad - عبدالباسط عبدالصمد",
     "language": "arabic",
@@ -116,14 +132,6 @@
     "sessions": 1
    },
    {
-    "uuid": "f3c9f763-791c-4b1e-b4a2-30dc53e46f29",
-    "name": "Радіоточка",
-    "language": "ukrainian",
-    "country": "UA",
-    "listen_s": 12,
-    "sessions": 1
-   },
-   {
     "uuid": "d12f3c88-ea6f-4b90-9c6f-9a2a59c4af47",
     "name": "Radio Techno",
     "language": "spanish",
@@ -137,46 +145,6 @@
     "language": "french",
     "country": "FR",
     "listen_s": 7,
-    "sessions": 1
-   },
-   {
-    "uuid": "2c260d07-110c-473c-8a7f-df4b937b31a8",
-    "name": "Radio Manarat",
-    "language": "arabic",
-    "country": "MA",
-    "listen_s": 6,
-    "sessions": 1
-   },
-   {
-    "uuid": "8c01f241-6fe8-42b1-afd3-d6abf90ec78e",
-    "name": "Ankara Havalari",
-    "language": "",
-    "country": "TR",
-    "listen_s": 6,
-    "sessions": 1
-   },
-   {
-    "uuid": "c8ae4940-7857-4273-8640-e12d743bd659",
-    "name": "Radio UENF",
-    "language": "portuguese",
-    "country": "BR",
-    "listen_s": 6,
-    "sessions": 1
-   },
-   {
-    "uuid": "c8b5fd16-3a0a-4f39-8d68-db2143e4c5f3",
-    "name": "海南卫视伴音",
-    "language": "chinese",
-    "country": "CN",
-    "listen_s": 5,
-    "sessions": 1
-   },
-   {
-    "uuid": "c6a3534f-d974-4990-a53b-609614066163",
-    "name": "kishorekumarradio",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 4,
     "sessions": 1
    },
    {
@@ -204,34 +172,10 @@
     "sessions": 1
    },
    {
-    "uuid": "880cb524-8432-48d0-adf3-be96949c0171",
-    "name": "Radio Kledu",
-    "language": "bambara",
-    "country": "ML",
-    "listen_s": 2,
-    "sessions": 1
-   },
-   {
-    "uuid": "986c5985-41d7-11ea-a95e-52543be04c81",
-    "name": "Radio 24 il sole 24 ore",
-    "language": "italian",
-    "country": "IT",
-    "listen_s": 2,
-    "sessions": 1
-   },
-   {
     "uuid": "1dabc359-467b-4b22-bb6d-86c8fc2c17b6",
     "name": "Clasic Radio_Country -București",
     "language": "romanian",
     "country": "RO",
-    "listen_s": 2,
-    "sessions": 1
-   },
-   {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
     "listen_s": 2,
     "sessions": 1
    },
@@ -282,16 +226,16 @@
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 8600,
-    "sessions": 16
+    "listen_s": 8269,
+    "sessions": 15
    },
    {
     "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
     "name": "Русское Радио",
     "language": "russian",
     "country": "RU",
-    "listen_s": 4493,
-    "sessions": 8
+    "listen_s": 4472,
+    "sessions": 7
    },
    {
     "uuid": "a98306d0-3fdc-4664-a786-36dff905d29e",
@@ -306,7 +250,7 @@
     "name": "Always ELVIS Radio",
     "language": "",
     "country": "DK",
-    "listen_s": 2370,
+    "listen_s": 2376,
     "sessions": 4
    },
    {
@@ -324,6 +268,14 @@
     "country": "RU",
     "listen_s": 1856,
     "sessions": 3
+   },
+   {
+    "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
+    "name": "Always Elvis Radio",
+    "language": "",
+    "country": "DK",
+    "listen_s": 1583,
+    "sessions": 4
    },
    {
     "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
@@ -354,16 +306,8 @@
     "name": "ГУСЬ.Фонк",
     "language": "",
     "country": "RU",
-    "listen_s": 948,
-    "sessions": 5
-   },
-   {
-    "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
-    "name": "Always Elvis Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 666,
-    "sessions": 2
+    "listen_s": 944,
+    "sessions": 4
    },
    {
     "uuid": "6703d74f-c6f7-486a-82a6-dd9c760f6752",
@@ -406,28 +350,20 @@
     "sessions": 1
    },
    {
-    "uuid": "6de596bd-2246-48c2-87bc-6346f442e647",
-    "name": "ABC Radio Wide Bay",
-    "language": "english",
-    "country": "AU",
-    "listen_s": 295,
-    "sessions": 1
-   },
-   {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 292,
-    "sessions": 12
-   },
-   {
     "uuid": "2596606e-b454-11e9-acb2-52543be04c81",
     "name": "Radio 17bis",
     "language": "french",
     "country": "FR",
     "listen_s": 259,
     "sessions": 2
+   },
+   {
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 250,
+    "sessions": 10
    },
    {
     "uuid": "fb325f39-3ec5-449f-87ed-c139bdaf1408",
@@ -667,6 +603,14 @@
     "language": "german",
     "country": "DE",
     "listen_s": 62,
+    "sessions": 1
+   },
+   {
+    "uuid": "963f870c-0601-11e8-ae97-52543be04c81",
+    "name": "CKWM \"Magic 94.9\" Kentville, NS",
+    "language": "english",
+    "country": "CA",
+    "listen_s": 61,
     "sessions": 1
    }
   ]

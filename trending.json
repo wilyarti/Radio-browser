@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-19T01:20:24Z",
+ "generated": "2026-12-19T07:57:15Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -194,8 +194,8 @@
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 8608,
-    "sessions": 17
+    "listen_s": 8600,
+    "sessions": 16
    },
    {
     "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
@@ -236,14 +236,6 @@
     "country": "FR",
     "listen_s": 1491,
     "sessions": 3
-   },
-   {
-    "uuid": "d7fde6f3-9f1b-4ea3-b50f-f58b26b51165",
-    "name": "SAM Ibiza",
-    "language": "english",
-    "country": "ES",
-    "listen_s": 1342,
-    "sessions": 1
    },
    {
     "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
@@ -374,14 +366,6 @@
     "sessions": 1
    },
    {
-    "uuid": "0eed3332-c2b2-4eda-9d0c-897322162663",
-    "name": "NHKワールド・ラジオ日本",
-    "language": "japanese",
-    "country": "JP",
-    "listen_s": 213,
-    "sessions": 4
-   },
-   {
     "uuid": "e91f98e4-35af-4342-899f-9bcacb6482ad",
     "name": "Infowars - Alex Jones [Talk Stream Live]",
     "language": "english",
@@ -494,14 +478,6 @@
     "sessions": 1
    },
    {
-    "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
-    "name": "Радио «Комсомольская Правда» | КП Россия",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 78,
-    "sessions": 2
-   },
-   {
     "uuid": "c4a4812c-6040-473c-af1b-8151d498cd90",
     "name": "Садовод",
     "language": "rus",
@@ -580,6 +556,30 @@
     "country": "AE",
     "listen_s": 56,
     "sessions": 1
+   },
+   {
+    "uuid": "80747ce9-cb13-44f5-9691-b68d03cdd05e",
+    "name": "RockRadio32",
+    "language": "",
+    "country": "HU",
+    "listen_s": 55,
+    "sessions": 1
+   },
+   {
+    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
+    "name": "Radio Armisa",
+    "language": "english",
+    "country": "IT",
+    "listen_s": 49,
+    "sessions": 1
+   },
+   {
+    "uuid": "0f6a62db-6b20-4a6d-945d-fc8d005978a3",
+    "name": "88.7 WICR - The Diamond",
+    "language": "english",
+    "country": "US",
+    "listen_s": 48,
+    "sessions": 2
    }
   ]
  }

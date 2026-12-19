@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-18T22:01:31Z",
+ "generated": "2026-12-19T01:20:24Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -9,14 +9,6 @@
     "language": "",
     "country": "DK",
     "listen_s": 1088,
-    "sessions": 1
-   },
-   {
-    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
-    "name": "Sunshine Live - Drum 'N' Bass",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 846,
     "sessions": 1
    },
    {
@@ -44,20 +36,12 @@
     "sessions": 1
    },
    {
-    "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
-    "name": "Русское Радио",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 38,
-    "sessions": 1
-   },
-   {
-    "uuid": "ce38da1c-df6f-4330-bb1e-1c8836a30de0",
-    "name": "drumbases.pace",
-    "language": "english",
-    "country": "US",
-    "listen_s": 19,
-    "sessions": 1
+    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
+    "name": "France Inter",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 12,
+    "sessions": 2
    },
    {
     "uuid": "f3c9f763-791c-4b1e-b4a2-30dc53e46f29",
@@ -100,22 +84,6 @@
     "sessions": 1
    },
    {
-    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
-    "name": "France Inter",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 5,
-    "sessions": 1
-   },
-   {
-    "uuid": "a925ee80-9b35-424e-9989-345e8d0a2d63",
-    "name": "Радио Рекорд Нафталин FM",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 5,
-    "sessions": 1
-   },
-   {
     "uuid": "c8b5fd16-3a0a-4f39-8d68-db2143e4c5f3",
     "name": "海南卫视伴音",
     "language": "chinese",
@@ -144,14 +112,6 @@
     "name": "go!FM",
     "language": "danish",
     "country": "DK",
-    "listen_s": 3,
-    "sessions": 1
-   },
-   {
-    "uuid": "1c7e0fe0-22df-4487-a2f0-66414ce6aef2",
-    "name": "Drum & Bass on Party Vibe Radio",
-    "language": "english",
-    "country": "GB",
     "listen_s": 3,
     "sessions": 1
    },
@@ -226,16 +186,16 @@
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 10586,
-    "sessions": 16
+    "listen_s": 10460,
+    "sessions": 15
    },
    {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 8699,
-    "sessions": 18
+    "listen_s": 8608,
+    "sessions": 17
    },
    {
     "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
@@ -314,8 +274,8 @@
     "name": "ГУСЬ.Фонк",
     "language": "",
     "country": "RU",
-    "listen_s": 959,
-    "sessions": 6
+    "listen_s": 948,
+    "sessions": 5
    },
    {
     "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
@@ -338,8 +298,8 @@
     "name": "Christmas FM Non-stop!",
     "language": "italian",
     "country": "FI",
-    "listen_s": 505,
-    "sessions": 13
+    "listen_s": 472,
+    "sessions": 12
    },
    {
     "uuid": "8c01f241-6fe8-42b1-afd3-d6abf90ec78e",
@@ -390,14 +350,6 @@
     "sessions": 2
    },
    {
-    "uuid": "0eed3332-c2b2-4eda-9d0c-897322162663",
-    "name": "NHKワールド・ラジオ日本",
-    "language": "japanese",
-    "country": "JP",
-    "listen_s": 236,
-    "sessions": 5
-   },
-   {
     "uuid": "fb325f39-3ec5-449f-87ed-c139bdaf1408",
     "name": "FOQO",
     "language": "portuguese",
@@ -422,12 +374,12 @@
     "sessions": 1
    },
    {
-    "uuid": "00526b4f-47a3-432d-baca-f914c1273f0b",
-    "name": "Cope Madrid FM",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 202,
-    "sessions": 1
+    "uuid": "0eed3332-c2b2-4eda-9d0c-897322162663",
+    "name": "NHKワールド・ラジオ日本",
+    "language": "japanese",
+    "country": "JP",
+    "listen_s": 213,
+    "sessions": 4
    },
    {
     "uuid": "e91f98e4-35af-4342-899f-9bcacb6482ad",
@@ -526,14 +478,6 @@
     "sessions": 1
    },
    {
-    "uuid": "57cf528a-02be-4805-a510-6d05bb0ff996",
-    "name": "REPLAY NEWS - 日本語 5分ごとのニュースラジオ",
-    "language": "japanese",
-    "country": "JP",
-    "listen_s": 82,
-    "sessions": 1
-   },
-   {
     "uuid": "b73ebce9-f70d-4dc7-85c5-62e627215e8e",
     "name": "Cabilliant NONSTOP",
     "language": "english",
@@ -619,6 +563,22 @@
     "language": "",
     "country": "IN",
     "listen_s": 59,
+    "sessions": 1
+   },
+   {
+    "uuid": "56b9da5d-3f0d-49d4-8a41-4d4885c887e5",
+    "name": "W RADIO 1000 (Tapachula) - 1000 AM - XETAC-AM - Grupo Radio Cañón - Tapachula, C",
+    "language": "spanish",
+    "country": "MX",
+    "listen_s": 58,
+    "sessions": 1
+   },
+   {
+    "uuid": "cd000b7b-4185-4ddb-bc71-5bd70053c190",
+    "name": "Exclusively ZZ Top",
+    "language": "english",
+    "country": "AE",
+    "listen_s": 56,
     "sessions": 1
    }
   ]

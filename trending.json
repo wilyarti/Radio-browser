@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-19T14:14:14Z",
+ "generated": "2026-12-19T18:30:15Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -8,24 +8,8 @@
     "name": "Always ELVIS Radio",
     "language": "",
     "country": "DK",
-    "listen_s": 1884,
+    "listen_s": 1154,
     "sessions": 2
-   },
-   {
-    "uuid": "93ec5cfb-80c8-471e-b01e-fe31a6c23fa8",
-    "name": "RADIO REEPERBAHN 90er",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 330,
-    "sessions": 1
-   },
-   {
-    "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
-    "name": "Always Elvis Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 302,
-    "sessions": 1
    },
    {
     "uuid": "a24b7e8c-d627-434e-ab61-61ab7b31ccec",
@@ -73,14 +57,6 @@
     "language": "arabic",
     "country": "TN",
     "listen_s": 93,
-    "sessions": 1
-   },
-   {
-    "uuid": "94ae6956-266c-457e-aad1-43c56f4cea8a",
-    "name": "Yle Radio Suomi Kajaani",
-    "language": "finnish",
-    "country": "FI",
-    "listen_s": 73,
     "sessions": 1
    },
    {
@@ -164,14 +140,6 @@
     "sessions": 1
    },
    {
-    "uuid": "499138df-1d11-4cda-ba38-d9deaa15ee8f",
-    "name": "Duo Rock",
-    "language": "estonia",
-    "country": "EE",
-    "listen_s": 7,
-    "sessions": 1
-   },
-   {
     "uuid": "2c260d07-110c-473c-8a7f-df4b937b31a8",
     "name": "Radio Manarat",
     "language": "arabic",
@@ -212,44 +180,12 @@
     "sessions": 1
    },
    {
-    "uuid": "f2b303dc-0b27-43d2-a52f-4f1d3d15f713",
-    "name": "Radio DSF - Finnmark",
-    "language": "norwegian",
-    "country": "NO",
-    "listen_s": 3,
-    "sessions": 1
-   },
-   {
-    "uuid": "f8125a54-33ed-469d-a10e-a2829e947b5b",
-    "name": "go!FM",
-    "language": "danish",
-    "country": "DK",
-    "listen_s": 3,
-    "sessions": 1
-   },
-   {
     "uuid": "d1a97206-70d8-477d-87de-fc728e898171",
     "name": "La Salsa Maestra",
     "language": "spanish",
     "country": "PE",
     "listen_s": 3,
     "sessions": 1
-   },
-   {
-    "uuid": "5fa5e2f9-c8fd-4100-9bd3-447a768edd70",
-    "name": "Radio W&M",
-    "language": "english",
-    "country": "FI",
-    "listen_s": 3,
-    "sessions": 1
-   },
-   {
-    "uuid": "adca3071-8636-4114-a18e-2d458054ed58",
-    "name": "Historyradio.org low bandwidth",
-    "language": "english",
-    "country": "DK",
-    "listen_s": 3,
-    "sessions": 2
    },
    {
     "uuid": "7f10e122-86c9-46c9-82e1-46c045d8af65",
@@ -300,22 +236,6 @@
     "sessions": 1
    },
    {
-    "uuid": "617baea8-d8cc-412d-ab01-09f8b7b7ef21",
-    "name": "Kerhoradio",
-    "language": "finnish",
-    "country": "FI",
-    "listen_s": 2,
-    "sessions": 1
-   },
-   {
-    "uuid": "7a91980e-b725-4460-8e6f-a494d23db5cf",
-    "name": "Vendsyssel FM",
-    "language": "danish",
-    "country": "DK",
-    "listen_s": 2,
-    "sessions": 1
-   },
-   {
     "uuid": "c3ccfb01-d0e4-41e0-af53-2ce1f02a568c",
     "name": "Radio linea de refugio",
     "language": "spanish",
@@ -354,8 +274,8 @@
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 10430,
-    "sessions": 14
+    "listen_s": 10225,
+    "sessions": 13
    },
    {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
@@ -382,20 +302,20 @@
     "sessions": 3
    },
    {
+    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
+    "name": "Always ELVIS Radio",
+    "language": "",
+    "country": "DK",
+    "listen_s": 2370,
+    "sessions": 4
+   },
+   {
     "uuid": "e23a948f-b571-49be-85a2-4f6df822fc00",
     "name": "Европа плюс",
     "language": "russian",
     "country": "RU",
     "listen_s": 2181,
     "sessions": 1
-   },
-   {
-    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
-    "name": "Always ELVIS Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 2012,
-    "sessions": 3
    },
    {
     "uuid": "0aaa2f7c-66f3-4ff1-9e5e-8c9f0d12e257",
@@ -454,14 +374,6 @@
     "sessions": 1
    },
    {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 472,
-    "sessions": 12
-   },
-   {
     "uuid": "8c01f241-6fe8-42b1-afd3-d6abf90ec78e",
     "name": "Ankara Havalari",
     "language": "",
@@ -500,6 +412,14 @@
     "country": "AU",
     "listen_s": 295,
     "sessions": 1
+   },
+   {
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 292,
+    "sessions": 12
    },
    {
     "uuid": "2596606e-b454-11e9-acb2-52543be04c81",

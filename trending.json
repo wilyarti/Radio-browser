@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-19T22:12:35Z",
+ "generated": "2026-12-20T01:00:28Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -140,14 +140,6 @@
     "sessions": 1
    },
    {
-    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
-    "name": "France Inter",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 7,
-    "sessions": 1
-   },
-   {
     "uuid": "d1a97206-70d8-477d-87de-fc728e898171",
     "name": "La Salsa Maestra",
     "language": "spanish",
@@ -218,15 +210,15 @@
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 10225,
-    "sessions": 13
+    "listen_s": 10188,
+    "sessions": 12
    },
    {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 8269,
+    "listen_s": 7189,
     "sessions": 15
    },
    {
@@ -306,7 +298,7 @@
     "name": "ГУСЬ.Фонк",
     "language": "",
     "country": "RU",
-    "listen_s": 944,
+    "listen_s": 945,
     "sessions": 4
    },
    {

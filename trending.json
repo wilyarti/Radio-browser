@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-20T06:23:33Z",
+ "generated": "2026-12-20T13:22:35Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -12,11 +12,11 @@
     "sessions": 3
    },
    {
-    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
-    "name": "Always ELVIS Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 1161,
+    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
+    "name": "Sunshine Live - Drum 'N' Bass",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 1167,
     "sessions": 2
    },
    {
@@ -26,6 +26,22 @@
     "country": "DK",
     "listen_s": 917,
     "sessions": 2
+   },
+   {
+    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
+    "name": "Always ELVIS Radio",
+    "language": "",
+    "country": "DK",
+    "listen_s": 365,
+    "sessions": 1
+   },
+   {
+    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
+    "name": "ГУСЬ.Фонк",
+    "language": "",
+    "country": "RU",
+    "listen_s": 248,
+    "sessions": 1
    },
    {
     "uuid": "a24b7e8c-d627-434e-ab61-61ab7b31ccec",
@@ -68,14 +84,6 @@
     "sessions": 1
    },
    {
-    "uuid": "a6c8c797-e8b5-4a82-b5eb-756062a17c90",
-    "name": "Zitouna Zitouna FM",
-    "language": "arabic",
-    "country": "TN",
-    "listen_s": 93,
-    "sessions": 1
-   },
-   {
     "uuid": "8d0aec80-3705-4068-b982-866e5a3a3a3b",
     "name": "Radio Onda Cero",
     "language": "spanish",
@@ -89,14 +97,6 @@
     "language": "polish",
     "country": "PL",
     "listen_s": 55,
-    "sessions": 1
-   },
-   {
-    "uuid": "0d468016-910f-497f-b75e-26aed21086e9",
-    "name": "Quran Radio راديو القرآن - Abdulbasit Abdulsamad - عبدالباسط عبدالصمد",
-    "language": "arabic",
-    "country": "KW",
-    "listen_s": 40,
     "sessions": 1
    },
    {
@@ -140,11 +140,35 @@
     "sessions": 1
    },
    {
+    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
+    "name": "France Inter",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 11,
+    "sessions": 1
+   },
+   {
+    "uuid": "4e9c82d5-97da-11e9-a605-52543be04c81",
+    "name": "Qmusic Non-Stop",
+    "language": "dutch",
+    "country": "NL",
+    "listen_s": 9,
+    "sessions": 1
+   },
+   {
     "uuid": "d12f3c88-ea6f-4b90-9c6f-9a2a59c4af47",
     "name": "Radio Techno",
     "language": "spanish",
     "country": "PE",
     "listen_s": 9,
+    "sessions": 1
+   },
+   {
+    "uuid": "1c7e0fe0-22df-4487-a2f0-66414ce6aef2",
+    "name": "Drum & Bass on Party Vibe Radio",
+    "language": "english",
+    "country": "GB",
+    "listen_s": 8,
     "sessions": 1
    },
    {
@@ -154,62 +178,6 @@
     "country": "PE",
     "listen_s": 3,
     "sessions": 1
-   },
-   {
-    "uuid": "7f10e122-86c9-46c9-82e1-46c045d8af65",
-    "name": "BBN  Сеть Библейского Вещания",
-    "language": "russian",
-    "country": "US",
-    "listen_s": 2,
-    "sessions": 1
-   },
-   {
-    "uuid": "87103b39-9ff4-446f-ae1e-5f01b30800a2",
-    "name": "Translation of the Quran in urdu",
-    "language": "urdu",
-    "country": "KW",
-    "listen_s": 2,
-    "sessions": 1
-   },
-   {
-    "uuid": "1dabc359-467b-4b22-bb6d-86c8fc2c17b6",
-    "name": "Clasic Radio_Country -București",
-    "language": "romanian",
-    "country": "RO",
-    "listen_s": 2,
-    "sessions": 1
-   },
-   {
-    "uuid": "c3ccfb01-d0e4-41e0-af53-2ce1f02a568c",
-    "name": "Radio linea de refugio",
-    "language": "spanish",
-    "country": "NI",
-    "listen_s": 2,
-    "sessions": 1
-   },
-   {
-    "uuid": "68909f10-e33d-4979-831f-7a5113c61cbe",
-    "name": "Tamil Catholic Radio தமிழ் கத்தோலிக்க வானொலி",
-    "language": "tamil",
-    "country": "IN",
-    "listen_s": 1,
-    "sessions": 1
-   },
-   {
-    "uuid": "94f00da6-4a0a-460e-b2cb-0eb8060ab2cb",
-    "name": "Radio Don Bosco",
-    "language": "english",
-    "country": "MG",
-    "listen_s": 1,
-    "sessions": 1
-   },
-   {
-    "uuid": "963a8583-0601-11e8-ae97-52543be04c81",
-    "name": "Rádio Lumen",
-    "language": "slovak",
-    "country": "SK",
-    "listen_s": 1,
-    "sessions": 1
    }
   ],
   "7d": [
@@ -218,8 +186,8 @@
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 9781,
-    "sessions": 10
+    "listen_s": 9660,
+    "sessions": 8
    },
    {
     "uuid": "c0e6a993-d3c6-4ce9-b411-3bad4ee0801a",
@@ -234,24 +202,24 @@
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 4494,
-    "sessions": 7
+    "listen_s": 5121,
+    "sessions": 6
    },
    {
     "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
     "name": "Русское Радио",
     "language": "russian",
     "country": "RU",
-    "listen_s": 4363,
-    "sessions": 6
+    "listen_s": 4274,
+    "sessions": 5
    },
    {
     "uuid": "a98306d0-3fdc-4664-a786-36dff905d29e",
     "name": "Вести ФМ Липецк 90.3 FM",
     "language": "russian",
     "country": "RU",
-    "listen_s": 3319,
-    "sessions": 3
+    "listen_s": 2425,
+    "sessions": 2
    },
    {
     "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
@@ -294,14 +262,6 @@
     "sessions": 3
    },
    {
-    "uuid": "961a35ee-0601-11e8-ae97-52543be04c81",
-    "name": "Говорит Москва",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 988,
-    "sessions": 2
-   },
-   {
     "uuid": "4d259d0d-9d4a-4188-9a51-de723257488f",
     "name": "RNE 1 - Zaragoza",
     "language": "spanish",
@@ -314,8 +274,8 @@
     "name": "ГУСЬ.Фонк",
     "language": "",
     "country": "RU",
-    "listen_s": 944,
-    "sessions": 4
+    "listen_s": 550,
+    "sessions": 3
    },
    {
     "uuid": "6703d74f-c6f7-486a-82a6-dd9c760f6752",
@@ -358,14 +318,6 @@
     "sessions": 2
    },
    {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 235,
-    "sessions": 9
-   },
-   {
     "uuid": "fb325f39-3ec5-449f-87ed-c139bdaf1408",
     "name": "FOQO",
     "language": "portuguese",
@@ -374,12 +326,12 @@
     "sessions": 1
    },
    {
-    "uuid": "d6840161-12bd-42ba-97f0-059ee1894c3c",
-    "name": "RTL La Collection Georges Lang",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 224,
-    "sessions": 1
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 229,
+    "sessions": 8
    },
    {
     "uuid": "a8f3e898-4c8d-42f1-828c-b5e083dd226f",
@@ -411,14 +363,6 @@
     "language": "spanish",
     "country": "PE",
     "listen_s": 151,
-    "sessions": 1
-   },
-   {
-    "uuid": "4a06aa78-1352-497f-bf12-111f56fa0ddb",
-    "name": "Σαντορίνη",
-    "language": "greek",
-    "country": "GR",
-    "listen_s": 146,
     "sessions": 1
    },
    {
@@ -494,14 +438,6 @@
     "sessions": 1
    },
    {
-    "uuid": "70f97520-176a-4436-b9cc-829c5c4eae9c",
-    "name": "RTS Option Musique",
-    "language": "french",
-    "country": "CH",
-    "listen_s": 114,
-    "sessions": 1
-   },
-   {
     "uuid": "f35944d7-424b-437b-a577-971bb3fccfbd",
     "name": "La Inolvidable 93.7 FM",
     "language": "spanish",
@@ -531,14 +467,6 @@
     "language": "",
     "country": "CZ",
     "listen_s": 84,
-    "sessions": 1
-   },
-   {
-    "uuid": "b73ebce9-f70d-4dc7-85c5-62e627215e8e",
-    "name": "Cabilliant NONSTOP",
-    "language": "english",
-    "country": "US",
-    "listen_s": 81,
     "sessions": 1
    },
    {
@@ -606,12 +534,52 @@
     "sessions": 1
    },
    {
-    "uuid": "963f870c-0601-11e8-ae97-52543be04c81",
-    "name": "CKWM \"Magic 94.9\" Kentville, NS",
-    "language": "english",
-    "country": "CA",
-    "listen_s": 61,
+    "uuid": "6e840075-4a36-4a97-8668-cf1773cc943a",
+    "name": "daBaba Radio",
+    "language": "",
+    "country": "IN",
+    "listen_s": 59,
     "sessions": 1
+   },
+   {
+    "uuid": "56b9da5d-3f0d-49d4-8a41-4d4885c887e5",
+    "name": "W RADIO 1000 (Tapachula) - 1000 AM - XETAC-AM - Grupo Radio Cañón - Tapachula, C",
+    "language": "spanish",
+    "country": "MX",
+    "listen_s": 58,
+    "sessions": 1
+   },
+   {
+    "uuid": "76efd4c4-b0f0-4cdf-b280-4e85bfd5945d",
+    "name": "Radio Lublin",
+    "language": "polish",
+    "country": "PL",
+    "listen_s": 55,
+    "sessions": 1
+   },
+   {
+    "uuid": "80747ce9-cb13-44f5-9691-b68d03cdd05e",
+    "name": "RockRadio32",
+    "language": "",
+    "country": "HU",
+    "listen_s": 55,
+    "sessions": 1
+   },
+   {
+    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
+    "name": "Radio Armisa",
+    "language": "english",
+    "country": "IT",
+    "listen_s": 49,
+    "sessions": 1
+   },
+   {
+    "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
+    "name": "Classic Vinyl HD",
+    "language": "english",
+    "country": "US",
+    "listen_s": 46,
+    "sessions": 4
    }
   ]
  }

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-20T13:22:35Z",
+ "generated": "2026-12-20T18:25:59Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -12,28 +12,20 @@
     "sessions": 3
    },
    {
+    "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
+    "name": "Always Elvis Radio",
+    "language": "",
+    "country": "DK",
+    "listen_s": 1264,
+    "sessions": 3
+   },
+   {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
     "listen_s": 1167,
     "sessions": 2
-   },
-   {
-    "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
-    "name": "Always Elvis Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 917,
-    "sessions": 2
-   },
-   {
-    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
-    "name": "Always ELVIS Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 365,
-    "sessions": 1
    },
    {
     "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
@@ -44,99 +36,11 @@
     "sessions": 1
    },
    {
-    "uuid": "a24b7e8c-d627-434e-ab61-61ab7b31ccec",
-    "name": "La Kalle 96.1",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 151,
-    "sessions": 1
-   },
-   {
-    "uuid": "d9d4f1d9-531b-47db-9de4-4db3faef9784",
-    "name": "Radio 1550, La Radio Joven. Huancayo. 88.9 FM.",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 136,
-    "sessions": 1
-   },
-   {
-    "uuid": "c6fa893b-8530-4d7c-803e-724e1575239f",
-    "name": "Radio Huancayo",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 122,
-    "sessions": 1
-   },
-   {
-    "uuid": "fb96f767-c155-41f5-b25f-1b6628d772e1",
-    "name": "La Noventera",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 120,
-    "sessions": 1
-   },
-   {
-    "uuid": "f35944d7-424b-437b-a577-971bb3fccfbd",
-    "name": "La Inolvidable 93.7 FM",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 112,
-    "sessions": 1
-   },
-   {
-    "uuid": "8d0aec80-3705-4068-b982-866e5a3a3a3b",
-    "name": "Radio Onda Cero",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 65,
-    "sessions": 1
-   },
-   {
     "uuid": "76efd4c4-b0f0-4cdf-b280-4e85bfd5945d",
     "name": "Radio Lublin",
     "language": "polish",
     "country": "PL",
     "listen_s": 55,
-    "sessions": 1
-   },
-   {
-    "uuid": "e1e7dafd-ba26-4e65-80fb-05da616174ea",
-    "name": "Onda De Libertad Radio | Contenido de liberación",
-    "language": "english",
-    "country": "PE",
-    "listen_s": 37,
-    "sessions": 1
-   },
-   {
-    "uuid": "cd917b43-a65d-4f09-a08f-699284125550",
-    "name": "Radio Moda 97.3 FM",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 32,
-    "sessions": 1
-   },
-   {
-    "uuid": "7d8b0cc4-bbe8-4ce2-a69c-f0a9914c6afd",
-    "name": "Full TECHNO",
-    "language": "",
-    "country": "PE",
-    "listen_s": 17,
-    "sessions": 1
-   },
-   {
-    "uuid": "0c773186-a382-4978-8e01-5650d325132d",
-    "name": "Radio Oxígeno",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 15,
-    "sessions": 1
-   },
-   {
-    "uuid": "e19db5d4-6d2d-41d5-b8fa-9b17fd406cac",
-    "name": "Hisparockas",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 13,
     "sessions": 1
    },
    {
@@ -156,14 +60,6 @@
     "sessions": 1
    },
    {
-    "uuid": "d12f3c88-ea6f-4b90-9c6f-9a2a59c4af47",
-    "name": "Radio Techno",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 9,
-    "sessions": 1
-   },
-   {
     "uuid": "1c7e0fe0-22df-4487-a2f0-66414ce6aef2",
     "name": "Drum & Bass on Party Vibe Radio",
     "language": "english",
@@ -172,11 +68,11 @@
     "sessions": 1
    },
    {
-    "uuid": "d1a97206-70d8-477d-87de-fc728e898171",
-    "name": "La Salsa Maestra",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 3,
+    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
+    "name": "Always ELVIS Radio",
+    "language": "",
+    "country": "DK",
+    "listen_s": 6,
     "sessions": 1
    }
   ],
@@ -218,7 +114,7 @@
     "name": "Вести ФМ Липецк 90.3 FM",
     "language": "russian",
     "country": "RU",
-    "listen_s": 2425,
+    "listen_s": 2385,
     "sessions": 2
    },
    {
@@ -238,20 +134,20 @@
     "sessions": 1
    },
    {
+    "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
+    "name": "Always Elvis Radio",
+    "language": "",
+    "country": "DK",
+    "listen_s": 1929,
+    "sessions": 5
+   },
+   {
     "uuid": "0aaa2f7c-66f3-4ff1-9e5e-8c9f0d12e257",
     "name": "RT Español",
     "language": "spanish",
     "country": "RU",
     "listen_s": 1856,
     "sessions": 3
-   },
-   {
-    "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
-    "name": "Always Elvis Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 1583,
-    "sessions": 4
    },
    {
     "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",

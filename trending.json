@@ -1,8 +1,16 @@
 {
- "generated": "2026-12-20T01:00:28Z",
+ "generated": "2026-12-20T06:23:33Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
+   {
+    "uuid": "c0e6a993-d3c6-4ce9-b411-3bad4ee0801a",
+    "name": "ABC Radio Western Queensland",
+    "language": "english",
+    "country": "AU",
+    "listen_s": 8450,
+    "sessions": 3
+   },
    {
     "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
     "name": "Always ELVIS Radio",
@@ -210,24 +218,32 @@
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 10188,
-    "sessions": 12
+    "listen_s": 9781,
+    "sessions": 10
+   },
+   {
+    "uuid": "c0e6a993-d3c6-4ce9-b411-3bad4ee0801a",
+    "name": "ABC Radio Western Queensland",
+    "language": "english",
+    "country": "AU",
+    "listen_s": 8450,
+    "sessions": 3
    },
    {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 7189,
-    "sessions": 15
+    "listen_s": 4494,
+    "sessions": 7
    },
    {
     "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
     "name": "Русское Радио",
     "language": "russian",
     "country": "RU",
-    "listen_s": 4472,
-    "sessions": 7
+    "listen_s": 4363,
+    "sessions": 6
    },
    {
     "uuid": "a98306d0-3fdc-4664-a786-36dff905d29e",
@@ -298,7 +314,7 @@
     "name": "ГУСЬ.Фонк",
     "language": "",
     "country": "RU",
-    "listen_s": 945,
+    "listen_s": 944,
     "sessions": 4
    },
    {
@@ -334,14 +350,6 @@
     "sessions": 1
    },
    {
-    "uuid": "452c8c70-4a49-4a2b-a586-66e57d8353c2",
-    "name": "UnbCast",
-    "language": "portuguese",
-    "country": "BR",
-    "listen_s": 298,
-    "sessions": 1
-   },
-   {
     "uuid": "2596606e-b454-11e9-acb2-52543be04c81",
     "name": "Radio 17bis",
     "language": "french",
@@ -354,8 +362,8 @@
     "name": "Christmas FM Non-stop!",
     "language": "italian",
     "country": "FI",
-    "listen_s": 250,
-    "sessions": 10
+    "listen_s": 235,
+    "sessions": 9
    },
    {
     "uuid": "fb325f39-3ec5-449f-87ed-c139bdaf1408",

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-21T08:58:01Z",
+ "generated": "2026-12-21T19:00:21Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -28,14 +28,6 @@
     "sessions": 1
    },
    {
-    "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
-    "name": "Always Elvis Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 346,
-    "sessions": 1
-   },
-   {
     "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
     "name": "Radio Armisa",
     "language": "english",
@@ -58,6 +50,22 @@
     "country": "IT",
     "listen_s": 78,
     "sessions": 1
+   },
+   {
+    "uuid": "63fbe724-cc43-4554-956e-59c16f3b3397",
+    "name": "Subtle Radio",
+    "language": "english",
+    "country": "GB",
+    "listen_s": 72,
+    "sessions": 1
+   },
+   {
+    "uuid": "273c4a22-5a4a-11e8-b0ce-52543be04c81",
+    "name": "Fnf.Fm Hindi",
+    "language": "hindi",
+    "country": "IN",
+    "listen_s": 71,
+    "sessions": 2
    },
    {
     "uuid": "31074f8a-e6f4-11e9-a96c-52543be04c81",
@@ -92,6 +100,14 @@
     "sessions": 1
    },
    {
+    "uuid": "0db90d9a-4ecc-450c-b8fa-695405b24587",
+    "name": "Bollywood 2010's",
+    "language": "hindi",
+    "country": "IN",
+    "listen_s": 35,
+    "sessions": 1
+   },
+   {
     "uuid": "cd64055f-fb08-49ca-803a-e2163aa03522",
     "name": "WGHQ-AM 920/W223CR 92.5 FM Kingston, NY",
     "language": "english",
@@ -116,11 +132,27 @@
     "sessions": 1
    },
    {
+    "uuid": "6560f39b-7a31-4f77-abf1-8cb9528c51c0",
+    "name": "Radio Retro Bollywood 90s",
+    "language": "hindi",
+    "country": "IN",
+    "listen_s": 21,
+    "sessions": 1
+   },
+   {
     "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
     "name": "Classic Vinyl HD",
     "language": "english",
     "country": "US",
     "listen_s": 20,
+    "sessions": 1
+   },
+   {
+    "uuid": "d3e8d3a0-d54e-4ae4-b8dc-45d57ad99074",
+    "name": "Radio 24",
+    "language": "english",
+    "country": "IN",
+    "listen_s": 16,
     "sessions": 1
    },
    {
@@ -145,14 +177,6 @@
     "language": "",
     "country": "FR",
     "listen_s": 10,
-    "sessions": 1
-   },
-   {
-    "uuid": "4e9c82d5-97da-11e9-a605-52543be04c81",
-    "name": "Qmusic Non-Stop",
-    "language": "dutch",
-    "country": "NL",
-    "listen_s": 9,
     "sessions": 1
    },
    {
@@ -422,14 +446,6 @@
     "sessions": 1
    },
    {
-    "uuid": "a8f3e898-4c8d-42f1-828c-b5e083dd226f",
-    "name": "Kosh Radio اذاعة كوش",
-    "language": "arabic",
-    "country": "SD",
-    "listen_s": 223,
-    "sessions": 1
-   },
-   {
     "uuid": "09902861-999f-4a6e-915b-3692401aee84",
     "name": "Radio Record Trancehouse",
     "language": "",
@@ -574,6 +590,22 @@
     "sessions": 1
    },
    {
+    "uuid": "63fbe724-cc43-4554-956e-59c16f3b3397",
+    "name": "Subtle Radio",
+    "language": "english",
+    "country": "GB",
+    "listen_s": 72,
+    "sessions": 1
+   },
+   {
+    "uuid": "273c4a22-5a4a-11e8-b0ce-52543be04c81",
+    "name": "Fnf.Fm Hindi",
+    "language": "hindi",
+    "country": "IN",
+    "listen_s": 71,
+    "sessions": 2
+   },
+   {
     "uuid": "cd389a2f-49de-4e8d-895d-fe5122bd1414",
     "name": "Exclusively Kenny G",
     "language": "english",
@@ -660,14 +692,6 @@
     "country": "FR",
     "listen_s": 44,
     "sessions": 1
-   },
-   {
-    "uuid": "042d3140-227c-4fac-9387-4903b692d5f2",
-    "name": "RTL",
-    "language": "",
-    "country": "FR",
-    "listen_s": 43,
-    "sessions": 2
    }
   ]
  }

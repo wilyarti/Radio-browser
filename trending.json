@@ -1,16 +1,8 @@
 {
- "generated": "2026-12-21T02:09:28Z",
+ "generated": "2026-12-21T08:58:01Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
-   {
-    "uuid": "c0e6a993-d3c6-4ce9-b411-3bad4ee0801a",
-    "name": "ABC Radio Western Queensland",
-    "language": "english",
-    "country": "AU",
-    "listen_s": 8450,
-    "sessions": 3
-   },
    {
     "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
     "name": "Misterio FM",
@@ -24,8 +16,8 @@
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 1871,
-    "sessions": 4
+    "listen_s": 898,
+    "sessions": 3
    },
    {
     "uuid": "99636cd6-fab4-4eb6-988f-5a426ba1e914",
@@ -48,16 +40,8 @@
     "name": "Radio Armisa",
     "language": "english",
     "country": "IT",
-    "listen_s": 295,
-    "sessions": 2
-   },
-   {
-    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
-    "name": "ГУСЬ.Фонк",
-    "language": "",
-    "country": "RU",
-    "listen_s": 248,
-    "sessions": 1
+    "listen_s": 307,
+    "sessions": 3
    },
    {
     "uuid": "09902861-999f-4a6e-915b-3692401aee84",
@@ -92,6 +76,30 @@
     "sessions": 1
    },
    {
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 39,
+    "sessions": 3
+   },
+   {
+    "uuid": "9ec200d6-537f-4346-bf46-13076a21ebb2",
+    "name": "LA BUENA ONDA 101.9 (GDL) - 101.9 FM - XEAD-FM - Grupo Unidifusión - Guadalajara",
+    "language": "spanish",
+    "country": "MX",
+    "listen_s": 39,
+    "sessions": 1
+   },
+   {
+    "uuid": "cd64055f-fb08-49ca-803a-e2163aa03522",
+    "name": "WGHQ-AM 920/W223CR 92.5 FM Kingston, NY",
+    "language": "english",
+    "country": "US",
+    "listen_s": 35,
+    "sessions": 1
+   },
+   {
     "uuid": "bd561f63-26fa-4bd1-b986-aa5025d7870b",
     "name": "Christmas Hits Radio NL",
     "language": "dutch",
@@ -116,26 +124,18 @@
     "sessions": 1
    },
    {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 17,
-    "sessions": 2
-   },
-   {
-    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
-    "name": "France Inter",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 11,
-    "sessions": 1
-   },
-   {
     "uuid": "01b15626-3bb8-456f-a386-fb5b00ac555a",
     "name": "DRUMFUNK.RU",
     "language": "",
     "country": "RU",
+    "listen_s": 10,
+    "sessions": 1
+   },
+   {
+    "uuid": "56e6dfdd-6128-4a91-b231-8c0128e89e16",
+    "name": "Gold FM 94.7",
+    "language": "portuguese",
+    "country": "BR",
     "listen_s": 10,
     "sessions": 1
    },
@@ -164,19 +164,27 @@
     "sessions": 1
    },
    {
-    "uuid": "1c7e0fe0-22df-4487-a2f0-66414ce6aef2",
-    "name": "Drum & Bass on Party Vibe Radio",
-    "language": "english",
-    "country": "GB",
-    "listen_s": 8,
-    "sessions": 1
-   },
-   {
     "uuid": "f86e9a4b-71e4-43f5-8d3a-2b57f5162803",
     "name": "Imagina Radio",
     "language": "",
     "country": "ES",
     "listen_s": 8,
+    "sessions": 1
+   },
+   {
+    "uuid": "93b5c113-7c77-49f6-976b-70d7a0cc6d40",
+    "name": "BE 99.7",
+    "language": "english",
+    "country": "DO",
+    "listen_s": 7,
+    "sessions": 1
+   },
+   {
+    "uuid": "89cc4a5d-fca6-4579-9f31-cb030f38003a",
+    "name": "Love FM (Chihuahua) - 90.1 FM - XHUA-FM - Grupo Audiorama Comunicaciones - Chihu",
+    "language": "spanish",
+    "country": "MX",
+    "listen_s": 6,
     "sessions": 1
    },
    {
@@ -201,6 +209,14 @@
     "language": "arabic",
     "country": "DZ",
     "listen_s": 4,
+    "sessions": 1
+   },
+   {
+    "uuid": "6c3f8321-53fa-4c1b-a96b-ed0637076294",
+    "name": "Love FM (Guanajuato) - 101.5 FM - XHVLO-FM - Grupo Audiorama Comunicaciones - Gu",
+    "language": "spanish",
+    "country": "MX",
+    "listen_s": 3,
     "sessions": 1
    },
    {
@@ -274,8 +290,8 @@
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 5825,
-    "sessions": 8
+    "listen_s": 6020,
+    "sessions": 9
    },
    {
     "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
@@ -308,14 +324,6 @@
     "country": "RU",
     "listen_s": 1856,
     "sessions": 3
-   },
-   {
-    "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
-    "name": "Русское Радио",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 1844,
-    "sessions": 4
    },
    {
     "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
@@ -362,8 +370,8 @@
     "name": "Radio Armisa",
     "language": "english",
     "country": "IT",
-    "listen_s": 344,
-    "sessions": 3
+    "listen_s": 356,
+    "sessions": 4
    },
    {
     "uuid": "8c01f241-6fe8-42b1-afd3-d6abf90ec78e",
@@ -390,20 +398,20 @@
     "sessions": 1
    },
    {
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 268,
+    "sessions": 11
+   },
+   {
     "uuid": "2596606e-b454-11e9-acb2-52543be04c81",
     "name": "Radio 17bis",
     "language": "french",
     "country": "FR",
     "listen_s": 259,
     "sessions": 2
-   },
-   {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 246,
-    "sessions": 10
    },
    {
     "uuid": "fb325f39-3ec5-449f-87ed-c139bdaf1408",
@@ -427,22 +435,6 @@
     "language": "",
     "country": "RU",
     "listen_s": 219,
-    "sessions": 1
-   },
-   {
-    "uuid": "e91f98e4-35af-4342-899f-9bcacb6482ad",
-    "name": "Infowars - Alex Jones [Talk Stream Live]",
-    "language": "english",
-    "country": "US",
-    "listen_s": 175,
-    "sessions": 1
-   },
-   {
-    "uuid": "961362ef-0601-11e8-ae97-52543be04c81",
-    "name": "Jazz Radio Gospel",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 173,
     "sessions": 1
    },
    {
@@ -524,14 +516,6 @@
     "country": "PE",
     "listen_s": 112,
     "sessions": 1
-   },
-   {
-    "uuid": "f1d48470-3ac9-11ea-8dd7-52543be04c81",
-    "name": "WRN Rus",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 103,
-    "sessions": 2
    },
    {
     "uuid": "a6c8c797-e8b5-4a82-b5eb-756062a17c90",
@@ -652,6 +636,38 @@
     "country": "PL",
     "listen_s": 55,
     "sessions": 1
+   },
+   {
+    "uuid": "31074f8a-e6f4-11e9-a96c-52543be04c81",
+    "name": "France Info",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 53,
+    "sessions": 1
+   },
+   {
+    "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
+    "name": "Русское Радио",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 51,
+    "sessions": 2
+   },
+   {
+    "uuid": "12e68964-5928-4623-b82e-4bf9a4963780",
+    "name": "RMC Info Talk Sport",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 44,
+    "sessions": 1
+   },
+   {
+    "uuid": "042d3140-227c-4fac-9387-4903b692d5f2",
+    "name": "RTL",
+    "language": "",
+    "country": "FR",
+    "listen_s": 43,
+    "sessions": 2
    }
   ]
  }

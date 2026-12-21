@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-20T22:26:07Z",
+ "generated": "2026-12-21T02:09:28Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -24,8 +24,8 @@
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 1805,
-    "sessions": 3
+    "listen_s": 1871,
+    "sessions": 4
    },
    {
     "uuid": "99636cd6-fab4-4eb6-988f-5a426ba1e914",
@@ -84,12 +84,28 @@
     "sessions": 1
    },
    {
+    "uuid": "13703216-796a-4724-9c96-d3afb8a9f392",
+    "name": "10 Thousand City Radio",
+    "language": "english",
+    "country": "NZ",
+    "listen_s": 40,
+    "sessions": 1
+   },
+   {
     "uuid": "bd561f63-26fa-4bd1-b986-aa5025d7870b",
     "name": "Christmas Hits Radio NL",
     "language": "dutch",
     "country": "NL",
     "listen_s": 30,
     "sessions": 2
+   },
+   {
+    "uuid": "499f6465-ca83-4ad4-a4cd-18d625281651",
+    "name": "Remember the music FM 96.6",
+    "language": "catalan",
+    "country": "ES",
+    "listen_s": 29,
+    "sessions": 1
    },
    {
     "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
@@ -156,6 +172,14 @@
     "sessions": 1
    },
    {
+    "uuid": "f86e9a4b-71e4-43f5-8d3a-2b57f5162803",
+    "name": "Imagina Radio",
+    "language": "",
+    "country": "ES",
+    "listen_s": 8,
+    "sessions": 1
+   },
+   {
     "uuid": "c1792128-4c6a-4fd6-8f16-4115607c0f1b",
     "name": "Retro-Ko Radio",
     "language": "english",
@@ -169,6 +193,54 @@
     "language": "swedish",
     "country": "SE",
     "listen_s": 5,
+    "sessions": 1
+   },
+   {
+    "uuid": "60044cf2-2d50-40e8-a4c6-be956bc3e74a",
+    "name": "Tiaret تيارت",
+    "language": "arabic",
+    "country": "DZ",
+    "listen_s": 4,
+    "sessions": 1
+   },
+   {
+    "uuid": "2c8ee373-4f48-4319-b9a2-09208b5fc24c",
+    "name": "Irulegiko Irratia",
+    "language": "basque",
+    "country": "FR",
+    "listen_s": 3,
+    "sessions": 1
+   },
+   {
+    "uuid": "369d45bc-388c-4f12-8fdf-0deb2a2026c6",
+    "name": "Ibiza - Smooth Jazz",
+    "language": "english",
+    "country": "ES",
+    "listen_s": 3,
+    "sessions": 1
+   },
+   {
+    "uuid": "9b3327dc-fdfb-4247-88c4-cd7e609fda78",
+    "name": "Xtra FM (South)",
+    "language": "dutch",
+    "country": "ES",
+    "listen_s": 2,
+    "sessions": 1
+   },
+   {
+    "uuid": "f41406ed-de66-4bad-ae3b-3f524b5ec47e",
+    "name": "Radio 4",
+    "language": "",
+    "country": "FR",
+    "listen_s": 2,
+    "sessions": 1
+   },
+   {
+    "uuid": "fb20771d-d96e-4845-889c-df8c00eaa417",
+    "name": "esRadio Huesca",
+    "language": "castilian",
+    "country": "ES",
+    "listen_s": 2,
     "sessions": 1
    },
    {
@@ -202,16 +274,8 @@
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 5759,
-    "sessions": 7
-   },
-   {
-    "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
-    "name": "Русское Радио",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 4274,
-    "sessions": 5
+    "listen_s": 5825,
+    "sessions": 8
    },
    {
     "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
@@ -244,6 +308,14 @@
     "country": "RU",
     "listen_s": 1856,
     "sessions": 3
+   },
+   {
+    "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
+    "name": "Русское Радио",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 1844,
+    "sessions": 4
    },
    {
     "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
@@ -355,14 +427,6 @@
     "language": "",
     "country": "RU",
     "listen_s": 219,
-    "sessions": 1
-   },
-   {
-    "uuid": "a98306d0-3fdc-4664-a786-36dff905d29e",
-    "name": "Вести ФМ Липецк 90.3 FM",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 208,
     "sessions": 1
    },
    {
@@ -579,6 +643,14 @@
     "language": "spanish",
     "country": "MX",
     "listen_s": 58,
+    "sessions": 1
+   },
+   {
+    "uuid": "76efd4c4-b0f0-4cdf-b280-4e85bfd5945d",
+    "name": "Radio Lublin",
+    "language": "polish",
+    "country": "PL",
+    "listen_s": 55,
     "sessions": 1
    }
   ]

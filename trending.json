@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T16:50:04Z",
+ "generated": "2026-12-22T21:59:46Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -28,27 +28,11 @@
     "sessions": 1
    },
    {
-    "uuid": "0db90d9a-4ecc-450c-b8fa-695405b24587",
-    "name": "Bollywood 2010's",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 82,
-    "sessions": 2
-   },
-   {
     "uuid": "14cf2016-7ac7-482c-8573-49ceaf25c277",
     "name": "九八新聞台",
     "language": "chinese",
     "country": "TW",
     "listen_s": 79,
-    "sessions": 1
-   },
-   {
-    "uuid": "63fbe724-cc43-4554-956e-59c16f3b3397",
-    "name": "Subtle Radio",
-    "language": "english",
-    "country": "GB",
-    "listen_s": 72,
     "sessions": 1
    },
    {
@@ -76,20 +60,20 @@
     "sessions": 1
    },
    {
+    "uuid": "0db90d9a-4ecc-450c-b8fa-695405b24587",
+    "name": "Bollywood 2010's",
+    "language": "hindi",
+    "country": "IN",
+    "listen_s": 47,
+    "sessions": 1
+   },
+   {
     "uuid": "2bbdb06a-3796-4bc1-a665-3d345c9416ce",
     "name": "AIR Alwar",
     "language": "english",
     "country": "IN",
     "listen_s": 44,
     "sessions": 1
-   },
-   {
-    "uuid": "273c4a22-5a4a-11e8-b0ce-52543be04c81",
-    "name": "Fnf.Fm Hindi",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 43,
-    "sessions": 2
    },
    {
     "uuid": "fd68e3ca-2d7f-4650-a6a1-fca0ff04b23e",
@@ -192,6 +176,14 @@
     "name": "More FM Canterbury",
     "language": "",
     "country": "NZ",
+    "listen_s": 11,
+    "sessions": 1
+   },
+   {
+    "uuid": "273c4a22-5a4a-11e8-b0ce-52543be04c81",
+    "name": "Fnf.Fm Hindi",
+    "language": "hindi",
+    "country": "IN",
     "listen_s": 11,
     "sessions": 1
    },
@@ -694,14 +686,6 @@
     "sessions": 1
    },
    {
-    "uuid": "10f16cf6-bc45-4b67-8f17-9758f249a61a",
-    "name": "Deutschlandfunk Kultur | DLF | MP3 128k",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 62,
-    "sessions": 1
-   },
-   {
     "uuid": "56b9da5d-3f0d-49d4-8a41-4d4885c887e5",
     "name": "W RADIO 1000 (Tapachula) - 1000 AM - XETAC-AM - Grupo Radio Cañón - Tapachula, C",
     "language": "spanish",
@@ -748,6 +732,14 @@
     "country": "IN",
     "listen_s": 47,
     "sessions": 3
+   },
+   {
+    "uuid": "2bbdb06a-3796-4bc1-a665-3d345c9416ce",
+    "name": "AIR Alwar",
+    "language": "english",
+    "country": "IN",
+    "listen_s": 44,
+    "sessions": 1
    }
   ]
  }

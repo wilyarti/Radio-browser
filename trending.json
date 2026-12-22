@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T08:58:03Z",
+ "generated": "2026-12-22T16:50:04Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -28,6 +28,14 @@
     "sessions": 1
    },
    {
+    "uuid": "0db90d9a-4ecc-450c-b8fa-695405b24587",
+    "name": "Bollywood 2010's",
+    "language": "hindi",
+    "country": "IN",
+    "listen_s": 82,
+    "sessions": 2
+   },
+   {
     "uuid": "14cf2016-7ac7-482c-8573-49ceaf25c277",
     "name": "九八新聞台",
     "language": "chinese",
@@ -44,27 +52,19 @@
     "sessions": 1
    },
    {
-    "uuid": "273c4a22-5a4a-11e8-b0ce-52543be04c81",
-    "name": "Fnf.Fm Hindi",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 71,
-    "sessions": 2
+    "uuid": "54a66303-6a15-4f61-9557-182374fa351a",
+    "name": "[GTA IV] The Journey [GTARadio.net]",
+    "language": "",
+    "country": "RU",
+    "listen_s": 66,
+    "sessions": 1
    },
    {
     "uuid": "d3e8d3a0-d54e-4ae4-b8dc-45d57ad99074",
     "name": "Radio 24",
     "language": "english",
     "country": "IN",
-    "listen_s": 66,
-    "sessions": 2
-   },
-   {
-    "uuid": "54a66303-6a15-4f61-9557-182374fa351a",
-    "name": "[GTA IV] The Journey [GTARadio.net]",
-    "language": "",
-    "country": "RU",
-    "listen_s": 66,
+    "listen_s": 50,
     "sessions": 1
    },
    {
@@ -84,19 +84,11 @@
     "sessions": 1
    },
    {
-    "uuid": "0db90d9a-4ecc-450c-b8fa-695405b24587",
-    "name": "Bollywood 2010's",
+    "uuid": "273c4a22-5a4a-11e8-b0ce-52543be04c81",
+    "name": "Fnf.Fm Hindi",
     "language": "hindi",
     "country": "IN",
-    "listen_s": 35,
-    "sessions": 1
-   },
-   {
-    "uuid": "6560f39b-7a31-4f77-abf1-8cb9528c51c0",
-    "name": "Radio Retro Bollywood 90s",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 35,
+    "listen_s": 43,
     "sessions": 2
    },
    {
@@ -164,6 +156,22 @@
     "sessions": 1
    },
    {
+    "uuid": "6560f39b-7a31-4f77-abf1-8cb9528c51c0",
+    "name": "Radio Retro Bollywood 90s",
+    "language": "hindi",
+    "country": "IN",
+    "listen_s": 14,
+    "sessions": 1
+   },
+   {
+    "uuid": "93827f24-837c-4e10-8069-4ca006d0c77c",
+    "name": "Hits Of Mohammed Rafi",
+    "language": "english",
+    "country": "IN",
+    "listen_s": 13,
+    "sessions": 1
+   },
+   {
     "uuid": "a754b1cb-4a13-47ab-9215-10473d5a13c8",
     "name": "Hum FM 106.2",
     "language": "english",
@@ -208,6 +216,14 @@
     "name": "Christmas FM Non-stop!",
     "language": "italian",
     "country": "FI",
+    "listen_s": 9,
+    "sessions": 1
+   },
+   {
+    "uuid": "8e30841f-01e0-4e5a-90a7-fd629f26beb5",
+    "name": "Pew Hits Desi",
+    "language": "english",
+    "country": "IN",
     "listen_s": 9,
     "sessions": 1
    },
@@ -284,6 +300,14 @@
     "sessions": 1
    },
    {
+    "uuid": "6124c9b3-024c-4650-9c68-a5de9a7d89eb",
+    "name": "Hits Of Lata Mangeshkar",
+    "language": "english",
+    "country": "IN",
+    "listen_s": 4,
+    "sessions": 1
+   },
+   {
     "uuid": "64c906b5-83db-453e-bfcf-b7b35b6c98c2",
     "name": "Radio Indigo 91.9 FM in Panaji/Bangalore",
     "language": "",
@@ -346,8 +370,8 @@
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 3359,
-    "sessions": 8
+    "listen_s": 3001,
+    "sessions": 7
    },
    {
     "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
@@ -372,22 +396,6 @@
     "country": "FR",
     "listen_s": 1131,
     "sessions": 2
-   },
-   {
-    "uuid": "4d259d0d-9d4a-4188-9a51-de723257488f",
-    "name": "RNE 1 - Zaragoza",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 960,
-    "sessions": 1
-   },
-   {
-    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
-    "name": "ГУСЬ.Фонк",
-    "language": "",
-    "country": "RU",
-    "listen_s": 550,
-    "sessions": 3
    },
    {
     "uuid": "6703d74f-c6f7-486a-82a6-dd9c760f6752",
@@ -444,6 +452,14 @@
     "country": "FI",
     "listen_s": 273,
     "sessions": 11
+   },
+   {
+    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
+    "name": "ГУСЬ.Фонк",
+    "language": "",
+    "country": "RU",
+    "listen_s": 261,
+    "sessions": 2
    },
    {
     "uuid": "2596606e-b454-11e9-acb2-52543be04c81",
@@ -574,6 +590,22 @@
     "sessions": 3
    },
    {
+    "uuid": "0db90d9a-4ecc-450c-b8fa-695405b24587",
+    "name": "Bollywood 2010's",
+    "language": "hindi",
+    "country": "IN",
+    "listen_s": 82,
+    "sessions": 2
+   },
+   {
+    "uuid": "273c4a22-5a4a-11e8-b0ce-52543be04c81",
+    "name": "Fnf.Fm Hindi",
+    "language": "hindi",
+    "country": "IN",
+    "listen_s": 82,
+    "sessions": 3
+   },
+   {
     "uuid": "b2ad284d-bef1-4f68-8bbd-14195092ea5f",
     "name": "Greatest Hits Radio 60s",
     "language": "english",
@@ -628,14 +660,6 @@
     "country": "GB",
     "listen_s": 72,
     "sessions": 1
-   },
-   {
-    "uuid": "273c4a22-5a4a-11e8-b0ce-52543be04c81",
-    "name": "Fnf.Fm Hindi",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 71,
-    "sessions": 2
    },
    {
     "uuid": "cd389a2f-49de-4e8d-895d-fe5122bd1414",

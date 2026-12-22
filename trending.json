@@ -1,54 +1,30 @@
 {
- "generated": "2026-12-21T19:00:21Z",
+ "generated": "2026-12-22T01:28:09Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
-   {
-    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
-    "name": "Misterio FM",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 2012,
-    "sessions": 3
-   },
    {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 898,
-    "sessions": 3
-   },
-   {
-    "uuid": "99636cd6-fab4-4eb6-988f-5a426ba1e914",
-    "name": "Terminal Tranquility",
-    "language": "english",
-    "country": "US",
-    "listen_s": 406,
-    "sessions": 1
+    "listen_s": 260,
+    "sessions": 2
    },
    {
     "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
     "name": "Radio Armisa",
     "language": "english",
     "country": "IT",
-    "listen_s": 307,
-    "sessions": 3
+    "listen_s": 121,
+    "sessions": 2
    },
    {
-    "uuid": "09902861-999f-4a6e-915b-3692401aee84",
-    "name": "Radio Record Trancehouse",
-    "language": "",
+    "uuid": "f2d111e3-d242-446c-9c36-bb0333762c65",
+    "name": "MUŠ",
+    "language": "russian",
     "country": "RU",
-    "listen_s": 219,
-    "sessions": 1
-   },
-   {
-    "uuid": "96185693-0601-11e8-ae97-52543be04c81",
-    "name": "Rai Radio 1",
-    "language": "italian",
-    "country": "IT",
-    "listen_s": 78,
+    "listen_s": 95,
     "sessions": 1
    },
    {
@@ -66,30 +42,6 @@
     "country": "IN",
     "listen_s": 71,
     "sessions": 2
-   },
-   {
-    "uuid": "31074f8a-e6f4-11e9-a96c-52543be04c81",
-    "name": "France Info",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 53,
-    "sessions": 1
-   },
-   {
-    "uuid": "13703216-796a-4724-9c96-d3afb8a9f392",
-    "name": "10 Thousand City Radio",
-    "language": "english",
-    "country": "NZ",
-    "listen_s": 40,
-    "sessions": 1
-   },
-   {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 39,
-    "sessions": 3
    },
    {
     "uuid": "9ec200d6-537f-4346-bf46-13076a21ebb2",
@@ -116,20 +68,12 @@
     "sessions": 1
    },
    {
-    "uuid": "bd561f63-26fa-4bd1-b986-aa5025d7870b",
-    "name": "Christmas Hits Radio NL",
-    "language": "dutch",
-    "country": "NL",
-    "listen_s": 30,
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 31,
     "sessions": 2
-   },
-   {
-    "uuid": "499f6465-ca83-4ad4-a4cd-18d625281651",
-    "name": "Remember the music FM 96.6",
-    "language": "catalan",
-    "country": "ES",
-    "listen_s": 29,
-    "sessions": 1
    },
    {
     "uuid": "6560f39b-7a31-4f77-abf1-8cb9528c51c0",
@@ -140,11 +84,19 @@
     "sessions": 1
    },
    {
-    "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
-    "name": "Classic Vinyl HD",
+    "uuid": "b01369dd-2147-425e-a7a5-bf52f096f3fa",
+    "name": "Sangeet Radio FM 95.1 AM 1460 Houston, TX, US",
     "language": "english",
     "country": "US",
-    "listen_s": 20,
+    "listen_s": 21,
+    "sessions": 1
+   },
+   {
+    "uuid": "2fe423fd-39cd-49ff-a07c-6f757c89c3c4",
+    "name": "La 100 Clásicos - Disco Retro Clásicos",
+    "language": "spanish",
+    "country": "AR",
+    "listen_s": 21,
     "sessions": 1
    },
    {
@@ -156,43 +108,11 @@
     "sessions": 1
    },
    {
-    "uuid": "01b15626-3bb8-456f-a386-fb5b00ac555a",
-    "name": "DRUMFUNK.RU",
-    "language": "",
-    "country": "RU",
-    "listen_s": 10,
-    "sessions": 1
-   },
-   {
     "uuid": "56e6dfdd-6128-4a91-b231-8c0128e89e16",
     "name": "Gold FM 94.7",
     "language": "portuguese",
     "country": "BR",
     "listen_s": 10,
-    "sessions": 1
-   },
-   {
-    "uuid": "042d3140-227c-4fac-9387-4903b692d5f2",
-    "name": "RTL",
-    "language": "",
-    "country": "FR",
-    "listen_s": 10,
-    "sessions": 1
-   },
-   {
-    "uuid": "0e2e2f4a-c8aa-11e9-8502-52543be04c81",
-    "name": "Rai Radio Classica Filodiffusione",
-    "language": "italian",
-    "country": "IT",
-    "listen_s": 9,
-    "sessions": 1
-   },
-   {
-    "uuid": "f86e9a4b-71e4-43f5-8d3a-2b57f5162803",
-    "name": "Imagina Radio",
-    "language": "",
-    "country": "ES",
-    "listen_s": 8,
     "sessions": 1
    },
    {
@@ -212,83 +132,11 @@
     "sessions": 1
    },
    {
-    "uuid": "c1792128-4c6a-4fd6-8f16-4115607c0f1b",
-    "name": "Retro-Ko Radio",
-    "language": "english",
-    "country": "JP",
-    "listen_s": 5,
-    "sessions": 1
-   },
-   {
-    "uuid": "ccfd647b-93da-4275-aa8f-0c39f56feac5",
-    "name": "Pop Radio Stockholm",
-    "language": "swedish",
-    "country": "SE",
-    "listen_s": 5,
-    "sessions": 1
-   },
-   {
-    "uuid": "60044cf2-2d50-40e8-a4c6-be956bc3e74a",
-    "name": "Tiaret تيارت",
-    "language": "arabic",
-    "country": "DZ",
-    "listen_s": 4,
-    "sessions": 1
-   },
-   {
     "uuid": "6c3f8321-53fa-4c1b-a96b-ed0637076294",
     "name": "Love FM (Guanajuato) - 101.5 FM - XHVLO-FM - Grupo Audiorama Comunicaciones - Gu",
     "language": "spanish",
     "country": "MX",
     "listen_s": 3,
-    "sessions": 1
-   },
-   {
-    "uuid": "2c8ee373-4f48-4319-b9a2-09208b5fc24c",
-    "name": "Irulegiko Irratia",
-    "language": "basque",
-    "country": "FR",
-    "listen_s": 3,
-    "sessions": 1
-   },
-   {
-    "uuid": "369d45bc-388c-4f12-8fdf-0deb2a2026c6",
-    "name": "Ibiza - Smooth Jazz",
-    "language": "english",
-    "country": "ES",
-    "listen_s": 3,
-    "sessions": 1
-   },
-   {
-    "uuid": "9b3327dc-fdfb-4247-88c4-cd7e609fda78",
-    "name": "Xtra FM (South)",
-    "language": "dutch",
-    "country": "ES",
-    "listen_s": 2,
-    "sessions": 1
-   },
-   {
-    "uuid": "f41406ed-de66-4bad-ae3b-3f524b5ec47e",
-    "name": "Radio 4",
-    "language": "",
-    "country": "FR",
-    "listen_s": 2,
-    "sessions": 1
-   },
-   {
-    "uuid": "fb20771d-d96e-4845-889c-df8c00eaa417",
-    "name": "esRadio Huesca",
-    "language": "castilian",
-    "country": "ES",
-    "listen_s": 2,
-    "sessions": 1
-   },
-   {
-    "uuid": "7d80ec27-c20e-44f7-bc6b-68981f289b5f",
-    "name": "Raduo Proglas",
-    "language": "cesky",
-    "country": "CZ",
-    "listen_s": 1,
     "sessions": 1
    }
   ],
@@ -298,8 +146,8 @@
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 11672,
-    "sessions": 11
+    "listen_s": 11531,
+    "sessions": 10
    },
    {
     "uuid": "c0e6a993-d3c6-4ce9-b411-3bad4ee0801a",
@@ -342,20 +190,12 @@
     "sessions": 5
    },
    {
-    "uuid": "0aaa2f7c-66f3-4ff1-9e5e-8c9f0d12e257",
-    "name": "RT Español",
-    "language": "spanish",
-    "country": "RU",
-    "listen_s": 1856,
-    "sessions": 3
-   },
-   {
     "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
     "name": "Sud Radio",
     "language": "french",
     "country": "FR",
-    "listen_s": 1491,
-    "sessions": 3
+    "listen_s": 1131,
+    "sessions": 2
    },
    {
     "uuid": "4d259d0d-9d4a-4188-9a51-de723257488f",
@@ -382,20 +222,20 @@
     "sessions": 1
    },
    {
+    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
+    "name": "Radio Armisa",
+    "language": "english",
+    "country": "IT",
+    "listen_s": 465,
+    "sessions": 5
+   },
+   {
     "uuid": "99636cd6-fab4-4eb6-988f-5a426ba1e914",
     "name": "Terminal Tranquility",
     "language": "english",
     "country": "US",
     "listen_s": 406,
     "sessions": 1
-   },
-   {
-    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
-    "name": "Radio Armisa",
-    "language": "english",
-    "country": "IT",
-    "listen_s": 356,
-    "sessions": 4
    },
    {
     "uuid": "8c01f241-6fe8-42b1-afd3-d6abf90ec78e",
@@ -426,8 +266,8 @@
     "name": "Christmas FM Non-stop!",
     "language": "italian",
     "country": "FI",
-    "listen_s": 268,
-    "sessions": 11
+    "listen_s": 277,
+    "sessions": 12
    },
    {
     "uuid": "2596606e-b454-11e9-acb2-52543be04c81",
@@ -452,6 +292,14 @@
     "country": "RU",
     "listen_s": 219,
     "sessions": 1
+   },
+   {
+    "uuid": "0aaa2f7c-66f3-4ff1-9e5e-8c9f0d12e257",
+    "name": "RT Español",
+    "language": "spanish",
+    "country": "RU",
+    "listen_s": 192,
+    "sessions": 2
    },
    {
     "uuid": "a24b7e8c-d627-434e-ab61-61ab7b31ccec",
@@ -510,14 +358,6 @@
     "sessions": 1
    },
    {
-    "uuid": "4ce3f3f1-b68e-11e9-acb2-52543be04c81",
-    "name": "ROCKANTENNE Heavy Metal (64 kbps AAC)",
-    "language": "",
-    "country": "DE",
-    "listen_s": 118,
-    "sessions": 1
-   },
-   {
     "uuid": "ca8c736b-8547-46a3-a5ea-b5c729f4dbf4",
     "name": "Free FM Ireland",
     "language": "english",
@@ -534,19 +374,19 @@
     "sessions": 1
    },
    {
+    "uuid": "f2d111e3-d242-446c-9c36-bb0333762c65",
+    "name": "MUŠ",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 95,
+    "sessions": 1
+   },
+   {
     "uuid": "a6c8c797-e8b5-4a82-b5eb-756062a17c90",
     "name": "Zitouna Zitouna FM",
     "language": "arabic",
     "country": "TN",
     "listen_s": 93,
-    "sessions": 1
-   },
-   {
-    "uuid": "15580ab2-1817-11e9-a80b-52543be04c81",
-    "name": "Metal Heart",
-    "language": "",
-    "country": "CZ",
-    "listen_s": 84,
     "sessions": 1
    },
    {
@@ -563,14 +403,6 @@
     "language": "italian",
     "country": "IT",
     "listen_s": 78,
-    "sessions": 1
-   },
-   {
-    "uuid": "c4a4812c-6040-473c-af1b-8151d498cd90",
-    "name": "Садовод",
-    "language": "rus",
-    "country": "RU",
-    "listen_s": 77,
     "sessions": 1
    },
    {
@@ -614,14 +446,6 @@
     "sessions": 1
    },
    {
-    "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
-    "name": "Classic Vinyl HD",
-    "language": "english",
-    "country": "US",
-    "listen_s": 66,
-    "sessions": 5
-   },
-   {
     "uuid": "8d0aec80-3705-4068-b982-866e5a3a3a3b",
     "name": "Radio Onda Cero",
     "language": "spanish",
@@ -636,6 +460,14 @@
     "country": "EE",
     "listen_s": 65,
     "sessions": 1
+   },
+   {
+    "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
+    "name": "Classic Vinyl HD",
+    "language": "english",
+    "country": "US",
+    "listen_s": 63,
+    "sessions": 4
    },
    {
     "uuid": "10f16cf6-bc45-4b67-8f17-9758f249a61a",
@@ -691,6 +523,22 @@
     "language": "french",
     "country": "FR",
     "listen_s": 44,
+    "sessions": 1
+   },
+   {
+    "uuid": "042d3140-227c-4fac-9387-4903b692d5f2",
+    "name": "RTL",
+    "language": "",
+    "country": "FR",
+    "listen_s": 43,
+    "sessions": 2
+   },
+   {
+    "uuid": "4e9a60c7-3c7d-437d-81b0-c1bd148097ce",
+    "name": "香港電台第四台",
+    "language": "chinese",
+    "country": "HK",
+    "listen_s": 43,
     "sessions": 1
    }
   ]

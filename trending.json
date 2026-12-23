@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T21:59:46Z",
+ "generated": "2026-12-23T02:24:21Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -9,22 +9,6 @@
     "language": "spanish",
     "country": "ES",
     "listen_s": 1496,
-    "sessions": 1
-   },
-   {
-    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
-    "name": "Radio Armisa",
-    "language": "english",
-    "country": "IT",
-    "listen_s": 111,
-    "sessions": 2
-   },
-   {
-    "uuid": "f2d111e3-d242-446c-9c36-bb0333762c65",
-    "name": "MUŠ",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 95,
     "sessions": 1
    },
    {
@@ -89,22 +73,6 @@
     "language": "english",
     "country": "AE",
     "listen_s": 32,
-    "sessions": 1
-   },
-   {
-    "uuid": "b01369dd-2147-425e-a7a5-bf52f096f3fa",
-    "name": "Sangeet Radio FM 95.1 AM 1460 Houston, TX, US",
-    "language": "english",
-    "country": "US",
-    "listen_s": 21,
-    "sessions": 1
-   },
-   {
-    "uuid": "2fe423fd-39cd-49ff-a07c-6f757c89c3c4",
-    "name": "La 100 Clásicos - Disco Retro Clásicos",
-    "language": "spanish",
-    "country": "AR",
-    "listen_s": 21,
     "sessions": 1
    },
    {
@@ -200,14 +168,6 @@
     "name": "Radio Sangwari",
     "language": "hindi",
     "country": "IN",
-    "listen_s": 9,
-    "sessions": 1
-   },
-   {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
     "listen_s": 9,
     "sessions": 1
    },
@@ -328,6 +288,14 @@
     "name": "JN FM TAMIL",
     "language": "tamil",
     "country": "IN",
+    "listen_s": 2,
+    "sessions": 1
+   },
+   {
+    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
+    "name": "Radio Armisa",
+    "language": "english",
+    "country": "IT",
     "listen_s": 2,
     "sessions": 1
    },

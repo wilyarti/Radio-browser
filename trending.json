@@ -1,48 +1,8 @@
 {
- "generated": "2026-12-23T02:24:21Z",
+ "generated": "2026-12-23T10:06:45Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
-   {
-    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
-    "name": "Misterio FM",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 1496,
-    "sessions": 1
-   },
-   {
-    "uuid": "14cf2016-7ac7-482c-8573-49ceaf25c277",
-    "name": "九八新聞台",
-    "language": "chinese",
-    "country": "TW",
-    "listen_s": 79,
-    "sessions": 1
-   },
-   {
-    "uuid": "54a66303-6a15-4f61-9557-182374fa351a",
-    "name": "[GTA IV] The Journey [GTARadio.net]",
-    "language": "",
-    "country": "RU",
-    "listen_s": 66,
-    "sessions": 1
-   },
-   {
-    "uuid": "d3e8d3a0-d54e-4ae4-b8dc-45d57ad99074",
-    "name": "Radio 24",
-    "language": "english",
-    "country": "IN",
-    "listen_s": 50,
-    "sessions": 1
-   },
-   {
-    "uuid": "a842fabe-c0a2-48b0-95dd-01cb4949bb50",
-    "name": "Air Dharmapuri",
-    "language": "",
-    "country": "IN",
-    "listen_s": 48,
-    "sessions": 1
-   },
    {
     "uuid": "0db90d9a-4ecc-450c-b8fa-695405b24587",
     "name": "Bollywood 2010's",
@@ -52,67 +12,11 @@
     "sessions": 1
    },
    {
-    "uuid": "2bbdb06a-3796-4bc1-a665-3d345c9416ce",
-    "name": "AIR Alwar",
-    "language": "english",
-    "country": "IN",
-    "listen_s": 44,
-    "sessions": 1
-   },
-   {
-    "uuid": "fd68e3ca-2d7f-4650-a6a1-fca0ff04b23e",
-    "name": "AIR Ujjain",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 34,
-    "sessions": 1
-   },
-   {
-    "uuid": "a1645f8e-e00d-4dcc-8e60-e56220b38f70",
-    "name": "Tinder Radio - Bollywood",
-    "language": "english",
-    "country": "AE",
-    "listen_s": 32,
-    "sessions": 1
-   },
-   {
-    "uuid": "4083ff49-bbd7-40c9-9e7d-50630a0e583d",
-    "name": "HARMAN BEASTS",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 18,
-    "sessions": 1
-   },
-   {
-    "uuid": "481b991b-14f4-4777-b146-1853f19ae7ab",
-    "name": "Radio Sangwari",
-    "language": "",
-    "country": "IN",
-    "listen_s": 16,
-    "sessions": 1
-   },
-   {
-    "uuid": "6e840075-4a36-4a97-8668-cf1773cc943a",
-    "name": "daBaba Radio",
-    "language": "",
-    "country": "IN",
-    "listen_s": 15,
-    "sessions": 1
-   },
-   {
-    "uuid": "0e309df5-eebb-4fed-a5eb-61d0ac70012c",
-    "name": "Sooriyan Fm Sri Lanka",
-    "language": "tamil",
-    "country": "LK",
-    "listen_s": 14,
-    "sessions": 1
-   },
-   {
-    "uuid": "6560f39b-7a31-4f77-abf1-8cb9528c51c0",
-    "name": "Radio Retro Bollywood 90s",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 14,
+    "uuid": "9612035e-0601-11e8-ae97-52543be04c81",
+    "name": "Das Radio der von Neil Young Getöteten",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 30,
     "sessions": 1
    },
    {
@@ -124,51 +28,11 @@
     "sessions": 1
    },
    {
-    "uuid": "a754b1cb-4a13-47ab-9215-10473d5a13c8",
-    "name": "Hum FM 106.2",
-    "language": "english",
-    "country": "PK",
-    "listen_s": 12,
-    "sessions": 1
-   },
-   {
-    "uuid": "b4fa7857-b812-4705-9509-bd6a8d94a919",
-    "name": "Radio Shyamlatal",
-    "language": "",
-    "country": "IN",
-    "listen_s": 11,
-    "sessions": 1
-   },
-   {
-    "uuid": "bb35748f-3cf8-4916-99a1-fa289b6cc7a9",
-    "name": "More FM Canterbury",
-    "language": "",
-    "country": "NZ",
-    "listen_s": 11,
-    "sessions": 1
-   },
-   {
     "uuid": "273c4a22-5a4a-11e8-b0ce-52543be04c81",
     "name": "Fnf.Fm Hindi",
     "language": "hindi",
     "country": "IN",
     "listen_s": 11,
-    "sessions": 1
-   },
-   {
-    "uuid": "7f246352-9727-4f83-bac1-f67c8b827fce",
-    "name": "93.5 jamshedpur",
-    "language": "english",
-    "country": "IN",
-    "listen_s": 10,
-    "sessions": 1
-   },
-   {
-    "uuid": "b236ea2c-035a-4bc0-a659-63b6aae1819c",
-    "name": "Radio Sangwari",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 9,
     "sessions": 1
    },
    {
@@ -180,75 +44,11 @@
     "sessions": 1
    },
    {
-    "uuid": "a6d3e86c-0d17-4dd5-a587-5b30f31fd837",
-    "name": "NHK WORLD RADIO",
-    "language": "chinese",
-    "country": "JP",
-    "listen_s": 8,
-    "sessions": 1
-   },
-   {
-    "uuid": "1e9d4d45-2239-4052-ab6f-e428845329e0",
-    "name": "Shakthi Fm",
-    "language": "tamil",
-    "country": "LK",
-    "listen_s": 8,
-    "sessions": 1
-   },
-   {
-    "uuid": "15d870bb-86aa-4f97-8360-b586f71886d4",
-    "name": "Radio Digital Malayali",
-    "language": "malayalam",
-    "country": "IN",
-    "listen_s": 8,
-    "sessions": 1
-   },
-   {
-    "uuid": "f3bc042d-938c-4e63-97c9-9e4ce8ed20b4",
-    "name": "中廣新聞網",
-    "language": "chinese",
-    "country": "TW",
-    "listen_s": 7,
-    "sessions": 1
-   },
-   {
-    "uuid": "af53a4c2-6fcf-47cf-b771-dbd316a951c2",
-    "name": "All4Masti",
-    "language": "english",
-    "country": "PK",
-    "listen_s": 6,
-    "sessions": 1
-   },
-   {
-    "uuid": "9e0bd5aa-aaab-4b60-87c9-3a6a3cba608d",
-    "name": "Talk | Montez Press Radio",
-    "language": "english",
-    "country": "US",
-    "listen_s": 6,
-    "sessions": 1
-   },
-   {
-    "uuid": "510aeeac-e7a0-41c2-aea2-e572e811ffe7",
-    "name": "Fox News Radio",
-    "language": "english",
-    "country": "US",
-    "listen_s": 5,
-    "sessions": 1
-   },
-   {
-    "uuid": "1b118e06-bec2-404e-88e7-a5927cb6a4fc",
-    "name": "AIR Kolhapur",
-    "language": "english",
-    "country": "IN",
-    "listen_s": 5,
-    "sessions": 1
-   },
-   {
-    "uuid": "30d29cc7-d18a-4064-a840-4cea28d8259e",
-    "name": "RedFlow",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 5,
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 4,
     "sessions": 1
    },
    {
@@ -260,51 +60,11 @@
     "sessions": 1
    },
    {
-    "uuid": "64c906b5-83db-453e-bfcf-b7b35b6c98c2",
-    "name": "Radio Indigo 91.9 FM in Panaji/Bangalore",
-    "language": "",
-    "country": "IN",
-    "listen_s": 4,
-    "sessions": 1
-   },
-   {
-    "uuid": "47bd7147-2726-4183-837c-07e4fc7f43eb",
-    "name": "Radio Gyansthali 89.6 FM",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 4,
-    "sessions": 1
-   },
-   {
-    "uuid": "3bd6f9ec-b35c-498d-85fc-6368c811029f",
-    "name": "AIR Raagam",
-    "language": "",
-    "country": "IN",
-    "listen_s": 3,
-    "sessions": 1
-   },
-   {
-    "uuid": "377b4fec-5890-4144-bdb1-c909a30c2415",
-    "name": "JN FM TAMIL",
-    "language": "tamil",
-    "country": "IN",
-    "listen_s": 2,
-    "sessions": 1
-   },
-   {
     "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
     "name": "Radio Armisa",
     "language": "english",
     "country": "IT",
-    "listen_s": 2,
-    "sessions": 1
-   },
-   {
-    "uuid": "d377fdb9-9136-47de-a1f4-6b02a1bc7f72",
-    "name": "Radio 357",
-    "language": "polish",
-    "country": "PL",
-    "listen_s": 1,
+    "listen_s": 3,
     "sessions": 1
    }
   ],
@@ -314,8 +74,8 @@
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 12852,
-    "sessions": 10
+    "listen_s": 12844,
+    "sessions": 9
    },
    {
     "uuid": "c0e6a993-d3c6-4ce9-b411-3bad4ee0801a",
@@ -350,14 +110,6 @@
     "sessions": 5
    },
    {
-    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
-    "name": "Sud Radio",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 1131,
-    "sessions": 2
-   },
-   {
     "uuid": "6703d74f-c6f7-486a-82a6-dd9c760f6752",
     "name": "DrGnu - Soft Rock",
     "language": "english",
@@ -370,8 +122,8 @@
     "name": "Radio Armisa",
     "language": "english",
     "country": "IT",
-    "listen_s": 418,
-    "sessions": 5
+    "listen_s": 420,
+    "sessions": 6
    },
    {
     "uuid": "99636cd6-fab4-4eb6-988f-5a426ba1e914",
@@ -388,6 +140,14 @@
     "country": "TR",
     "listen_s": 341,
     "sessions": 4
+   },
+   {
+    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
+    "name": "Sud Radio",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 335,
+    "sessions": 2
    },
    {
     "uuid": "93ec5cfb-80c8-471e-b01e-fe31a6c23fa8",
@@ -410,16 +170,8 @@
     "name": "Christmas FM Non-stop!",
     "language": "italian",
     "country": "FI",
-    "listen_s": 273,
-    "sessions": 11
-   },
-   {
-    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
-    "name": "ГУСЬ.Фонк",
-    "language": "",
-    "country": "RU",
-    "listen_s": 261,
-    "sessions": 2
+    "listen_s": 277,
+    "sessions": 12
    },
    {
     "uuid": "2596606e-b454-11e9-acb2-52543be04c81",
@@ -428,6 +180,14 @@
     "country": "FR",
     "listen_s": 259,
     "sessions": 2
+   },
+   {
+    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
+    "name": "ГУСЬ.Фонк",
+    "language": "",
+    "country": "RU",
+    "listen_s": 248,
+    "sessions": 1
    },
    {
     "uuid": "fb325f39-3ec5-449f-87ed-c139bdaf1408",
@@ -475,14 +235,6 @@
     "language": "english",
     "country": "NZ",
     "listen_s": 129,
-    "sessions": 1
-   },
-   {
-    "uuid": "0aaa2f7c-66f3-4ff1-9e5e-8c9f0d12e257",
-    "name": "RT Español",
-    "language": "spanish",
-    "country": "RU",
-    "listen_s": 123,
     "sessions": 1
    },
    {
@@ -706,6 +458,14 @@
     "name": "AIR Alwar",
     "language": "english",
     "country": "IN",
+    "listen_s": 44,
+    "sessions": 1
+   },
+   {
+    "uuid": "12e68964-5928-4623-b82e-4bf9a4963780",
+    "name": "RMC Info Talk Sport",
+    "language": "french",
+    "country": "FR",
     "listen_s": 44,
     "sessions": 1
    }

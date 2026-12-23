@@ -1,14 +1,14 @@
 {
- "generated": "2026-12-23T10:06:45Z",
+ "generated": "2026-12-23T17:21:05Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
    {
-    "uuid": "0db90d9a-4ecc-450c-b8fa-695405b24587",
-    "name": "Bollywood 2010's",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 47,
+    "uuid": "17e85b1e-1eaf-465e-8753-4178e605f7b9",
+    "name": "Arab Mix 256",
+    "language": "",
+    "country": "EG",
+    "listen_s": 33,
     "sessions": 1
    },
    {
@@ -20,26 +20,18 @@
     "sessions": 1
    },
    {
-    "uuid": "93827f24-837c-4e10-8069-4ca006d0c77c",
-    "name": "Hits Of Mohammed Rafi",
-    "language": "english",
-    "country": "IN",
-    "listen_s": 13,
+    "uuid": "b98c8ab0-5378-4a4f-806b-fc58589f6366",
+    "name": "Rádio Sertaneja Raiz",
+    "language": "portuguese",
+    "country": "BR",
+    "listen_s": 28,
     "sessions": 1
    },
    {
-    "uuid": "273c4a22-5a4a-11e8-b0ce-52543be04c81",
-    "name": "Fnf.Fm Hindi",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 11,
-    "sessions": 1
-   },
-   {
-    "uuid": "8e30841f-01e0-4e5a-90a7-fd629f26beb5",
-    "name": "Pew Hits Desi",
-    "language": "english",
-    "country": "IN",
+    "uuid": "008d16b7-82ad-4ce8-a794-72beaa2579fa",
+    "name": "Loca FM Urban",
+    "language": "spanish",
+    "country": "ES",
     "listen_s": 9,
     "sessions": 1
    },
@@ -52,11 +44,11 @@
     "sessions": 1
    },
    {
-    "uuid": "6124c9b3-024c-4650-9c68-a5de9a7d89eb",
-    "name": "Hits Of Lata Mangeshkar",
+    "uuid": "ec8d887e-cc66-4b8b-8ba8-aafba1d478e1",
+    "name": "Intamixx Radio",
     "language": "english",
-    "country": "IN",
-    "listen_s": 4,
+    "country": "GB",
+    "listen_s": 3,
     "sessions": 1
    },
    {
@@ -66,17 +58,25 @@
     "country": "IT",
     "listen_s": 3,
     "sessions": 1
+   },
+   {
+    "uuid": "eb5436ae-dcad-4544-b99a-1013ab309b2a",
+    "name": "SUARA SALIRA",
+    "language": "english",
+    "country": "ID",
+    "listen_s": 2,
+    "sessions": 1
+   },
+   {
+    "uuid": "8dad4ff4-2ae8-4fba-b379-c964f6ae9f4a",
+    "name": "Arab Mix FM",
+    "language": "",
+    "country": "EG",
+    "listen_s": 1,
+    "sessions": 1
    }
   ],
   "7d": [
-   {
-    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
-    "name": "Misterio FM",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 12844,
-    "sessions": 9
-   },
    {
     "uuid": "c0e6a993-d3c6-4ce9-b411-3bad4ee0801a",
     "name": "ABC Radio Western Queensland",
@@ -84,6 +84,14 @@
     "country": "AU",
     "listen_s": 8450,
     "sessions": 3
+   },
+   {
+    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
+    "name": "Misterio FM",
+    "language": "spanish",
+    "country": "ES",
+    "listen_s": 4301,
+    "sessions": 8
    },
    {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
@@ -142,19 +150,19 @@
     "sessions": 4
    },
    {
-    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
-    "name": "Sud Radio",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 335,
-    "sessions": 2
-   },
-   {
     "uuid": "93ec5cfb-80c8-471e-b01e-fe31a6c23fa8",
     "name": "RADIO REEPERBAHN 90er",
     "language": "german",
     "country": "DE",
     "listen_s": 330,
+    "sessions": 1
+   },
+   {
+    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
+    "name": "Sud Radio",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 328,
     "sessions": 1
    },
    {

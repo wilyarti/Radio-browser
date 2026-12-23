@@ -1,8 +1,32 @@
 {
- "generated": "2026-12-23T17:21:05Z",
+ "generated": "2026-12-23T22:59:34Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
+   {
+    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
+    "name": "Misterio FM",
+    "language": "spanish",
+    "country": "ES",
+    "listen_s": 788,
+    "sessions": 1
+   },
+   {
+    "uuid": "63cbc103-1cff-4acd-98a8-b15ecb807dbc",
+    "name": "Bere Island Community Radio",
+    "language": "",
+    "country": "GB",
+    "listen_s": 150,
+    "sessions": 1
+   },
+   {
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 99,
+    "sessions": 2
+   },
    {
     "uuid": "17e85b1e-1eaf-465e-8753-4178e605f7b9",
     "name": "Arab Mix 256",
@@ -33,14 +57,6 @@
     "language": "spanish",
     "country": "ES",
     "listen_s": 9,
-    "sessions": 1
-   },
-   {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 4,
     "sessions": 1
    },
    {
@@ -90,7 +106,7 @@
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 4301,
+    "listen_s": 5087,
     "sessions": 8
    },
    {
@@ -142,6 +158,14 @@
     "sessions": 1
    },
    {
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 372,
+    "sessions": 13
+   },
+   {
     "uuid": "8c01f241-6fe8-42b1-afd3-d6abf90ec78e",
     "name": "Ankara Havalari",
     "language": "",
@@ -158,28 +182,12 @@
     "sessions": 1
    },
    {
-    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
-    "name": "Sud Radio",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 328,
-    "sessions": 1
-   },
-   {
     "uuid": "101c0368-d755-462b-805d-f226d2e8f2be",
     "name": "Fm Christmas classics",
     "language": "",
     "country": "AS",
     "listen_s": 300,
     "sessions": 1
-   },
-   {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 277,
-    "sessions": 12
    },
    {
     "uuid": "2596606e-b454-11e9-acb2-52543be04c81",
@@ -219,6 +227,14 @@
     "language": "spanish",
     "country": "PE",
     "listen_s": 151,
+    "sessions": 1
+   },
+   {
+    "uuid": "63cbc103-1cff-4acd-98a8-b15ecb807dbc",
+    "name": "Bere Island Community Radio",
+    "language": "",
+    "country": "GB",
+    "listen_s": 150,
     "sessions": 1
    },
    {
@@ -414,14 +430,6 @@
     "sessions": 1
    },
    {
-    "uuid": "56b9da5d-3f0d-49d4-8a41-4d4885c887e5",
-    "name": "W RADIO 1000 (Tapachula) - 1000 AM - XETAC-AM - Grupo Radio Cañón - Tapachula, C",
-    "language": "spanish",
-    "country": "MX",
-    "listen_s": 58,
-    "sessions": 1
-   },
-   {
     "uuid": "fd68e3ca-2d7f-4650-a6a1-fca0ff04b23e",
     "name": "AIR Ujjain",
     "language": "hindi",
@@ -476,6 +484,14 @@
     "country": "FR",
     "listen_s": 44,
     "sessions": 1
+   },
+   {
+    "uuid": "042d3140-227c-4fac-9387-4903b692d5f2",
+    "name": "RTL",
+    "language": "",
+    "country": "FR",
+    "listen_s": 43,
+    "sessions": 2
    }
   ]
  }

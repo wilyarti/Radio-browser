@@ -1,16 +1,8 @@
 {
- "generated": "2026-12-24T18:46:33Z",
+ "generated": "2026-12-24T23:28:26Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
-   {
-    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
-    "name": "Misterio FM",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 1820,
-    "sessions": 1
-   },
    {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
     "name": "Sunshine Live - Drum 'N' Bass",
@@ -60,14 +52,6 @@
     "sessions": 1
    },
    {
-    "uuid": "63cbc103-1cff-4acd-98a8-b15ecb807dbc",
-    "name": "Bere Island Community Radio",
-    "language": "",
-    "country": "GB",
-    "listen_s": 150,
-    "sessions": 1
-   },
-   {
     "uuid": "186552af-3059-11e9-8f31-52543be04c81",
     "name": "Mehr neue Musik",
     "language": "german",
@@ -81,14 +65,6 @@
     "language": "russian",
     "country": "RU",
     "listen_s": 113,
-    "sessions": 1
-   },
-   {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 95,
     "sessions": 1
    },
    {
@@ -113,6 +89,14 @@
     "language": "english",
     "country": "AU",
     "listen_s": 13,
+    "sessions": 1
+   },
+   {
+    "uuid": "9ed7e1a6-f2be-48a8-b64f-1cd66f336b89",
+    "name": "Radio RFM (Rundfunk Meissner e.V.)",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 9,
     "sessions": 1
    },
    {
@@ -214,20 +198,20 @@
     "sessions": 5
    },
    {
-    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
-    "name": "Sunshine Live - Drum 'N' Bass",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 3702,
-    "sessions": 7
-   },
-   {
     "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
     "name": "Always ELVIS Radio",
     "language": "",
     "country": "DK",
     "listen_s": 2943,
     "sessions": 4
+   },
+   {
+    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
+    "name": "Sunshine Live - Drum 'N' Bass",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 2856,
+    "sessions": 6
    },
    {
     "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
@@ -518,14 +502,6 @@
     "sessions": 1
    },
    {
-    "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
-    "name": "Русское Радио",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 38,
-    "sessions": 1
-   },
-   {
     "uuid": "e1e7dafd-ba26-4e65-80fb-05da616174ea",
     "name": "Onda De Libertad Radio | Contenido de liberación",
     "language": "english",
@@ -596,6 +572,14 @@
     "country": "NL",
     "listen_s": 30,
     "sessions": 2
+   },
+   {
+    "uuid": "499f6465-ca83-4ad4-a4cd-18d625281651",
+    "name": "Remember the music FM 96.6",
+    "language": "catalan",
+    "country": "ES",
+    "listen_s": 29,
+    "sessions": 1
    }
   ]
  }

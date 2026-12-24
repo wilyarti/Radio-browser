@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T03:18:03Z",
+ "generated": "2026-12-24T11:30:31Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -56,8 +56,8 @@
     "name": "Christmas FM Non-stop!",
     "language": "italian",
     "country": "FI",
-    "listen_s": 99,
-    "sessions": 2
+    "listen_s": 95,
+    "sessions": 1
    },
    {
     "uuid": "17e85b1e-1eaf-465e-8753-4178e605f7b9",
@@ -65,14 +65,6 @@
     "language": "",
     "country": "EG",
     "listen_s": 33,
-    "sessions": 1
-   },
-   {
-    "uuid": "9612035e-0601-11e8-ae97-52543be04c81",
-    "name": "Das Radio der von Neil Young Getöteten",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 30,
     "sessions": 1
    },
    {
@@ -148,14 +140,6 @@
     "sessions": 1
    },
    {
-    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
-    "name": "Radio Armisa",
-    "language": "english",
-    "country": "IT",
-    "listen_s": 3,
-    "sessions": 1
-   },
-   {
     "uuid": "eb5436ae-dcad-4544-b99a-1013ab309b2a",
     "name": "SUARA SALIRA",
     "language": "english",
@@ -186,16 +170,16 @@
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 5330,
-    "sessions": 6
+    "listen_s": 5328,
+    "sessions": 5
    },
    {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 3791,
-    "sessions": 8
+    "listen_s": 3702,
+    "sessions": 7
    },
    {
     "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
@@ -246,14 +230,6 @@
     "sessions": 1
    },
    {
-    "uuid": "2596606e-b454-11e9-acb2-52543be04c81",
-    "name": "Radio 17bis",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 259,
-    "sessions": 2
-   },
-   {
     "uuid": "09902861-999f-4a6e-915b-3692401aee84",
     "name": "Radio Record Trancehouse",
     "language": "",
@@ -274,8 +250,8 @@
     "name": "Christmas FM Non-stop!",
     "language": "italian",
     "country": "FI",
-    "listen_s": 198,
-    "sessions": 11
+    "listen_s": 171,
+    "sessions": 8
    },
    {
     "uuid": "a24b7e8c-d627-434e-ab61-61ab7b31ccec",
@@ -350,14 +326,6 @@
     "sessions": 1
    },
    {
-    "uuid": "8c01f241-6fe8-42b1-afd3-d6abf90ec78e",
-    "name": "Ankara Havalari",
-    "language": "",
-    "country": "TR",
-    "listen_s": 100,
-    "sessions": 2
-   },
-   {
     "uuid": "f2d111e3-d242-446c-9c36-bb0333762c65",
     "name": "MUŠ",
     "language": "russian",
@@ -420,14 +388,6 @@
     "country": "IT",
     "listen_s": 78,
     "sessions": 1
-   },
-   {
-    "uuid": "6e840075-4a36-4a97-8668-cf1773cc943a",
-    "name": "daBaba Radio",
-    "language": "",
-    "country": "IN",
-    "listen_s": 74,
-    "sessions": 2
    },
    {
     "uuid": "94ae6956-266c-457e-aad1-43c56f4cea8a",
@@ -502,22 +462,6 @@
     "sessions": 1
    },
    {
-    "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
-    "name": "Classic Vinyl HD",
-    "language": "english",
-    "country": "US",
-    "listen_s": 47,
-    "sessions": 3
-   },
-   {
-    "uuid": "b236ea2c-035a-4bc0-a659-63b6aae1819c",
-    "name": "Radio Sangwari",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 47,
-    "sessions": 3
-   },
-   {
     "uuid": "2bbdb06a-3796-4bc1-a665-3d345c9416ce",
     "name": "AIR Alwar",
     "language": "english",
@@ -572,6 +516,46 @@
     "country": "NZ",
     "listen_s": 40,
     "sessions": 1
+   },
+   {
+    "uuid": "9ec200d6-537f-4346-bf46-13076a21ebb2",
+    "name": "LA BUENA ONDA 101.9 (GDL) - 101.9 FM - XEAD-FM - Grupo Unidifusión - Guadalajara",
+    "language": "spanish",
+    "country": "MX",
+    "listen_s": 39,
+    "sessions": 1
+   },
+   {
+    "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
+    "name": "Русское Радио",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 38,
+    "sessions": 1
+   },
+   {
+    "uuid": "e1e7dafd-ba26-4e65-80fb-05da616174ea",
+    "name": "Onda De Libertad Radio | Contenido de liberación",
+    "language": "english",
+    "country": "PE",
+    "listen_s": 37,
+    "sessions": 1
+   },
+   {
+    "uuid": "adca3071-8636-4114-a18e-2d458054ed58",
+    "name": "Historyradio.org low bandwidth",
+    "language": "english",
+    "country": "DK",
+    "listen_s": 35,
+    "sessions": 3
+   },
+   {
+    "uuid": "6560f39b-7a31-4f77-abf1-8cb9528c51c0",
+    "name": "Radio Retro Bollywood 90s",
+    "language": "hindi",
+    "country": "IN",
+    "listen_s": 35,
+    "sessions": 2
    }
   ]
  }

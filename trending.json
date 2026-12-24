@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T11:30:31Z",
+ "generated": "2026-12-24T18:46:33Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -17,6 +17,30 @@
     "language": "german",
     "country": "DE",
     "listen_s": 790,
+    "sessions": 1
+   },
+   {
+    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
+    "name": "Always ELVIS Radio",
+    "language": "",
+    "country": "DK",
+    "listen_s": 694,
+    "sessions": 1
+   },
+   {
+    "uuid": "1dac630c-3225-49a7-91ba-49cc07ec479c",
+    "name": "Ole Land Radio",
+    "language": "english",
+    "country": "DE",
+    "listen_s": 481,
+    "sessions": 1
+   },
+   {
+    "uuid": "fc26ad0b-b957-4747-8f74-eae753fd0a1f",
+    "name": "ABC triple j (QLD)",
+    "language": "english",
+    "country": "AU",
+    "listen_s": 362,
     "sessions": 1
    },
    {
@@ -44,6 +68,14 @@
     "sessions": 1
    },
    {
+    "uuid": "186552af-3059-11e9-8f31-52543be04c81",
+    "name": "Mehr neue Musik",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 146,
+    "sessions": 1
+   },
+   {
     "uuid": "e23a948f-b571-49be-85a2-4f6df822fc00",
     "name": "Европа плюс",
     "language": "russian",
@@ -60,19 +92,19 @@
     "sessions": 1
    },
    {
-    "uuid": "17e85b1e-1eaf-465e-8753-4178e605f7b9",
-    "name": "Arab Mix 256",
+    "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
+    "name": "Always Elvis Radio",
     "language": "",
-    "country": "EG",
-    "listen_s": 33,
+    "country": "DK",
+    "listen_s": 26,
     "sessions": 1
    },
    {
-    "uuid": "b98c8ab0-5378-4a4f-806b-fc58589f6366",
-    "name": "Rádio Sertaneja Raiz",
-    "language": "portuguese",
-    "country": "BR",
-    "listen_s": 28,
+    "uuid": "de832983-1d56-47f0-9922-9043af95488c",
+    "name": "WDR 4 Aachen",
+    "language": "",
+    "country": "DE",
+    "listen_s": 25,
     "sessions": 1
    },
    {
@@ -84,18 +116,18 @@
     "sessions": 1
    },
    {
-    "uuid": "008d16b7-82ad-4ce8-a794-72beaa2579fa",
-    "name": "Loca FM Urban",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 9,
-    "sessions": 1
-   },
-   {
     "uuid": "af55bae9-259a-11e9-a80b-52543be04c81",
     "name": "Bassdrive AAC 56k",
     "language": "english",
     "country": "US",
+    "listen_s": 8,
+    "sessions": 1
+   },
+   {
+    "uuid": "b6d9d575-a403-405a-a2f2-fab578880650",
+    "name": "Samo MK",
+    "language": "macedonian",
+    "country": "MK",
     "listen_s": 8,
     "sessions": 1
    },
@@ -124,10 +156,18 @@
     "sessions": 1
    },
    {
-    "uuid": "ec8d887e-cc66-4b8b-8ba8-aafba1d478e1",
-    "name": "Intamixx Radio",
-    "language": "english",
-    "country": "GB",
+    "uuid": "bf4db8ca-45a8-4dad-885e-dba0ee25630e",
+    "name": "Equinoxe, La Radio Découverte",
+    "language": "french",
+    "country": "BE",
+    "listen_s": 4,
+    "sessions": 1
+   },
+   {
+    "uuid": "d148c67d-49cb-4780-a440-d1c1ec24e917",
+    "name": "Δέλτα Αλεξανδρούπολη",
+    "language": "greek",
+    "country": "GR",
     "listen_s": 3,
     "sessions": 1
    },
@@ -140,18 +180,18 @@
     "sessions": 1
    },
    {
-    "uuid": "eb5436ae-dcad-4544-b99a-1013ab309b2a",
-    "name": "SUARA SALIRA",
-    "language": "english",
-    "country": "ID",
+    "uuid": "adfe382c-5d49-49a4-8b57-670d3b883e3b",
+    "name": "Αντέννα Δυτικής Κρήτης",
+    "language": "greek",
+    "country": "GR",
     "listen_s": 2,
     "sessions": 1
    },
    {
-    "uuid": "8dad4ff4-2ae8-4fba-b379-c964f6ae9f4a",
-    "name": "Arab Mix FM",
-    "language": "",
-    "country": "EG",
+    "uuid": "6bf9b1c3-e55e-43f1-811b-987c36e1008b",
+    "name": "Alpha Καστοριά",
+    "language": "greek",
+    "country": "GR",
     "listen_s": 1,
     "sessions": 1
    }
@@ -186,7 +226,7 @@
     "name": "Always ELVIS Radio",
     "language": "",
     "country": "DK",
-    "listen_s": 2376,
+    "listen_s": 2943,
     "sessions": 4
    },
    {
@@ -194,7 +234,7 @@
     "name": "Always Elvis Radio",
     "language": "",
     "country": "DK",
-    "listen_s": 1929,
+    "listen_s": 1591,
     "sessions": 5
    },
    {
@@ -204,6 +244,14 @@
     "country": "RU",
     "listen_s": 546,
     "sessions": 2
+   },
+   {
+    "uuid": "1dac630c-3225-49a7-91ba-49cc07ec479c",
+    "name": "Ole Land Radio",
+    "language": "english",
+    "country": "DE",
+    "listen_s": 481,
+    "sessions": 1
    },
    {
     "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
@@ -219,6 +267,14 @@
     "language": "english",
     "country": "US",
     "listen_s": 406,
+    "sessions": 1
+   },
+   {
+    "uuid": "fc26ad0b-b957-4747-8f74-eae753fd0a1f",
+    "name": "ABC triple j (QLD)",
+    "language": "english",
+    "country": "AU",
+    "listen_s": 362,
     "sessions": 1
    },
    {
@@ -246,14 +302,6 @@
     "sessions": 1
    },
    {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 171,
-    "sessions": 8
-   },
-   {
     "uuid": "a24b7e8c-d627-434e-ab61-61ab7b31ccec",
     "name": "La Kalle 96.1",
     "language": "spanish",
@@ -270,11 +318,19 @@
     "sessions": 1
    },
    {
-    "uuid": "2907c326-9572-4de5-ac9b-b71c3e22a942",
-    "name": "ZOE.radio",
-    "language": "dutch",
-    "country": "BE",
-    "listen_s": 141,
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 149,
+    "sessions": 7
+   },
+   {
+    "uuid": "186552af-3059-11e9-8f31-52543be04c81",
+    "name": "Mehr neue Musik",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 146,
     "sessions": 1
    },
    {
@@ -299,14 +355,6 @@
     "language": "spanish",
     "country": "PE",
     "listen_s": 120,
-    "sessions": 1
-   },
-   {
-    "uuid": "ca8c736b-8547-46a3-a5ea-b5c729f4dbf4",
-    "name": "Free FM Ireland",
-    "language": "english",
-    "country": "IE",
-    "listen_s": 116,
     "sessions": 1
    },
    {
@@ -342,14 +390,6 @@
     "sessions": 1
    },
    {
-    "uuid": "d3e8d3a0-d54e-4ae4-b8dc-45d57ad99074",
-    "name": "Radio 24",
-    "language": "english",
-    "country": "IN",
-    "listen_s": 83,
-    "sessions": 3
-   },
-   {
     "uuid": "0db90d9a-4ecc-450c-b8fa-695405b24587",
     "name": "Bollywood 2010's",
     "language": "hindi",
@@ -364,14 +404,6 @@
     "country": "IN",
     "listen_s": 82,
     "sessions": 3
-   },
-   {
-    "uuid": "b2ad284d-bef1-4f68-8bbd-14195092ea5f",
-    "name": "Greatest Hits Radio 60s",
-    "language": "english",
-    "country": "GB",
-    "listen_s": 80,
-    "sessions": 1
    },
    {
     "uuid": "14cf2016-7ac7-482c-8573-49ceaf25c277",
@@ -406,6 +438,14 @@
     "sessions": 1
    },
    {
+    "uuid": "d3e8d3a0-d54e-4ae4-b8dc-45d57ad99074",
+    "name": "Radio 24",
+    "language": "english",
+    "country": "IN",
+    "listen_s": 66,
+    "sessions": 2
+   },
+   {
     "uuid": "54a66303-6a15-4f61-9557-182374fa351a",
     "name": "[GTA IV] The Journey [GTARadio.net]",
     "language": "",
@@ -420,22 +460,6 @@
     "country": "PE",
     "listen_s": 65,
     "sessions": 1
-   },
-   {
-    "uuid": "91ff5c64-9080-4976-b506-aee6c755a94a",
-    "name": "Star FM Eesti",
-    "language": "estonia",
-    "country": "EE",
-    "listen_s": 65,
-    "sessions": 1
-   },
-   {
-    "uuid": "fd68e3ca-2d7f-4650-a6a1-fca0ff04b23e",
-    "name": "AIR Ujjain",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 56,
-    "sessions": 2
    },
    {
     "uuid": "76efd4c4-b0f0-4cdf-b280-4e85bfd5945d",
@@ -468,38 +492,6 @@
     "country": "IN",
     "listen_s": 44,
     "sessions": 1
-   },
-   {
-    "uuid": "12e68964-5928-4623-b82e-4bf9a4963780",
-    "name": "RMC Info Talk Sport",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 44,
-    "sessions": 1
-   },
-   {
-    "uuid": "4e9a60c7-3c7d-437d-81b0-c1bd148097ce",
-    "name": "香港電台第四台",
-    "language": "chinese",
-    "country": "HK",
-    "listen_s": 43,
-    "sessions": 1
-   },
-   {
-    "uuid": "37980c08-4c94-4cc6-92b0-bf5d31dde421",
-    "name": "За!Радио (Мелитополь)",
-    "language": "rus",
-    "country": "RU",
-    "listen_s": 42,
-    "sessions": 1
-   },
-   {
-    "uuid": "c3ccfb01-d0e4-41e0-af53-2ce1f02a568c",
-    "name": "Radio linea de refugio",
-    "language": "spanish",
-    "country": "NI",
-    "listen_s": 41,
-    "sessions": 2
    },
    {
     "uuid": "0d468016-910f-497f-b75e-26aed21086e9",
@@ -542,19 +534,67 @@
     "sessions": 1
    },
    {
-    "uuid": "adca3071-8636-4114-a18e-2d458054ed58",
-    "name": "Historyradio.org low bandwidth",
-    "language": "english",
-    "country": "DK",
-    "listen_s": 35,
-    "sessions": 3
-   },
-   {
     "uuid": "6560f39b-7a31-4f77-abf1-8cb9528c51c0",
     "name": "Radio Retro Bollywood 90s",
     "language": "hindi",
     "country": "IN",
     "listen_s": 35,
+    "sessions": 2
+   },
+   {
+    "uuid": "cd64055f-fb08-49ca-803a-e2163aa03522",
+    "name": "WGHQ-AM 920/W223CR 92.5 FM Kingston, NY",
+    "language": "english",
+    "country": "US",
+    "listen_s": 35,
+    "sessions": 1
+   },
+   {
+    "uuid": "fd68e3ca-2d7f-4650-a6a1-fca0ff04b23e",
+    "name": "AIR Ujjain",
+    "language": "hindi",
+    "country": "IN",
+    "listen_s": 34,
+    "sessions": 1
+   },
+   {
+    "uuid": "17e85b1e-1eaf-465e-8753-4178e605f7b9",
+    "name": "Arab Mix 256",
+    "language": "",
+    "country": "EG",
+    "listen_s": 33,
+    "sessions": 1
+   },
+   {
+    "uuid": "a1645f8e-e00d-4dcc-8e60-e56220b38f70",
+    "name": "Tinder Radio - Bollywood",
+    "language": "english",
+    "country": "AE",
+    "listen_s": 32,
+    "sessions": 1
+   },
+   {
+    "uuid": "cd917b43-a65d-4f09-a08f-699284125550",
+    "name": "Radio Moda 97.3 FM",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 32,
+    "sessions": 1
+   },
+   {
+    "uuid": "9612035e-0601-11e8-ae97-52543be04c81",
+    "name": "Das Radio der von Neil Young Getöteten",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 30,
+    "sessions": 1
+   },
+   {
+    "uuid": "bd561f63-26fa-4bd1-b986-aa5025d7870b",
+    "name": "Christmas Hits Radio NL",
+    "language": "dutch",
+    "country": "NL",
+    "listen_s": 30,
     "sessions": 2
    }
   ]

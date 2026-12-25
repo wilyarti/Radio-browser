@@ -1,54 +1,14 @@
 {
- "generated": "2026-12-25T13:51:24Z",
+ "generated": "2026-12-25T19:51:55Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
-   {
-    "uuid": "1dac630c-3225-49a7-91ba-49cc07ec479c",
-    "name": "Ole Land Radio",
-    "language": "english",
-    "country": "DE",
-    "listen_s": 481,
-    "sessions": 1
-   },
-   {
-    "uuid": "fc26ad0b-b957-4747-8f74-eae753fd0a1f",
-    "name": "ABC triple j (QLD)",
-    "language": "english",
-    "country": "AU",
-    "listen_s": 362,
-    "sessions": 1
-   },
-   {
-    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
-    "name": "Always ELVIS Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 284,
-    "sessions": 1
-   },
-   {
-    "uuid": "186552af-3059-11e9-8f31-52543be04c81",
-    "name": "Mehr neue Musik",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 146,
-    "sessions": 1
-   },
    {
     "uuid": "b7bef3bc-9fa3-4a3f-a86a-46720a6bfe0f",
     "name": "herrlichkeit-fuer-christus",
     "language": "german",
     "country": "DE",
     "listen_s": 126,
-    "sessions": 1
-   },
-   {
-    "uuid": "de832983-1d56-47f0-9922-9043af95488c",
-    "name": "WDR 4 Aachen",
-    "language": "",
-    "country": "DE",
-    "listen_s": 25,
     "sessions": 1
    },
    {
@@ -86,28 +46,28 @@
     "sessions": 5
    },
    {
-    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
-    "name": "Always ELVIS Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 2943,
-    "sessions": 4
-   },
-   {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 2855,
+    "listen_s": 2856,
     "sessions": 6
+   },
+   {
+    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
+    "name": "Always ELVIS Radio",
+    "language": "",
+    "country": "DK",
+    "listen_s": 1855,
+    "sessions": 3
    },
    {
     "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
     "name": "Always Elvis Radio",
     "language": "",
     "country": "DK",
-    "listen_s": 1591,
-    "sessions": 5
+    "listen_s": 1290,
+    "sessions": 4
    },
    {
     "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
@@ -150,14 +110,6 @@
     "sessions": 1
    },
    {
-    "uuid": "93ec5cfb-80c8-471e-b01e-fe31a6c23fa8",
-    "name": "RADIO REEPERBAHN 90er",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 330,
-    "sessions": 1
-   },
-   {
     "uuid": "09902861-999f-4a6e-915b-3692401aee84",
     "name": "Radio Record Trancehouse",
     "language": "",
@@ -194,8 +146,8 @@
     "name": "Christmas FM Non-stop!",
     "language": "italian",
     "country": "FI",
-    "listen_s": 149,
-    "sessions": 7
+    "listen_s": 147,
+    "sessions": 6
    },
    {
     "uuid": "186552af-3059-11e9-8f31-52543be04c81",
@@ -299,14 +251,6 @@
     "language": "italian",
     "country": "IT",
     "listen_s": 78,
-    "sessions": 1
-   },
-   {
-    "uuid": "94ae6956-266c-457e-aad1-43c56f4cea8a",
-    "name": "Yle Radio Suomi Kajaani",
-    "language": "finnish",
-    "country": "FI",
-    "listen_s": 73,
     "sessions": 1
    },
    {
@@ -468,6 +412,22 @@
     "country": "NL",
     "listen_s": 30,
     "sessions": 2
+   },
+   {
+    "uuid": "499f6465-ca83-4ad4-a4cd-18d625281651",
+    "name": "Remember the music FM 96.6",
+    "language": "catalan",
+    "country": "ES",
+    "listen_s": 29,
+    "sessions": 1
+   },
+   {
+    "uuid": "b98c8ab0-5378-4a4f-806b-fc58589f6366",
+    "name": "Rádio Sertaneja Raiz",
+    "language": "portuguese",
+    "country": "BR",
+    "listen_s": 28,
+    "sessions": 1
    }
   ]
  }

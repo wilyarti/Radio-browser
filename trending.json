@@ -1,16 +1,8 @@
 {
- "generated": "2026-12-24T23:28:26Z",
+ "generated": "2026-12-25T06:05:16Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
-   {
-    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
-    "name": "Sunshine Live - Drum 'N' Bass",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 790,
-    "sessions": 1
-   },
    {
     "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
     "name": "Always ELVIS Radio",
@@ -36,35 +28,11 @@
     "sessions": 1
    },
    {
-    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
-    "name": "ГУСЬ.Фонк",
-    "language": "",
-    "country": "RU",
-    "listen_s": 298,
-    "sessions": 1
-   },
-   {
-    "uuid": "a3cfc26f-09ec-405b-b2ba-76354cc5f912",
-    "name": "Phonkio Radio",
-    "language": "",
-    "country": "BR",
-    "listen_s": 202,
-    "sessions": 1
-   },
-   {
     "uuid": "186552af-3059-11e9-8f31-52543be04c81",
     "name": "Mehr neue Musik",
     "language": "german",
     "country": "DE",
     "listen_s": 146,
-    "sessions": 1
-   },
-   {
-    "uuid": "e23a948f-b571-49be-85a2-4f6df822fc00",
-    "name": "Европа плюс",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 113,
     "sessions": 1
    },
    {
@@ -84,14 +52,6 @@
     "sessions": 1
    },
    {
-    "uuid": "6de596bd-2246-48c2-87bc-6346f442e647",
-    "name": "ABC Radio Wide Bay",
-    "language": "english",
-    "country": "AU",
-    "listen_s": 13,
-    "sessions": 1
-   },
-   {
     "uuid": "9ed7e1a6-f2be-48a8-b64f-1cd66f336b89",
     "name": "Radio RFM (Rundfunk Meissner e.V.)",
     "language": "german",
@@ -100,43 +60,11 @@
     "sessions": 1
    },
    {
-    "uuid": "af55bae9-259a-11e9-a80b-52543be04c81",
-    "name": "Bassdrive AAC 56k",
-    "language": "english",
-    "country": "US",
-    "listen_s": 8,
-    "sessions": 1
-   },
-   {
     "uuid": "b6d9d575-a403-405a-a2f2-fab578880650",
     "name": "Samo MK",
     "language": "macedonian",
     "country": "MK",
     "listen_s": 8,
-    "sessions": 1
-   },
-   {
-    "uuid": "129fe683-26b4-4c7b-977b-b894b47191f1",
-    "name": "NOTICIAS Y DEPORTES 1330 (Los Ángeles) - 1330 AM - KWKW - Lotus Communications -",
-    "language": "spanish",
-    "country": "MX",
-    "listen_s": 7,
-    "sessions": 1
-   },
-   {
-    "uuid": "d1a54d2e-623e-4970-ab11-35f7b56c5ec3",
-    "name": "Classic Vinyl HD",
-    "language": "english",
-    "country": "US",
-    "listen_s": 6,
-    "sessions": 1
-   },
-   {
-    "uuid": "86b43010-44eb-4540-9352-d3fc6a2ba26d",
-    "name": "Радио РБЖ",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 4,
     "sessions": 1
    },
    {
@@ -152,14 +80,6 @@
     "name": "Δέλτα Αλεξανδρούπολη",
     "language": "greek",
     "country": "GR",
-    "listen_s": 3,
-    "sessions": 1
-   },
-   {
-    "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
-    "name": "Радио «Комсомольская Правда» | КП Россия",
-    "language": "russian",
-    "country": "RU",
     "listen_s": 3,
     "sessions": 1
    },

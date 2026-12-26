@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26T13:09:25Z",
+ "generated": "2026-12-26T21:53:14Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -34,14 +34,6 @@
     "country": "ES",
     "listen_s": 784,
     "sessions": 6
-   },
-   {
-    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
-    "name": "Always ELVIS Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 736,
-    "sessions": 1
    },
    {
     "uuid": "f760fce4-6d26-4203-9eb6-cf25e8799716",
@@ -340,6 +332,14 @@
     "sessions": 1
    },
    {
+    "uuid": "2c260d07-110c-473c-8a7f-df4b937b31a8",
+    "name": "Radio Manarat",
+    "language": "arabic",
+    "country": "MA",
+    "listen_s": 14,
+    "sessions": 1
+   },
+   {
     "uuid": "b7e7bb7b-b41a-11e8-afe1-52543be04c81",
     "name": "90s90s Dance HQ",
     "language": "",
@@ -446,14 +446,6 @@
     "sessions": 6
    },
    {
-    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
-    "name": "Always ELVIS Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 1795,
-    "sessions": 3
-   },
-   {
     "uuid": "ac3e8614-f467-4af4-83a0-fff5e4e43e8d",
     "name": "Paradise Radio",
     "language": "english",
@@ -462,12 +454,12 @@
     "sessions": 2
    },
    {
-    "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
-    "name": "Always Elvis Radio",
+    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
+    "name": "Always ELVIS Radio",
     "language": "",
     "country": "DK",
-    "listen_s": 1290,
-    "sessions": 4
+    "listen_s": 1430,
+    "sessions": 2
    },
    {
     "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
@@ -516,6 +508,14 @@
     "country": "US",
     "listen_s": 406,
     "sessions": 1
+   },
+   {
+    "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
+    "name": "Always Elvis Radio",
+    "language": "",
+    "country": "DK",
+    "listen_s": 372,
+    "sessions": 2
    },
    {
     "uuid": "fc26ad0b-b957-4747-8f74-eae753fd0a1f",
@@ -582,14 +582,6 @@
     "sessions": 8
    },
    {
-    "uuid": "a24b7e8c-d627-434e-ab61-61ab7b31ccec",
-    "name": "La Kalle 96.1",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 151,
-    "sessions": 1
-   },
-   {
     "uuid": "a1382ead-1c26-4ba7-a431-c5e17fb4e577",
     "name": "Rádio KIKS - Big 90s",
     "language": "slovak",
@@ -622,14 +614,6 @@
     "sessions": 3
    },
    {
-    "uuid": "d9d4f1d9-531b-47db-9de4-4db3faef9784",
-    "name": "Radio 1550, La Radio Joven. Huancayo. 88.9 FM.",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 136,
-    "sessions": 1
-   },
-   {
     "uuid": "ba4fb8a4-ae15-4100-9de3-ca9bfcb800f8",
     "name": "Mundo Oculto - PlexusRadio.com",
     "language": "english",
@@ -646,36 +630,12 @@
     "sessions": 1
    },
    {
-    "uuid": "c6fa893b-8530-4d7c-803e-724e1575239f",
-    "name": "Radio Huancayo",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 122,
-    "sessions": 1
-   },
-   {
-    "uuid": "fb96f767-c155-41f5-b25f-1b6628d772e1",
-    "name": "La Noventera",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 120,
-    "sessions": 1
-   },
-   {
     "uuid": "e23a948f-b571-49be-85a2-4f6df822fc00",
     "name": "Европа плюс",
     "language": "russian",
     "country": "RU",
     "listen_s": 118,
     "sessions": 2
-   },
-   {
-    "uuid": "f35944d7-424b-437b-a577-971bb3fccfbd",
-    "name": "La Inolvidable 93.7 FM",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 112,
-    "sessions": 1
    },
    {
     "uuid": "f2d111e3-d242-446c-9c36-bb0333762c65",
@@ -766,28 +726,12 @@
     "sessions": 1
    },
    {
-    "uuid": "8d0aec80-3705-4068-b982-866e5a3a3a3b",
-    "name": "Radio Onda Cero",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 65,
-    "sessions": 1
-   },
-   {
     "uuid": "31074f8a-e6f4-11e9-a96c-52543be04c81",
     "name": "France Info",
     "language": "french",
     "country": "FR",
     "listen_s": 56,
     "sessions": 3
-   },
-   {
-    "uuid": "76efd4c4-b0f0-4cdf-b280-4e85bfd5945d",
-    "name": "Radio Lublin",
-    "language": "polish",
-    "country": "PL",
-    "listen_s": 55,
-    "sessions": 1
    },
    {
     "uuid": "9639f338-0601-11e8-ae97-52543be04c81",
@@ -804,6 +748,62 @@
     "country": "IT",
     "listen_s": 51,
     "sessions": 1
+   },
+   {
+    "uuid": "a842fabe-c0a2-48b0-95dd-01cb4949bb50",
+    "name": "Air Dharmapuri",
+    "language": "",
+    "country": "IN",
+    "listen_s": 48,
+    "sessions": 1
+   },
+   {
+    "uuid": "2bbdb06a-3796-4bc1-a665-3d345c9416ce",
+    "name": "AIR Alwar",
+    "language": "english",
+    "country": "IN",
+    "listen_s": 44,
+    "sessions": 1
+   },
+   {
+    "uuid": "13703216-796a-4724-9c96-d3afb8a9f392",
+    "name": "10 Thousand City Radio",
+    "language": "english",
+    "country": "NZ",
+    "listen_s": 40,
+    "sessions": 1
+   },
+   {
+    "uuid": "9ec200d6-537f-4346-bf46-13076a21ebb2",
+    "name": "LA BUENA ONDA 101.9 (GDL) - 101.9 FM - XEAD-FM - Grupo Unidifusión - Guadalajara",
+    "language": "spanish",
+    "country": "MX",
+    "listen_s": 39,
+    "sessions": 1
+   },
+   {
+    "uuid": "bd561f63-26fa-4bd1-b986-aa5025d7870b",
+    "name": "Christmas Hits Radio NL",
+    "language": "dutch",
+    "country": "NL",
+    "listen_s": 36,
+    "sessions": 4
+   },
+   {
+    "uuid": "96da2d3d-89e9-11e9-ad01-52543be04c81",
+    "name": "Italo Sound Radio",
+    "language": "english",
+    "country": "IT",
+    "listen_s": 36,
+    "sessions": 1
+   },
+   {
+    "uuid": "6560f39b-7a31-4f77-abf1-8cb9528c51c0",
+    "name": "Radio Retro Bollywood 90s",
+    "language": "hindi",
+    "country": "IN",
+    "listen_s": 35,
+    "sessions": 2
    }
   ]
  }

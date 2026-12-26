@@ -1,8 +1,16 @@
 {
- "generated": "2026-12-25T19:51:55Z",
+ "generated": "2026-12-26T00:01:59Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
+   {
+    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
+    "name": "Always ELVIS Radio",
+    "language": "",
+    "country": "DK",
+    "listen_s": 736,
+    "sessions": 1
+   },
    {
     "uuid": "b7bef3bc-9fa3-4a3f-a86a-46720a6bfe0f",
     "name": "herrlichkeit-fuer-christus",
@@ -17,14 +25,6 @@
     "language": "english",
     "country": "AU",
     "listen_s": 17,
-    "sessions": 1
-   },
-   {
-    "uuid": "9ed7e1a6-f2be-48a8-b64f-1cd66f336b89",
-    "name": "Radio RFM (Rundfunk Meissner e.V.)",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 9,
     "sessions": 1
    }
   ],
@@ -58,8 +58,8 @@
     "name": "Always ELVIS Radio",
     "language": "",
     "country": "DK",
-    "listen_s": 1855,
-    "sessions": 3
+    "listen_s": 2590,
+    "sessions": 4
    },
    {
     "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",

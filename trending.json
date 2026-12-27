@@ -1,55 +1,15 @@
 {
- "generated": "2026-12-27T01:31:46Z",
+ "generated": "2026-12-27T08:51:56Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
-   {
-    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
-    "name": "France Inter",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 2480,
-    "sessions": 9
-   },
-   {
-    "uuid": "ac3e8614-f467-4af4-83a0-fff5e4e43e8d",
-    "name": "Paradise Radio",
-    "language": "english",
-    "country": "KY",
-    "listen_s": 1605,
-    "sessions": 2
-   },
-   {
-    "uuid": "042d3140-227c-4fac-9387-4903b692d5f2",
-    "name": "RTL",
-    "language": "",
-    "country": "FR",
-    "listen_s": 1242,
-    "sessions": 3
-   },
-   {
-    "uuid": "f760fce4-6d26-4203-9eb6-cf25e8799716",
-    "name": "France Inter",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 484,
-    "sessions": 3
-   },
    {
     "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 353,
-    "sessions": 4
-   },
-   {
-    "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
-    "name": "Радио «Комсомольская Правда» | КП Россия",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 274,
-    "sessions": 3
+    "listen_s": 1533,
+    "sessions": 2
    },
    {
     "uuid": "e1615580-ddfc-47bf-b616-c14843352c80",
@@ -57,14 +17,6 @@
     "language": "",
     "country": "DE",
     "listen_s": 212,
-    "sessions": 1
-   },
-   {
-    "uuid": "81b88161-c3f7-4958-8165-7d408d7689db",
-    "name": "Fun Radio  Chill",
-    "language": "slovak",
-    "country": "SK",
-    "listen_s": 170,
     "sessions": 1
    },
    {
@@ -81,22 +33,6 @@
     "language": "slovak",
     "country": "SK",
     "listen_s": 150,
-    "sessions": 1
-   },
-   {
-    "uuid": "ba4fb8a4-ae15-4100-9de3-ca9bfcb800f8",
-    "name": "Mundo Oculto - PlexusRadio.com",
-    "language": "english",
-    "country": "ES",
-    "listen_s": 135,
-    "sessions": 2
-   },
-   {
-    "uuid": "50b0772c-d8cc-11e9-a861-52543be04c81",
-    "name": "TOP FM base",
-    "language": "",
-    "country": "",
-    "listen_s": 85,
     "sessions": 1
    },
    {
@@ -132,14 +68,6 @@
     "sessions": 1
    },
    {
-    "uuid": "96da2d3d-89e9-11e9-ad01-52543be04c81",
-    "name": "Italo Sound Radio",
-    "language": "english",
-    "country": "IT",
-    "listen_s": 36,
-    "sessions": 1
-   },
-   {
     "uuid": "960daef6-0601-11e8-ae97-52543be04c81",
     "name": "Hit Radio FFH - 90er (MP3)",
     "language": "",
@@ -170,14 +98,6 @@
     "country": "PH",
     "listen_s": 27,
     "sessions": 1
-   },
-   {
-    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
-    "name": "Radio Armisa",
-    "language": "english",
-    "country": "IT",
-    "listen_s": 24,
-    "sessions": 2
    },
    {
     "uuid": "8594e436-912b-42e2-bb47-48a4877216ed",
@@ -236,35 +156,11 @@
     "sessions": 1
    },
    {
-    "uuid": "0b5ba280-1823-4b72-bd01-10e3efb2ac20",
-    "name": "Antena 2 Jazzin (Portugal)",
-    "language": "portuguese",
-    "country": "PT",
-    "listen_s": 19,
-    "sessions": 1
-   },
-   {
-    "uuid": "9610c519-0601-11e8-ae97-52543be04c81",
-    "name": ".977 Smooth Jazz",
-    "language": "english",
-    "country": "US",
-    "listen_s": 19,
-    "sessions": 1
-   },
-   {
     "uuid": "510aeeac-e7a0-41c2-aea2-e572e811ffe7",
     "name": "Fox News Radio",
     "language": "english",
     "country": "US",
     "listen_s": 18,
-    "sessions": 1
-   },
-   {
-    "uuid": "f66968b6-1017-44e1-b926-0ee732f8245e",
-    "name": "Мамонт",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 17,
     "sessions": 1
    },
    {
@@ -288,14 +184,6 @@
     "name": "CRYSTAL 93.3 (Toluca) - 93.3 FM - XHEDT-FM - Grupo Siete - Toluca, Estado de Méx",
     "language": "spanish",
     "country": "MX",
-    "listen_s": 15,
-    "sessions": 1
-   },
-   {
-    "uuid": "84894d41-5e1a-4f8b-bae0-1684a3894ca9",
-    "name": "VibeFM",
-    "language": "",
-    "country": "MD",
     "listen_s": 15,
     "sessions": 1
    },
@@ -324,59 +212,11 @@
     "sessions": 1
    },
    {
-    "uuid": "8f28f5f7-3512-45ff-a45d-ba83fa0d29a0",
-    "name": "Radio m2o - Dance",
-    "language": "italian",
-    "country": "IT",
-    "listen_s": 14,
-    "sessions": 1
-   },
-   {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 12,
-    "sessions": 2
-   },
-   {
     "uuid": "0f4edbb3-e548-425f-852a-4b9cbf3bd2eb",
     "name": "Década de los 90s",
     "language": "spanish",
     "country": "CL",
     "listen_s": 11,
-    "sessions": 1
-   },
-   {
-    "uuid": "e445db83-a766-4a9d-abea-e1bad64a0939",
-    "name": "Truth.FM Singing",
-    "language": "english",
-    "country": "US",
-    "listen_s": 11,
-    "sessions": 1
-   },
-   {
-    "uuid": "22fae9ab-81e4-4788-aeef-5a077ac0b9b0",
-    "name": "Radio SRF 3 (AAC 192)",
-    "language": "german",
-    "country": "CH",
-    "listen_s": 10,
-    "sessions": 1
-   },
-   {
-    "uuid": "b9f1682b-2d8a-414f-93b0-ef6e58e78ae3",
-    "name": "Relax FM Smooth Jazz",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 10,
-    "sessions": 1
-   },
-   {
-    "uuid": "694a26a3-0cf6-11ea-a87e-52543be04c81",
-    "name": "Toms Club 70s",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 10,
     "sessions": 1
    },
    {
@@ -388,12 +228,12 @@
     "sessions": 1
    },
    {
-    "uuid": "240d28b9-7858-48d2-a816-9cf8e1875fe8",
-    "name": "SWR3",
-    "language": "german",
-    "country": "DE",
+    "uuid": "042d3140-227c-4fac-9387-4903b692d5f2",
+    "name": "RTL",
+    "language": "",
+    "country": "FR",
     "listen_s": 9,
-    "sessions": 2
+    "sessions": 1
    },
    {
     "uuid": "0a1e0bb0-dc37-11e9-a8ba-52543be04c81",
@@ -402,40 +242,184 @@
     "country": "GB",
     "listen_s": 9,
     "sessions": 1
-   }
-  ],
-  "7d": [
+   },
    {
-    "uuid": "c0e6a993-d3c6-4ce9-b411-3bad4ee0801a",
-    "name": "ABC Radio Western Queensland",
+    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
+    "name": "ГУСЬ.Фонк",
+    "language": "",
+    "country": "RU",
+    "listen_s": 9,
+    "sessions": 1
+   },
+   {
+    "uuid": "d28e2fc3-2b9e-4a56-a34c-ef139a9dffce",
+    "name": "Rádio Diana – Retro Club",
+    "language": "czech",
+    "country": "CZ",
+    "listen_s": 9,
+    "sessions": 1
+   },
+   {
+    "uuid": "61f3e420-c65f-462f-8b4d-922261eff663",
+    "name": "MBS Radio",
     "language": "english",
-    "country": "AU",
-    "listen_s": 8450,
-    "sessions": 3
+    "country": "PH",
+    "listen_s": 8,
+    "sessions": 1
    },
    {
-    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
-    "name": "Misterio FM",
+    "uuid": "ffa6d7ee-27aa-4134-a1f0-5566cf3d84b9",
+    "name": "Radio Stad Montfoort",
+    "language": "dutch",
+    "country": "NL",
+    "listen_s": 8,
+    "sessions": 1
+   },
+   {
+    "uuid": "31f1da66-9648-4b5f-b27e-8ce8b5ae5849",
+    "name": "Radio FATX",
+    "language": "",
+    "country": "FR",
+    "listen_s": 7,
+    "sessions": 1
+   },
+   {
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 7,
+    "sessions": 1
+   },
+   {
+    "uuid": "2e625924-e746-4bb8-8d08-4cb64d6ac74b",
+    "name": "Radio 10 90's Hits",
+    "language": "",
+    "country": "NL",
+    "listen_s": 6,
+    "sessions": 1
+   },
+   {
+    "uuid": "f526647e-616a-4ff6-98f8-f60316ee709b",
+    "name": "Radio 1160 LIMA",
     "language": "spanish",
-    "country": "ES",
-    "listen_s": 6112,
-    "sessions": 11
+    "country": "PE",
+    "listen_s": 6,
+    "sessions": 1
    },
    {
-    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
-    "name": "Sunshine Live - Drum 'N' Bass",
+    "uuid": "a3cfc26f-09ec-405b-b2ba-76354cc5f912",
+    "name": "Phonkio Radio",
+    "language": "",
+    "country": "BR",
+    "listen_s": 6,
+    "sessions": 1
+   },
+   {
+    "uuid": "e23a948f-b571-49be-85a2-4f6df822fc00",
+    "name": "Европа плюс",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 6,
+    "sessions": 1
+   },
+   {
+    "uuid": "9614aa8d-0601-11e8-ae97-52543be04c81",
+    "name": "Радио Маяк (Radio Mayak)",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 6,
+    "sessions": 1
+   },
+   {
+    "uuid": "12e68964-5928-4623-b82e-4bf9a4963780",
+    "name": "RMC Info Talk Sport",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 5,
+    "sessions": 2
+   },
+   {
+    "uuid": "240d28b9-7858-48d2-a816-9cf8e1875fe8",
+    "name": "SWR3",
     "language": "german",
     "country": "DE",
-    "listen_s": 2876,
-    "sessions": 7
+    "listen_s": 5,
+    "sessions": 1
+   },
+   {
+    "uuid": "9625fc2f-0601-11e8-ae97-52543be04c81",
+    "name": "WSDL 90.7 Delmarva Public Radio \"Rhythm & News\" - Ocean City, MD",
+    "language": "english",
+    "country": "US",
+    "listen_s": 5,
+    "sessions": 1
+   },
+   {
+    "uuid": "4c80a6f8-7f18-4bf2-a65d-7a21b0625438",
+    "name": "That 90s Channel",
+    "language": "",
+    "country": "US",
+    "listen_s": 5,
+    "sessions": 1
+   },
+   {
+    "uuid": "96494925-0601-11e8-ae97-52543be04c81",
+    "name": "RFE/RL Radio Farda",
+    "language": "persian",
+    "country": "CZ",
+    "listen_s": 5,
+    "sessions": 1
+   },
+   {
+    "uuid": "835070cd-bf45-4e48-88a4-e9f9a0d7dd9e",
+    "name": "CNR-1 中国之声",
+    "language": "chinese",
+    "country": "CN",
+    "listen_s": 5,
+    "sessions": 1
+   },
+   {
+    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
+    "name": "Radio Armisa",
+    "language": "english",
+    "country": "IT",
+    "listen_s": 5,
+    "sessions": 1
    },
    {
     "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
     "name": "France Inter",
     "language": "french",
     "country": "FR",
-    "listen_s": 2492,
-    "sessions": 10
+    "listen_s": 5,
+    "sessions": 2
+   },
+   {
+    "uuid": "b4b6aaa3-c2ad-4c6c-864c-6cee9704d415",
+    "name": "Only Romantic Radio",
+    "language": "english",
+    "country": "ES",
+    "listen_s": 4,
+    "sessions": 1
+   }
+  ],
+  "7d": [
+   {
+    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
+    "name": "Misterio FM",
+    "language": "spanish",
+    "country": "ES",
+    "listen_s": 7642,
+    "sessions": 12
+   },
+   {
+    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
+    "name": "France Inter",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 2480,
+    "sessions": 9
    },
    {
     "uuid": "042d3140-227c-4fac-9387-4903b692d5f2",
@@ -443,6 +427,14 @@
     "language": "",
     "country": "FR",
     "listen_s": 2133,
+    "sessions": 6
+   },
+   {
+    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
+    "name": "Sunshine Live - Drum 'N' Bass",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 1892,
     "sessions": 6
    },
    {
@@ -460,14 +452,6 @@
     "country": "DK",
     "listen_s": 1430,
     "sessions": 2
-   },
-   {
-    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
-    "name": "ГУСЬ.Фонк",
-    "language": "",
-    "country": "RU",
-    "listen_s": 554,
-    "sessions": 3
    },
    {
     "uuid": "f760fce4-6d26-4203-9eb6-cf25e8799716",
@@ -524,6 +508,14 @@
     "country": "AU",
     "listen_s": 362,
     "sessions": 1
+   },
+   {
+    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
+    "name": "ГУСЬ.Фонк",
+    "language": "",
+    "country": "RU",
+    "listen_s": 306,
+    "sessions": 2
    },
    {
     "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
@@ -804,6 +796,14 @@
     "country": "IN",
     "listen_s": 35,
     "sessions": 2
+   },
+   {
+    "uuid": "cd64055f-fb08-49ca-803a-e2163aa03522",
+    "name": "WGHQ-AM 920/W223CR 92.5 FM Kingston, NY",
+    "language": "english",
+    "country": "US",
+    "listen_s": 35,
+    "sessions": 1
    }
   ]
  }

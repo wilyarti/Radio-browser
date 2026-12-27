@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T08:51:56Z",
+ "generated": "2026-12-27T16:13:34Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -8,191 +8,7 @@
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 1533,
-    "sessions": 2
-   },
-   {
-    "uuid": "e1615580-ddfc-47bf-b616-c14843352c80",
-    "name": "Radio Seefunk Lovesongs",
-    "language": "",
-    "country": "DE",
-    "listen_s": 212,
-    "sessions": 1
-   },
-   {
-    "uuid": "963c8518-0601-11e8-ae97-52543be04c81",
-    "name": "Heart",
-    "language": "english",
-    "country": "GB",
-    "listen_s": 162,
-    "sessions": 2
-   },
-   {
-    "uuid": "a1382ead-1c26-4ba7-a431-c5e17fb4e577",
-    "name": "Rádio KIKS - Big 90s",
-    "language": "slovak",
-    "country": "SK",
-    "listen_s": 150,
-    "sessions": 1
-   },
-   {
-    "uuid": "738363a2-edee-4ac6-b110-2ef70c4d06b9",
-    "name": "GotRadio - 90s Alternative",
-    "language": "english",
-    "country": "US",
-    "listen_s": 79,
-    "sessions": 1
-   },
-   {
-    "uuid": "960761d5-0601-11e8-ae97-52543be04c81",
-    "name": ".977 90s",
-    "language": "english",
-    "country": "US",
-    "listen_s": 75,
-    "sessions": 1
-   },
-   {
-    "uuid": "9639f338-0601-11e8-ae97-52543be04c81",
-    "name": "R101 '90",
-    "language": "italian",
-    "country": "IT",
-    "listen_s": 52,
-    "sessions": 1
-   },
-   {
-    "uuid": "96286c14-0601-11e8-ae97-52543be04c81",
-    "name": "RMC 90",
-    "language": "italian",
-    "country": "IT",
-    "listen_s": 51,
-    "sessions": 1
-   },
-   {
-    "uuid": "960daef6-0601-11e8-ae97-52543be04c81",
-    "name": "Hit Radio FFH - 90er (MP3)",
-    "language": "",
-    "country": "DE",
-    "listen_s": 34,
-    "sessions": 1
-   },
-   {
-    "uuid": "c4077677-dc2f-11e9-a8ba-52543be04c81",
-    "name": "Heart 80s",
-    "language": "english",
-    "country": "GB",
-    "listen_s": 34,
-    "sessions": 2
-   },
-   {
-    "uuid": "dd3e0202-7b5e-49ea-b2fc-b9280daf00c5",
-    "name": "Radio Company 90",
-    "language": "italian",
-    "country": "IT",
-    "listen_s": 31,
-    "sessions": 1
-   },
-   {
-    "uuid": "721b72d8-4f71-469d-a965-b715a1332c50",
-    "name": "DWDM Eagle FM 95.5",
-    "language": "english",
-    "country": "PH",
-    "listen_s": 27,
-    "sessions": 1
-   },
-   {
-    "uuid": "8594e436-912b-42e2-bb47-48a4877216ed",
-    "name": "WRadio Colombia",
-    "language": "spanish",
-    "country": "CO",
-    "listen_s": 23,
-    "sessions": 1
-   },
-   {
-    "uuid": "960f13ae-0601-11e8-ae97-52543be04c81",
-    "name": "radio SAW - 90er",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 23,
-    "sessions": 1
-   },
-   {
-    "uuid": "3bba7ce6-b2b7-450a-88d1-ddf4da026bda",
-    "name": "90s 90s Millennium",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 22,
-    "sessions": 1
-   },
-   {
-    "uuid": "3be3c4dc-b41b-11e8-afe1-52543be04c81",
-    "name": "90s90s Dance",
-    "language": "",
-    "country": "DE",
-    "listen_s": 21,
-    "sessions": 1
-   },
-   {
-    "uuid": "97dea59d-701b-41cb-8720-256234b1c1dc",
-    "name": "Radio 1160 FM lima",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 21,
-    "sessions": 1
-   },
-   {
-    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
-    "name": "Sunshine Live - Drum 'N' Bass",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 21,
-    "sessions": 1
-   },
-   {
-    "uuid": "96191d31-0601-11e8-ae97-52543be04c81",
-    "name": "181.FM - Lite 90's",
-    "language": "english",
-    "country": "US",
-    "listen_s": 20,
-    "sessions": 1
-   },
-   {
-    "uuid": "510aeeac-e7a0-41c2-aea2-e572e811ffe7",
-    "name": "Fox News Radio",
-    "language": "english",
-    "country": "US",
-    "listen_s": 18,
-    "sessions": 1
-   },
-   {
-    "uuid": "961e765a-0601-11e8-ae97-52543be04c81",
-    "name": "Sky Radio 90's Hits",
-    "language": "dutch",
-    "country": "NL",
-    "listen_s": 16,
-    "sessions": 1
-   },
-   {
-    "uuid": "518c3d03-c62e-4c01-9cca-6c0c9f02f15c",
-    "name": "90s Alive",
-    "language": "",
-    "country": "NL",
-    "listen_s": 15,
-    "sessions": 1
-   },
-   {
-    "uuid": "e6ab6842-f395-4a7e-8805-8263e107a38a",
-    "name": "CRYSTAL 93.3 (Toluca) - 93.3 FM - XHEDT-FM - Grupo Siete - Toluca, Estado de Méx",
-    "language": "spanish",
-    "country": "MX",
-    "listen_s": 15,
-    "sessions": 1
-   },
-   {
-    "uuid": "5718a75d-5adc-4bd5-bd21-8346311f36d1",
-    "name": "Nostalgie Deutschland 90er",
-    "language": "",
-    "country": "DE",
-    "listen_s": 14,
+    "listen_s": 3013,
     "sessions": 1
    },
    {
@@ -204,203 +20,11 @@
     "sessions": 1
    },
    {
-    "uuid": "b7e7bb7b-b41a-11e8-afe1-52543be04c81",
-    "name": "90s90s Dance HQ",
-    "language": "",
-    "country": "DE",
-    "listen_s": 14,
-    "sessions": 1
-   },
-   {
-    "uuid": "0f4edbb3-e548-425f-852a-4b9cbf3bd2eb",
-    "name": "Década de los 90s",
-    "language": "spanish",
-    "country": "CL",
-    "listen_s": 11,
-    "sessions": 1
-   },
-   {
-    "uuid": "a7ba271d-5f61-48b5-9a97-ea8091666fc1",
-    "name": "Arabella 90 er",
-    "language": "",
-    "country": "AT",
-    "listen_s": 9,
-    "sessions": 1
-   },
-   {
-    "uuid": "042d3140-227c-4fac-9387-4903b692d5f2",
-    "name": "RTL",
-    "language": "",
-    "country": "FR",
-    "listen_s": 9,
-    "sessions": 1
-   },
-   {
-    "uuid": "0a1e0bb0-dc37-11e9-a8ba-52543be04c81",
-    "name": "Gold",
-    "language": "english",
-    "country": "GB",
-    "listen_s": 9,
-    "sessions": 1
-   },
-   {
-    "uuid": "c50ee1cf-1f27-487e-8af4-acb4af6f606f",
-    "name": "ГУСЬ.Фонк",
-    "language": "",
-    "country": "RU",
-    "listen_s": 9,
-    "sessions": 1
-   },
-   {
-    "uuid": "d28e2fc3-2b9e-4a56-a34c-ef139a9dffce",
-    "name": "Rádio Diana – Retro Club",
-    "language": "czech",
-    "country": "CZ",
-    "listen_s": 9,
-    "sessions": 1
-   },
-   {
-    "uuid": "61f3e420-c65f-462f-8b4d-922261eff663",
-    "name": "MBS Radio",
-    "language": "english",
-    "country": "PH",
-    "listen_s": 8,
-    "sessions": 1
-   },
-   {
-    "uuid": "ffa6d7ee-27aa-4134-a1f0-5566cf3d84b9",
-    "name": "Radio Stad Montfoort",
-    "language": "dutch",
-    "country": "NL",
-    "listen_s": 8,
-    "sessions": 1
-   },
-   {
-    "uuid": "31f1da66-9648-4b5f-b27e-8ce8b5ae5849",
-    "name": "Radio FATX",
-    "language": "",
-    "country": "FR",
-    "listen_s": 7,
-    "sessions": 1
-   },
-   {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 7,
-    "sessions": 1
-   },
-   {
-    "uuid": "2e625924-e746-4bb8-8d08-4cb64d6ac74b",
-    "name": "Radio 10 90's Hits",
-    "language": "",
-    "country": "NL",
-    "listen_s": 6,
-    "sessions": 1
-   },
-   {
-    "uuid": "f526647e-616a-4ff6-98f8-f60316ee709b",
-    "name": "Radio 1160 LIMA",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 6,
-    "sessions": 1
-   },
-   {
-    "uuid": "a3cfc26f-09ec-405b-b2ba-76354cc5f912",
-    "name": "Phonkio Radio",
-    "language": "",
+    "uuid": "c8ae4940-7857-4273-8640-e12d743bd659",
+    "name": "Radio UENF",
+    "language": "portuguese",
     "country": "BR",
-    "listen_s": 6,
-    "sessions": 1
-   },
-   {
-    "uuid": "e23a948f-b571-49be-85a2-4f6df822fc00",
-    "name": "Европа плюс",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 6,
-    "sessions": 1
-   },
-   {
-    "uuid": "9614aa8d-0601-11e8-ae97-52543be04c81",
-    "name": "Радио Маяк (Radio Mayak)",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 6,
-    "sessions": 1
-   },
-   {
-    "uuid": "12e68964-5928-4623-b82e-4bf9a4963780",
-    "name": "RMC Info Talk Sport",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 5,
-    "sessions": 2
-   },
-   {
-    "uuid": "240d28b9-7858-48d2-a816-9cf8e1875fe8",
-    "name": "SWR3",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 5,
-    "sessions": 1
-   },
-   {
-    "uuid": "9625fc2f-0601-11e8-ae97-52543be04c81",
-    "name": "WSDL 90.7 Delmarva Public Radio \"Rhythm & News\" - Ocean City, MD",
-    "language": "english",
-    "country": "US",
-    "listen_s": 5,
-    "sessions": 1
-   },
-   {
-    "uuid": "4c80a6f8-7f18-4bf2-a65d-7a21b0625438",
-    "name": "That 90s Channel",
-    "language": "",
-    "country": "US",
-    "listen_s": 5,
-    "sessions": 1
-   },
-   {
-    "uuid": "96494925-0601-11e8-ae97-52543be04c81",
-    "name": "RFE/RL Radio Farda",
-    "language": "persian",
-    "country": "CZ",
-    "listen_s": 5,
-    "sessions": 1
-   },
-   {
-    "uuid": "835070cd-bf45-4e48-88a4-e9f9a0d7dd9e",
-    "name": "CNR-1 中国之声",
-    "language": "chinese",
-    "country": "CN",
-    "listen_s": 5,
-    "sessions": 1
-   },
-   {
-    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
-    "name": "Radio Armisa",
-    "language": "english",
-    "country": "IT",
-    "listen_s": 5,
-    "sessions": 1
-   },
-   {
-    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
-    "name": "France Inter",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 5,
-    "sessions": 2
-   },
-   {
-    "uuid": "b4b6aaa3-c2ad-4c6c-864c-6cee9704d415",
-    "name": "Only Romantic Radio",
-    "language": "english",
-    "country": "ES",
-    "listen_s": 4,
+    "listen_s": 2,
     "sessions": 1
    }
   ],
@@ -410,7 +34,7 @@
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 7642,
+    "listen_s": 9125,
     "sessions": 12
    },
    {
@@ -434,8 +58,8 @@
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 1892,
-    "sessions": 6
+    "listen_s": 1709,
+    "sessions": 5
    },
    {
     "uuid": "ac3e8614-f467-4af4-83a0-fff5e4e43e8d",
@@ -492,14 +116,6 @@
     "country": "US",
     "listen_s": 406,
     "sessions": 1
-   },
-   {
-    "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
-    "name": "Always Elvis Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 372,
-    "sessions": 2
    },
    {
     "uuid": "fc26ad0b-b957-4747-8f74-eae753fd0a1f",
@@ -803,6 +419,14 @@
     "language": "english",
     "country": "US",
     "listen_s": 35,
+    "sessions": 1
+   },
+   {
+    "uuid": "960daef6-0601-11e8-ae97-52543be04c81",
+    "name": "Hit Radio FFH - 90er (MP3)",
+    "language": "",
+    "country": "DE",
+    "listen_s": 34,
     "sessions": 1
    }
   ]

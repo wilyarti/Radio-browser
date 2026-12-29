@@ -1,102 +1,62 @@
 {
- "generated": "2026-12-28T19:04:46Z",
+ "generated": "2026-12-29T02:26:03Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
    {
-    "uuid": "9e10da6a-d23f-417a-afb2-6c088d100367",
-    "name": "Радио Мир (Барнаул)",
-    "language": "rus",
-    "country": "RU",
-    "listen_s": 146,
-    "sessions": 1
-   },
-   {
-    "uuid": "bb35748f-3cf8-4916-99a1-fa289b6cc7a9",
-    "name": "More FM Canterbury",
-    "language": "",
-    "country": "NZ",
-    "listen_s": 40,
-    "sessions": 1
-   },
-   {
-    "uuid": "93dda347-fb16-448c-9827-6028e0df82d2",
-    "name": "ВАШЕ РАДИО",
-    "language": "english",
-    "country": "KZ",
-    "listen_s": 36,
-    "sessions": 1
-   },
-   {
-    "uuid": "ae5fc3d3-bdde-4ac1-b7b7-45f07baccf66",
-    "name": "FluxFM - XRadio – 90’s Channel",
-    "language": "english",
+    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
+    "name": "Sunshine Live - Drum 'N' Bass",
+    "language": "german",
     "country": "DE",
-    "listen_s": 26,
+    "listen_s": 2848,
     "sessions": 1
    },
    {
-    "uuid": "91cce207-bf19-470b-b860-d24cf5707861",
-    "name": "Raysland Radio",
+    "uuid": "9640449d-0601-11e8-ae97-52543be04c81",
+    "name": "Radio Caprice - Progressive House",
+    "language": "",
+    "country": "RU",
+    "listen_s": 1312,
+    "sessions": 1
+   },
+   {
+    "uuid": "f35f16ac-f329-11e9-a96c-52543be04c81",
+    "name": "Traxx FM - House",
+    "language": "",
+    "country": "CH",
+    "listen_s": 1230,
+    "sessions": 1
+   },
+   {
+    "uuid": "ba7de7e7-18f4-11e8-9a35-52543be04c81",
+    "name": "Sunshine Live - Summer Beats",
+    "language": "",
+    "country": "DE",
+    "listen_s": 1153,
+    "sessions": 1
+   },
+   {
+    "uuid": "d9a0de1e-a4cb-481f-a414-556d02b7838d",
+    "name": "Crest 91.1 FM Ibadan",
     "language": "english",
-    "country": "PH",
-    "listen_s": 23,
+    "country": "NG",
+    "listen_s": 500,
     "sessions": 1
    },
    {
-    "uuid": "9645613e-9f04-4e4f-8579-eefad17338af",
-    "name": "WAOB Catholic Radio 106.7 FM - Pittsburgh, PA",
-    "language": "english",
-    "country": "US",
-    "listen_s": 22,
+    "uuid": "cfb55d7d-9576-4dc8-ac00-e8e912e10578",
+    "name": "Deephouse radio",
+    "language": "",
+    "country": "IE",
+    "listen_s": 191,
     "sessions": 1
    },
    {
-    "uuid": "ae81beef-726e-4fbd-9c80-20d3237e2967",
-    "name": "EuropaFM",
-    "language": "romanian",
-    "country": "RO",
-    "listen_s": 19,
-    "sessions": 1
-   },
-   {
-    "uuid": "202d25e7-1c11-4598-9585-c13e75165e5b",
-    "name": "Auckland 80's",
-    "language": "english",
-    "country": "NZ",
-    "listen_s": 18,
-    "sessions": 1
-   },
-   {
-    "uuid": "a996e9f4-b01e-4881-8fc7-7e034c8ae996",
-    "name": "สถานีวิทยุจังหวัดทหารบกลพบุรี AM 1197 KHz. Stereo",
-    "language": "thai",
-    "country": "TH",
-    "listen_s": 14,
-    "sessions": 1
-   },
-   {
-    "uuid": "24163c48-89c6-4d34-99b7-a3c2e9d4cadd",
-    "name": "yojosuknam Radio",
-    "language": "english",
-    "country": "KR",
-    "listen_s": 13,
-    "sessions": 1
-   },
-   {
-    "uuid": "c1792128-4c6a-4fd6-8f16-4115607c0f1b",
-    "name": "Retro-Ko Radio",
-    "language": "english",
-    "country": "JP",
-    "listen_s": 10,
-    "sessions": 1
-   },
-   {
-    "uuid": "d3eda505-e9d9-4c43-bb42-dae83d9566f6",
-    "name": "江苏经典流行音乐广播",
-    "language": "chinese",
-    "country": "CN",
-    "listen_s": 10,
+    "uuid": "1c3e8be2-5b14-4933-bad3-87cbc227cba4",
+    "name": "Deutschlandfunk | DLF | MP3 128k",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 75,
     "sessions": 1
    },
    {
@@ -113,22 +73,6 @@
     "language": "",
     "country": "DE",
     "listen_s": 7,
-    "sessions": 1
-   },
-   {
-    "uuid": "c174f4fc-6bca-4389-a8f0-a97badd2374a",
-    "name": "香港新城电台财经台",
-    "language": "chinese",
-    "country": "HK",
-    "listen_s": 7,
-    "sessions": 1
-   },
-   {
-    "uuid": "7471224a-fae1-4324-a912-6585db34fd7b",
-    "name": "Pyongyang FM Radio",
-    "language": "",
-    "country": "KP",
-    "listen_s": 6,
     "sessions": 1
    },
    {
@@ -156,6 +100,14 @@
     "country": "ES",
     "listen_s": 7113,
     "sessions": 9
+   },
+   {
+    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
+    "name": "Sunshine Live - Drum 'N' Bass",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 3659,
+    "sessions": 3
    },
    {
     "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
@@ -190,12 +142,36 @@
     "sessions": 2
    },
    {
-    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
-    "name": "Sunshine Live - Drum 'N' Bass",
-    "language": "german",
+    "uuid": "9640449d-0601-11e8-ae97-52543be04c81",
+    "name": "Radio Caprice - Progressive House",
+    "language": "",
+    "country": "RU",
+    "listen_s": 1312,
+    "sessions": 1
+   },
+   {
+    "uuid": "f35f16ac-f329-11e9-a96c-52543be04c81",
+    "name": "Traxx FM - House",
+    "language": "",
+    "country": "CH",
+    "listen_s": 1230,
+    "sessions": 1
+   },
+   {
+    "uuid": "ba7de7e7-18f4-11e8-9a35-52543be04c81",
+    "name": "Sunshine Live - Summer Beats",
+    "language": "",
     "country": "DE",
-    "listen_s": 811,
-    "sessions": 2
+    "listen_s": 1153,
+    "sessions": 1
+   },
+   {
+    "uuid": "d9a0de1e-a4cb-481f-a414-556d02b7838d",
+    "name": "Crest 91.1 FM Ibadan",
+    "language": "english",
+    "country": "NG",
+    "listen_s": 500,
+    "sessions": 1
    },
    {
     "uuid": "f760fce4-6d26-4203-9eb6-cf25e8799716",
@@ -262,6 +238,14 @@
     "sessions": 2
    },
    {
+    "uuid": "cfb55d7d-9576-4dc8-ac00-e8e912e10578",
+    "name": "Deephouse radio",
+    "language": "",
+    "country": "IE",
+    "listen_s": 191,
+    "sessions": 1
+   },
+   {
     "uuid": "81b88161-c3f7-4958-8165-7d408d7689db",
     "name": "Fun Radio  Chill",
     "language": "slovak",
@@ -318,14 +302,6 @@
     "sessions": 3
    },
    {
-    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
-    "name": "Radio Armisa",
-    "language": "english",
-    "country": "IT",
-    "listen_s": 138,
-    "sessions": 5
-   },
-   {
     "uuid": "ba4fb8a4-ae15-4100-9de3-ca9bfcb800f8",
     "name": "Mundo Oculto - PlexusRadio.com",
     "language": "english",
@@ -342,14 +318,6 @@
     "sessions": 1
    },
    {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 120,
-    "sessions": 5
-   },
-   {
     "uuid": "e23a948f-b571-49be-85a2-4f6df822fc00",
     "name": "Европа плюс",
     "language": "russian",
@@ -358,12 +326,12 @@
     "sessions": 2
    },
    {
-    "uuid": "f2d111e3-d242-446c-9c36-bb0333762c65",
-    "name": "MUŠ",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 95,
-    "sessions": 1
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 111,
+    "sessions": 4
    },
    {
     "uuid": "50b0772c-d8cc-11e9-a861-52543be04c81",
@@ -387,6 +355,14 @@
     "language": "chinese",
     "country": "TW",
     "listen_s": 79,
+    "sessions": 1
+   },
+   {
+    "uuid": "1c3e8be2-5b14-4933-bad3-87cbc227cba4",
+    "name": "Deutschlandfunk | DLF | MP3 128k",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 75,
     "sessions": 1
    },
    {
@@ -515,38 +491,6 @@
     "language": "english",
     "country": "AE",
     "listen_s": 32,
-    "sessions": 1
-   },
-   {
-    "uuid": "dd3e0202-7b5e-49ea-b2fc-b9280daf00c5",
-    "name": "Radio Company 90",
-    "language": "italian",
-    "country": "IT",
-    "listen_s": 31,
-    "sessions": 1
-   },
-   {
-    "uuid": "9612035e-0601-11e8-ae97-52543be04c81",
-    "name": "Das Radio der von Neil Young Getöteten",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 30,
-    "sessions": 1
-   },
-   {
-    "uuid": "b98c8ab0-5378-4a4f-806b-fc58589f6366",
-    "name": "Rádio Sertaneja Raiz",
-    "language": "portuguese",
-    "country": "BR",
-    "listen_s": 28,
-    "sessions": 1
-   },
-   {
-    "uuid": "721b72d8-4f71-469d-a965-b715a1332c50",
-    "name": "DWDM Eagle FM 95.5",
-    "language": "english",
-    "country": "PH",
-    "listen_s": 27,
     "sessions": 1
    }
   ]

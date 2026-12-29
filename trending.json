@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T11:02:51Z",
+ "generated": "2026-12-29T18:51:33Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -350,14 +350,6 @@
     "sessions": 1
    },
    {
-    "uuid": "0db90d9a-4ecc-450c-b8fa-695405b24587",
-    "name": "Bollywood 2010's",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 47,
-    "sessions": 1
-   },
-   {
     "uuid": "bb35748f-3cf8-4916-99a1-fa289b6cc7a9",
     "name": "More FM Canterbury",
     "language": "",
@@ -459,6 +451,14 @@
     "language": "",
     "country": "DK",
     "listen_s": 26,
+    "sessions": 1
+   },
+   {
+    "uuid": "de832983-1d56-47f0-9922-9043af95488c",
+    "name": "WDR 4 Aachen",
+    "language": "",
+    "country": "DE",
+    "listen_s": 25,
     "sessions": 1
    }
   ]

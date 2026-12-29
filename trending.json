@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T02:26:03Z",
+ "generated": "2026-12-29T11:02:51Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -58,38 +58,6 @@
     "country": "DE",
     "listen_s": 75,
     "sessions": 1
-   },
-   {
-    "uuid": "db5b67b9-2239-44d7-885d-ea2120e65b61",
-    "name": "Rockabilly 626",
-    "language": "english",
-    "country": "US",
-    "listen_s": 9,
-    "sessions": 1
-   },
-   {
-    "uuid": "6fe38d95-866b-49ea-ae05-307a1316b5c4",
-    "name": "Rock Antenne - Rockabilly",
-    "language": "",
-    "country": "DE",
-    "listen_s": 7,
-    "sessions": 1
-   },
-   {
-    "uuid": "88a8205b-2ce7-4af9-990e-a55e336cd834",
-    "name": "Rockabilly Radio",
-    "language": "",
-    "country": "US",
-    "listen_s": 5,
-    "sessions": 1
-   },
-   {
-    "uuid": "f91c9f21-39f0-4d7d-8b93-76314e23ff48",
-    "name": "Radio Jamboree - Blues – Country – Rockabilly – Rock & Roll – Soul",
-    "language": "",
-    "country": "IT",
-    "listen_s": 3,
-    "sessions": 1
    }
   ],
   "7d": [
@@ -98,8 +66,8 @@
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 7113,
-    "sessions": 9
+    "listen_s": 5617,
+    "sessions": 8
    },
    {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
@@ -350,14 +318,6 @@
     "sessions": 1
    },
    {
-    "uuid": "14cf2016-7ac7-482c-8573-49ceaf25c277",
-    "name": "九八新聞台",
-    "language": "chinese",
-    "country": "TW",
-    "listen_s": 79,
-    "sessions": 1
-   },
-   {
     "uuid": "1c3e8be2-5b14-4933-bad3-87cbc227cba4",
     "name": "Deutschlandfunk | DLF | MP3 128k",
     "language": "german",
@@ -371,14 +331,6 @@
     "language": "english",
     "country": "US",
     "listen_s": 75,
-    "sessions": 1
-   },
-   {
-    "uuid": "54a66303-6a15-4f61-9557-182374fa351a",
-    "name": "[GTA IV] The Journey [GTARadio.net]",
-    "language": "",
-    "country": "RU",
-    "listen_s": 66,
     "sessions": 1
    },
    {
@@ -398,30 +350,6 @@
     "sessions": 1
    },
    {
-    "uuid": "bb35748f-3cf8-4916-99a1-fa289b6cc7a9",
-    "name": "More FM Canterbury",
-    "language": "",
-    "country": "NZ",
-    "listen_s": 50,
-    "sessions": 2
-   },
-   {
-    "uuid": "d3e8d3a0-d54e-4ae4-b8dc-45d57ad99074",
-    "name": "Radio 24",
-    "language": "english",
-    "country": "IN",
-    "listen_s": 50,
-    "sessions": 1
-   },
-   {
-    "uuid": "a842fabe-c0a2-48b0-95dd-01cb4949bb50",
-    "name": "Air Dharmapuri",
-    "language": "",
-    "country": "IN",
-    "listen_s": 48,
-    "sessions": 1
-   },
-   {
     "uuid": "0db90d9a-4ecc-450c-b8fa-695405b24587",
     "name": "Bollywood 2010's",
     "language": "hindi",
@@ -430,11 +358,11 @@
     "sessions": 1
    },
    {
-    "uuid": "2bbdb06a-3796-4bc1-a665-3d345c9416ce",
-    "name": "AIR Alwar",
-    "language": "english",
-    "country": "IN",
-    "listen_s": 44,
+    "uuid": "bb35748f-3cf8-4916-99a1-fa289b6cc7a9",
+    "name": "More FM Canterbury",
+    "language": "",
+    "country": "NZ",
+    "listen_s": 40,
     "sessions": 1
    },
    {
@@ -462,14 +390,6 @@
     "sessions": 1
    },
    {
-    "uuid": "fd68e3ca-2d7f-4650-a6a1-fca0ff04b23e",
-    "name": "AIR Ujjain",
-    "language": "hindi",
-    "country": "IN",
-    "listen_s": 34,
-    "sessions": 1
-   },
-   {
     "uuid": "c4077677-dc2f-11e9-a8ba-52543be04c81",
     "name": "Heart 80s",
     "language": "english",
@@ -486,11 +406,59 @@
     "sessions": 1
    },
    {
-    "uuid": "a1645f8e-e00d-4dcc-8e60-e56220b38f70",
-    "name": "Tinder Radio - Bollywood",
+    "uuid": "dd3e0202-7b5e-49ea-b2fc-b9280daf00c5",
+    "name": "Radio Company 90",
+    "language": "italian",
+    "country": "IT",
+    "listen_s": 31,
+    "sessions": 1
+   },
+   {
+    "uuid": "9612035e-0601-11e8-ae97-52543be04c81",
+    "name": "Das Radio der von Neil Young Getöteten",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 30,
+    "sessions": 1
+   },
+   {
+    "uuid": "b98c8ab0-5378-4a4f-806b-fc58589f6366",
+    "name": "Rádio Sertaneja Raiz",
+    "language": "portuguese",
+    "country": "BR",
+    "listen_s": 28,
+    "sessions": 1
+   },
+   {
+    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
+    "name": "Radio Armisa",
     "language": "english",
-    "country": "AE",
-    "listen_s": 32,
+    "country": "IT",
+    "listen_s": 27,
+    "sessions": 3
+   },
+   {
+    "uuid": "721b72d8-4f71-469d-a965-b715a1332c50",
+    "name": "DWDM Eagle FM 95.5",
+    "language": "english",
+    "country": "PH",
+    "listen_s": 27,
+    "sessions": 1
+   },
+   {
+    "uuid": "ae5fc3d3-bdde-4ac1-b7b7-45f07baccf66",
+    "name": "FluxFM - XRadio – 90’s Channel",
+    "language": "english",
+    "country": "DE",
+    "listen_s": 26,
+    "sessions": 1
+   },
+   {
+    "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
+    "name": "Always Elvis Radio",
+    "language": "",
+    "country": "DK",
+    "listen_s": 26,
     "sessions": 1
    }
   ]

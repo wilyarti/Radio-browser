@@ -1,8 +1,33 @@
 {
- "generated": "2026-12-30T00:40:51Z",
+ "generated": "2026-12-30T16:09:01Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
-  "24h": [],
+  "24h": [
+   {
+    "uuid": "d39ab442-6c34-4097-afd0-e298ac21e50c",
+    "name": "Nostalgie HQ",
+    "language": "",
+    "country": "FR",
+    "listen_s": 2428,
+    "sessions": 1
+   },
+   {
+    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
+    "name": "France Inter",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 38,
+    "sessions": 1
+   },
+   {
+    "uuid": "01b15626-3bb8-456f-a386-fb5b00ac555a",
+    "name": "DRUMFUNK.RU",
+    "language": "",
+    "country": "RU",
+    "listen_s": 3,
+    "sessions": 1
+   }
+  ],
   "7d": [
    {
     "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
@@ -25,8 +50,16 @@
     "name": "France Inter",
     "language": "french",
     "country": "FR",
-    "listen_s": 2480,
-    "sessions": 9
+    "listen_s": 2518,
+    "sessions": 10
+   },
+   {
+    "uuid": "d39ab442-6c34-4097-afd0-e298ac21e50c",
+    "name": "Nostalgie HQ",
+    "language": "",
+    "country": "FR",
+    "listen_s": 2430,
+    "sessions": 2
    },
    {
     "uuid": "042d3140-227c-4fac-9387-4903b692d5f2",
@@ -241,8 +274,8 @@
     "name": "Christmas FM Non-stop!",
     "language": "italian",
     "country": "FI",
-    "listen_s": 111,
-    "sessions": 4
+    "listen_s": 107,
+    "sessions": 3
    },
    {
     "uuid": "50b0772c-d8cc-11e9-a861-52543be04c81",
@@ -349,30 +382,6 @@
     "sessions": 1
    },
    {
-    "uuid": "9612035e-0601-11e8-ae97-52543be04c81",
-    "name": "Das Radio der von Neil Young Getöteten",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 30,
-    "sessions": 1
-   },
-   {
-    "uuid": "b98c8ab0-5378-4a4f-806b-fc58589f6366",
-    "name": "Rádio Sertaneja Raiz",
-    "language": "portuguese",
-    "country": "BR",
-    "listen_s": 28,
-    "sessions": 1
-   },
-   {
-    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
-    "name": "Radio Armisa",
-    "language": "english",
-    "country": "IT",
-    "listen_s": 27,
-    "sessions": 3
-   },
-   {
     "uuid": "721b72d8-4f71-469d-a965-b715a1332c50",
     "name": "DWDM Eagle FM 95.5",
     "language": "english",
@@ -402,6 +411,22 @@
     "language": "",
     "country": "DE",
     "listen_s": 25,
+    "sessions": 1
+   },
+   {
+    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
+    "name": "Radio Armisa",
+    "language": "english",
+    "country": "IT",
+    "listen_s": 24,
+    "sessions": 2
+   },
+   {
+    "uuid": "8594e436-912b-42e2-bb47-48a4877216ed",
+    "name": "WRadio Colombia",
+    "language": "spanish",
+    "country": "CO",
+    "listen_s": 23,
     "sessions": 1
    }
   ]

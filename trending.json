@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T16:09:01Z",
+ "generated": "2026-12-30T22:07:58Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -366,14 +366,6 @@
     "sessions": 2
    },
    {
-    "uuid": "17e85b1e-1eaf-465e-8753-4178e605f7b9",
-    "name": "Arab Mix 256",
-    "language": "",
-    "country": "EG",
-    "listen_s": 33,
-    "sessions": 1
-   },
-   {
     "uuid": "dd3e0202-7b5e-49ea-b2fc-b9280daf00c5",
     "name": "Radio Company 90",
     "language": "italian",
@@ -426,6 +418,14 @@
     "name": "WRadio Colombia",
     "language": "spanish",
     "country": "CO",
+    "listen_s": 23,
+    "sessions": 1
+   },
+   {
+    "uuid": "91cce207-bf19-470b-b860-d24cf5707861",
+    "name": "Raysland Radio",
+    "language": "english",
+    "country": "PH",
     "listen_s": 23,
     "sessions": 1
    }

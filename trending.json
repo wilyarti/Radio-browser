@@ -1,65 +1,8 @@
 {
- "generated": "2026-12-29T18:51:33Z",
+ "generated": "2026-12-30T00:40:51Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
-  "24h": [
-   {
-    "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
-    "name": "Sunshine Live - Drum 'N' Bass",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 2848,
-    "sessions": 1
-   },
-   {
-    "uuid": "9640449d-0601-11e8-ae97-52543be04c81",
-    "name": "Radio Caprice - Progressive House",
-    "language": "",
-    "country": "RU",
-    "listen_s": 1312,
-    "sessions": 1
-   },
-   {
-    "uuid": "f35f16ac-f329-11e9-a96c-52543be04c81",
-    "name": "Traxx FM - House",
-    "language": "",
-    "country": "CH",
-    "listen_s": 1230,
-    "sessions": 1
-   },
-   {
-    "uuid": "ba7de7e7-18f4-11e8-9a35-52543be04c81",
-    "name": "Sunshine Live - Summer Beats",
-    "language": "",
-    "country": "DE",
-    "listen_s": 1153,
-    "sessions": 1
-   },
-   {
-    "uuid": "d9a0de1e-a4cb-481f-a414-556d02b7838d",
-    "name": "Crest 91.1 FM Ibadan",
-    "language": "english",
-    "country": "NG",
-    "listen_s": 500,
-    "sessions": 1
-   },
-   {
-    "uuid": "cfb55d7d-9576-4dc8-ac00-e8e912e10578",
-    "name": "Deephouse radio",
-    "language": "",
-    "country": "IE",
-    "listen_s": 191,
-    "sessions": 1
-   },
-   {
-    "uuid": "1c3e8be2-5b14-4933-bad3-87cbc227cba4",
-    "name": "Deutschlandfunk | DLF | MP3 128k",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 75,
-    "sessions": 1
-   }
-  ],
+  "24h": [],
   "7d": [
    {
     "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T10:59:45Z",
+ "generated": "2026-12-31T18:48:06Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -49,6 +49,14 @@
     "language": "",
     "country": "FR",
     "listen_s": 51,
+    "sessions": 1
+   },
+   {
+    "uuid": "9642530a-0601-11e8-ae97-52543be04c81",
+    "name": "1A Fitness Hits",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 39,
     "sessions": 1
    },
    {
@@ -166,14 +174,6 @@
     "sessions": 2
    },
    {
-    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
-    "name": "Always ELVIS Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 1430,
-    "sessions": 2
-   },
-   {
     "uuid": "9640449d-0601-11e8-ae97-52543be04c81",
     "name": "Radio Caprice - Progressive House",
     "language": "",
@@ -195,6 +195,14 @@
     "language": "",
     "country": "DE",
     "listen_s": 1153,
+    "sessions": 1
+   },
+   {
+    "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
+    "name": "Always ELVIS Radio",
+    "language": "",
+    "country": "DK",
+    "listen_s": 736,
     "sessions": 1
    },
    {
@@ -222,28 +230,12 @@
     "sessions": 4
    },
    {
-    "uuid": "1dac630c-3225-49a7-91ba-49cc07ec479c",
-    "name": "Ole Land Radio",
-    "language": "english",
-    "country": "DE",
-    "listen_s": 481,
-    "sessions": 1
-   },
-   {
     "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
     "name": "Русское Радио",
     "language": "russian",
     "country": "RU",
     "listen_s": 468,
     "sessions": 2
-   },
-   {
-    "uuid": "fc26ad0b-b957-4747-8f74-eae753fd0a1f",
-    "name": "ABC triple j (QLD)",
-    "language": "english",
-    "country": "AU",
-    "listen_s": 362,
-    "sessions": 1
    },
    {
     "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
@@ -314,14 +306,6 @@
     "name": "Радио Мир (Барнаул)",
     "language": "rus",
     "country": "RU",
-    "listen_s": 146,
-    "sessions": 1
-   },
-   {
-    "uuid": "186552af-3059-11e9-8f31-52543be04c81",
-    "name": "Mehr neue Musik",
-    "language": "german",
-    "country": "DE",
     "listen_s": 146,
     "sessions": 1
    },
@@ -414,6 +398,14 @@
     "sessions": 1
    },
    {
+    "uuid": "9642530a-0601-11e8-ae97-52543be04c81",
+    "name": "1A Fitness Hits",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 39,
+    "sessions": 1
+   },
+   {
     "uuid": "96da2d3d-89e9-11e9-ad01-52543be04c81",
     "name": "Italo Sound Radio",
     "language": "english",
@@ -478,28 +470,44 @@
     "sessions": 1
    },
    {
-    "uuid": "8e247d1e-294c-4e0f-b223-11971263d283",
-    "name": "Always Elvis Radio",
-    "language": "",
-    "country": "DK",
-    "listen_s": 26,
-    "sessions": 1
-   },
-   {
-    "uuid": "de832983-1d56-47f0-9922-9043af95488c",
-    "name": "WDR 4 Aachen",
-    "language": "",
-    "country": "DE",
-    "listen_s": 25,
-    "sessions": 1
-   },
-   {
     "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
     "name": "Radio Armisa",
     "language": "english",
     "country": "IT",
     "listen_s": 24,
     "sessions": 2
+   },
+   {
+    "uuid": "8594e436-912b-42e2-bb47-48a4877216ed",
+    "name": "WRadio Colombia",
+    "language": "spanish",
+    "country": "CO",
+    "listen_s": 23,
+    "sessions": 1
+   },
+   {
+    "uuid": "91cce207-bf19-470b-b860-d24cf5707861",
+    "name": "Raysland Radio",
+    "language": "english",
+    "country": "PH",
+    "listen_s": 23,
+    "sessions": 1
+   },
+   {
+    "uuid": "960f13ae-0601-11e8-ae97-52543be04c81",
+    "name": "radio SAW - 90er",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 23,
+    "sessions": 1
+   },
+   {
+    "uuid": "9645613e-9f04-4e4f-8579-eefad17338af",
+    "name": "WAOB Catholic Radio 106.7 FM - Pittsburgh, PA",
+    "language": "english",
+    "country": "US",
+    "listen_s": 22,
+    "sessions": 1
    }
   ]
  }

@@ -1,30 +1,70 @@
 {
- "generated": "2026-12-31T02:45:31Z",
+ "generated": "2026-12-31T10:59:45Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
-   {
-    "uuid": "d39ab442-6c34-4097-afd0-e298ac21e50c",
-    "name": "Nostalgie HQ",
-    "language": "",
-    "country": "FR",
-    "listen_s": 2428,
-    "sessions": 1
-   },
    {
     "uuid": "2339633c-134c-441c-9564-1095de560d3e",
     "name": "Deep House Energy",
     "language": "",
     "country": "RO",
-    "listen_s": 2329,
+    "listen_s": 3241,
     "sessions": 1
    },
    {
-    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
-    "name": "France Inter",
+    "uuid": "961f9f7f-0601-11e8-ae97-52543be04c81",
+    "name": "Jazz London Radio",
+    "language": "",
+    "country": "GB",
+    "listen_s": 1787,
+    "sessions": 1
+   },
+   {
+    "uuid": "961362ef-0601-11e8-ae97-52543be04c81",
+    "name": "Jazz Radio Gospel",
     "language": "french",
     "country": "FR",
-    "listen_s": 38,
+    "listen_s": 561,
+    "sessions": 1
+   },
+   {
+    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
+    "name": "Sud Radio",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 262,
+    "sessions": 1
+   },
+   {
+    "uuid": "880a5806-da39-4954-bb96-cf2e30a3cb39",
+    "name": "LiSTNR - Deep House (HLS)",
+    "language": "english",
+    "country": "AU",
+    "listen_s": 184,
+    "sessions": 1
+   },
+   {
+    "uuid": "cbca0f46-ced9-4154-8157-c87039765207",
+    "name": "📺 RFI Monde",
+    "language": "",
+    "country": "FR",
+    "listen_s": 51,
+    "sessions": 1
+   },
+   {
+    "uuid": "31074f8a-e6f4-11e9-a96c-52543be04c81",
+    "name": "France Info",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 27,
+    "sessions": 1
+   },
+   {
+    "uuid": "01b15626-3bb8-456f-a386-fb5b00ac555a",
+    "name": "DRUMFUNK.RU",
+    "language": "",
+    "country": "RU",
+    "listen_s": 18,
     "sessions": 1
    },
    {
@@ -36,11 +76,27 @@
     "sessions": 1
    },
    {
-    "uuid": "01b15626-3bb8-456f-a386-fb5b00ac555a",
-    "name": "DRUMFUNK.RU",
+    "uuid": "042d3140-227c-4fac-9387-4903b692d5f2",
+    "name": "RTL",
     "language": "",
-    "country": "RU",
-    "listen_s": 3,
+    "country": "FR",
+    "listen_s": 14,
+    "sessions": 1
+   },
+   {
+    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
+    "name": "France Inter",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 12,
+    "sessions": 1
+   },
+   {
+    "uuid": "26e53a33-36a6-44de-a5e2-aa9083797e35",
+    "name": "RFM",
+    "language": "",
+    "country": "FR",
+    "listen_s": 4,
     "sessions": 1
    }
   ],
@@ -52,6 +108,14 @@
     "country": "ES",
     "listen_s": 3797,
     "sessions": 7
+   },
+   {
+    "uuid": "2339633c-134c-441c-9564-1095de560d3e",
+    "name": "Deep House Energy",
+    "language": "",
+    "country": "RO",
+    "listen_s": 3241,
+    "sessions": 1
    },
    {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
@@ -66,8 +130,8 @@
     "name": "France Inter",
     "language": "french",
     "country": "FR",
-    "listen_s": 2518,
-    "sessions": 10
+    "listen_s": 2530,
+    "sessions": 11
    },
    {
     "uuid": "d39ab442-6c34-4097-afd0-e298ac21e50c",
@@ -78,20 +142,20 @@
     "sessions": 2
    },
    {
-    "uuid": "2339633c-134c-441c-9564-1095de560d3e",
-    "name": "Deep House Energy",
-    "language": "",
-    "country": "RO",
-    "listen_s": 2359,
-    "sessions": 1
-   },
-   {
     "uuid": "042d3140-227c-4fac-9387-4903b692d5f2",
     "name": "RTL",
     "language": "",
     "country": "FR",
-    "listen_s": 2123,
-    "sessions": 5
+    "listen_s": 2137,
+    "sessions": 6
+   },
+   {
+    "uuid": "961f9f7f-0601-11e8-ae97-52543be04c81",
+    "name": "Jazz London Radio",
+    "language": "",
+    "country": "GB",
+    "listen_s": 1787,
+    "sessions": 1
    },
    {
     "uuid": "ac3e8614-f467-4af4-83a0-fff5e4e43e8d",
@@ -132,6 +196,14 @@
     "country": "DE",
     "listen_s": 1153,
     "sessions": 1
+   },
+   {
+    "uuid": "961362ef-0601-11e8-ae97-52543be04c81",
+    "name": "Jazz Radio Gospel",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 564,
+    "sessions": 2
    },
    {
     "uuid": "d9a0de1e-a4cb-481f-a414-556d02b7838d",
@@ -182,6 +254,14 @@
     "sessions": 3
    },
    {
+    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
+    "name": "Sud Radio",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 262,
+    "sessions": 1
+   },
+   {
     "uuid": "e1615580-ddfc-47bf-b616-c14843352c80",
     "name": "Radio Seefunk Lovesongs",
     "language": "",
@@ -195,6 +275,14 @@
     "language": "",
     "country": "IE",
     "listen_s": 191,
+    "sessions": 1
+   },
+   {
+    "uuid": "880a5806-da39-4954-bb96-cf2e30a3cb39",
+    "name": "LiSTNR - Deep House (HLS)",
+    "language": "english",
+    "country": "AU",
+    "listen_s": 184,
     "sessions": 1
    },
    {
@@ -302,6 +390,14 @@
     "sessions": 1
    },
    {
+    "uuid": "cbca0f46-ced9-4154-8157-c87039765207",
+    "name": "📺 RFI Monde",
+    "language": "",
+    "country": "FR",
+    "listen_s": 51,
+    "sessions": 1
+   },
+   {
     "uuid": "96286c14-0601-11e8-ae97-52543be04c81",
     "name": "RMC 90",
     "language": "italian",
@@ -358,6 +454,14 @@
     "sessions": 1
    },
    {
+    "uuid": "31074f8a-e6f4-11e9-a96c-52543be04c81",
+    "name": "France Info",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 30,
+    "sessions": 3
+   },
+   {
     "uuid": "721b72d8-4f71-469d-a965-b715a1332c50",
     "name": "DWDM Eagle FM 95.5",
     "language": "english",
@@ -396,54 +500,6 @@
     "country": "IT",
     "listen_s": 24,
     "sessions": 2
-   },
-   {
-    "uuid": "8594e436-912b-42e2-bb47-48a4877216ed",
-    "name": "WRadio Colombia",
-    "language": "spanish",
-    "country": "CO",
-    "listen_s": 23,
-    "sessions": 1
-   },
-   {
-    "uuid": "91cce207-bf19-470b-b860-d24cf5707861",
-    "name": "Raysland Radio",
-    "language": "english",
-    "country": "PH",
-    "listen_s": 23,
-    "sessions": 1
-   },
-   {
-    "uuid": "960f13ae-0601-11e8-ae97-52543be04c81",
-    "name": "radio SAW - 90er",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 23,
-    "sessions": 1
-   },
-   {
-    "uuid": "9645613e-9f04-4e4f-8579-eefad17338af",
-    "name": "WAOB Catholic Radio 106.7 FM - Pittsburgh, PA",
-    "language": "english",
-    "country": "US",
-    "listen_s": 22,
-    "sessions": 1
-   },
-   {
-    "uuid": "3bba7ce6-b2b7-450a-88d1-ddf4da026bda",
-    "name": "90s 90s Millennium",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 22,
-    "sessions": 1
-   },
-   {
-    "uuid": "3be3c4dc-b41b-11e8-afe1-52543be04c81",
-    "name": "90s90s Dance",
-    "language": "",
-    "country": "DE",
-    "listen_s": 21,
-    "sessions": 1
    }
   ]
  }

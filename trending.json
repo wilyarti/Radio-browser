@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01T08:24:27Z",
+ "generated": "2027-01-01T17:28:21Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -44,43 +44,11 @@
     "sessions": 1
    },
    {
-    "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
-    "name": "Sud Radio",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 262,
-    "sessions": 1
-   },
-   {
     "uuid": "f65094f5-2cae-4d4e-ab4a-12f2e7d274bb",
     "name": "Deep House Radio - Bucharest Romania",
     "language": "",
     "country": "RO",
     "listen_s": 116,
-    "sessions": 1
-   },
-   {
-    "uuid": "cbca0f46-ced9-4154-8157-c87039765207",
-    "name": "📺 RFI Monde",
-    "language": "",
-    "country": "FR",
-    "listen_s": 51,
-    "sessions": 1
-   },
-   {
-    "uuid": "9642530a-0601-11e8-ae97-52543be04c81",
-    "name": "1A Fitness Hits",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 39,
-    "sessions": 1
-   },
-   {
-    "uuid": "31074f8a-e6f4-11e9-a96c-52543be04c81",
-    "name": "France Info",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 27,
     "sessions": 1
    },
    {
@@ -92,27 +60,11 @@
     "sessions": 1
    },
    {
-    "uuid": "01b15626-3bb8-456f-a386-fb5b00ac555a",
-    "name": "DRUMFUNK.RU",
-    "language": "",
-    "country": "RU",
-    "listen_s": 18,
-    "sessions": 1
-   },
-   {
-    "uuid": "042d3140-227c-4fac-9387-4903b692d5f2",
-    "name": "RTL",
-    "language": "",
-    "country": "FR",
-    "listen_s": 14,
-    "sessions": 1
-   },
-   {
-    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
-    "name": "France Inter",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 12,
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 20,
     "sessions": 1
    },
    {
@@ -137,14 +89,6 @@
     "language": "",
     "country": "IE",
     "listen_s": 5,
-    "sessions": 1
-   },
-   {
-    "uuid": "26e53a33-36a6-44de-a5e2-aa9083797e35",
-    "name": "RFM",
-    "language": "",
-    "country": "FR",
-    "listen_s": 4,
     "sessions": 1
    }
   ],
@@ -390,14 +334,6 @@
     "sessions": 2
    },
    {
-    "uuid": "b7bef3bc-9fa3-4a3f-a86a-46720a6bfe0f",
-    "name": "herrlichkeit-fuer-christus",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 126,
-    "sessions": 1
-   },
-   {
     "uuid": "f65094f5-2cae-4d4e-ab4a-12f2e7d274bb",
     "name": "Deep House Radio - Bucharest Romania",
     "language": "",
@@ -508,6 +444,14 @@
     "country": "GB",
     "listen_s": 34,
     "sessions": 2
+   },
+   {
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 32,
+    "sessions": 3
    },
    {
     "uuid": "dd3e0202-7b5e-49ea-b2fc-b9280daf00c5",

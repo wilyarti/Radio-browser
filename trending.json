@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01T00:40:32Z",
+ "generated": "2027-01-01T08:24:27Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
@@ -8,7 +8,7 @@
     "name": "Klassik Radio - Live",
     "language": "german",
     "country": "DE",
-    "listen_s": 4860,
+    "listen_s": 14890,
     "sessions": 1
    },
    {
@@ -20,35 +20,11 @@
     "sessions": 1
    },
    {
-    "uuid": "2339633c-134c-441c-9564-1095de560d3e",
-    "name": "Deep House Energy",
-    "language": "",
-    "country": "RO",
-    "listen_s": 3241,
-    "sessions": 1
-   },
-   {
-    "uuid": "961f9f7f-0601-11e8-ae97-52543be04c81",
-    "name": "Jazz London Radio",
-    "language": "",
-    "country": "GB",
-    "listen_s": 1787,
-    "sessions": 1
-   },
-   {
     "uuid": "962c0432-0601-11e8-ae97-52543be04c81",
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
     "listen_s": 1146,
-    "sessions": 1
-   },
-   {
-    "uuid": "961362ef-0601-11e8-ae97-52543be04c81",
-    "name": "Jazz Radio Gospel",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 561,
     "sessions": 1
    },
    {
@@ -73,14 +49,6 @@
     "language": "french",
     "country": "FR",
     "listen_s": 262,
-    "sessions": 1
-   },
-   {
-    "uuid": "880a5806-da39-4954-bb96-cf2e30a3cb39",
-    "name": "LiSTNR - Deep House (HLS)",
-    "language": "english",
-    "country": "AU",
-    "listen_s": 184,
     "sessions": 1
    },
    {
@@ -129,14 +97,6 @@
     "language": "",
     "country": "RU",
     "listen_s": 18,
-    "sessions": 1
-   },
-   {
-    "uuid": "dd032a09-a9f0-4154-a4ad-ebe84eec1287",
-    "name": "Hotmix Deep House",
-    "language": "",
-    "country": "FR",
-    "listen_s": 15,
     "sessions": 1
    },
    {
@@ -194,7 +154,7 @@
     "name": "Klassik Radio - Live",
     "language": "german",
     "country": "DE",
-    "listen_s": 4860,
+    "listen_s": 14890,
     "sessions": 1
    },
    {

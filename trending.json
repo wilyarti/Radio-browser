@@ -1,16 +1,8 @@
 {
- "generated": "2027-01-01T23:41:09Z",
+ "generated": "2027-01-02T06:24:10Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
-   {
-    "uuid": "ffd351fe-219e-4c6e-b14f-9c2e02fbe45e",
-    "name": "Klassik Radio - Live",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 13570,
-    "sessions": 1
-   },
    {
     "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
     "name": "Christmas FM Non-stop!",
@@ -38,14 +30,6 @@
     "sessions": 3
    },
    {
-    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
-    "name": "Misterio FM",
-    "language": "spanish",
-    "country": "ES",
-    "listen_s": 3808,
-    "sessions": 8
-   },
-   {
     "uuid": "51b7f8ff-bbe9-4c74-8f53-0cda9f16eaec",
     "name": "DFM - Vocal Trance",
     "language": "russian",
@@ -62,12 +46,12 @@
     "sessions": 1
    },
    {
-    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
-    "name": "France Inter",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 2530,
-    "sessions": 11
+    "uuid": "bbaa52e1-c9ab-4795-8410-dfbecf85efb6",
+    "name": "Misterio FM",
+    "language": "spanish",
+    "country": "ES",
+    "listen_s": 3028,
+    "sessions": 3
    },
    {
     "uuid": "d39ab442-6c34-4097-afd0-e298ac21e50c",
@@ -78,28 +62,12 @@
     "sessions": 2
    },
    {
-    "uuid": "042d3140-227c-4fac-9387-4903b692d5f2",
-    "name": "RTL",
-    "language": "",
-    "country": "FR",
-    "listen_s": 2137,
-    "sessions": 6
-   },
-   {
     "uuid": "961f9f7f-0601-11e8-ae97-52543be04c81",
     "name": "Jazz London Radio",
     "language": "",
     "country": "GB",
     "listen_s": 1787,
     "sessions": 1
-   },
-   {
-    "uuid": "ac3e8614-f467-4af4-83a0-fff5e4e43e8d",
-    "name": "Paradise Radio",
-    "language": "english",
-    "country": "KY",
-    "listen_s": 1605,
-    "sessions": 2
    },
    {
     "uuid": "9640449d-0601-11e8-ae97-52543be04c81",
@@ -142,22 +110,6 @@
     "sessions": 1
    },
    {
-    "uuid": "f760fce4-6d26-4203-9eb6-cf25e8799716",
-    "name": "France Inter",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 494,
-    "sessions": 4
-   },
-   {
-    "uuid": "033fe547-b71c-4ea0-8274-e6522444629c",
-    "name": "Русское Радио",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 468,
-    "sessions": 2
-   },
-   {
     "uuid": "ea949437-acea-40e1-ab43-045fb7aed40b",
     "name": "Always ELVIS Radio",
     "language": "",
@@ -172,14 +124,6 @@
     "country": "DE",
     "listen_s": 318,
     "sessions": 1
-   },
-   {
-    "uuid": "962a1abd-0601-11e8-ae97-52543be04c81",
-    "name": "Радио «Комсомольская Правда» | КП Россия",
-    "language": "russian",
-    "country": "RU",
-    "listen_s": 274,
-    "sessions": 3
    },
    {
     "uuid": "12300aac-86c0-41ea-9a72-eba52a2c114d",
@@ -214,14 +158,6 @@
     "sessions": 1
    },
    {
-    "uuid": "81b88161-c3f7-4958-8165-7d408d7689db",
-    "name": "Fun Radio  Chill",
-    "language": "slovak",
-    "country": "SK",
-    "listen_s": 170,
-    "sessions": 1
-   },
-   {
     "uuid": "963c8518-0601-11e8-ae97-52543be04c81",
     "name": "Heart",
     "language": "english",
@@ -246,35 +182,11 @@
     "sessions": 1
    },
    {
-    "uuid": "ba4fb8a4-ae15-4100-9de3-ca9bfcb800f8",
-    "name": "Mundo Oculto - PlexusRadio.com",
-    "language": "english",
-    "country": "ES",
-    "listen_s": 135,
-    "sessions": 2
-   },
-   {
-    "uuid": "129fe683-26b4-4c7b-977b-b894b47191f1",
-    "name": "NOTICIAS Y DEPORTES 1330 (Los Ángeles) - 1330 AM - KWKW - Lotus Communications -",
-    "language": "spanish",
-    "country": "MX",
-    "listen_s": 132,
-    "sessions": 2
-   },
-   {
     "uuid": "f65094f5-2cae-4d4e-ab4a-12f2e7d274bb",
     "name": "Deep House Radio - Bucharest Romania",
     "language": "",
     "country": "RO",
     "listen_s": 116,
-    "sessions": 1
-   },
-   {
-    "uuid": "50b0772c-d8cc-11e9-a861-52543be04c81",
-    "name": "TOP FM base",
-    "language": "",
-    "country": "",
-    "listen_s": 85,
     "sessions": 1
    },
    {
@@ -300,6 +212,14 @@
     "country": "US",
     "listen_s": 75,
     "sessions": 1
+   },
+   {
+    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
+    "name": "France Inter",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 54,
+    "sessions": 4
    },
    {
     "uuid": "9639f338-0601-11e8-ae97-52543be04c81",
@@ -342,14 +262,6 @@
     "sessions": 1
    },
    {
-    "uuid": "96da2d3d-89e9-11e9-ad01-52543be04c81",
-    "name": "Italo Sound Radio",
-    "language": "english",
-    "country": "IT",
-    "listen_s": 36,
-    "sessions": 1
-   },
-   {
     "uuid": "93dda347-fb16-448c-9827-6028e0df82d2",
     "name": "ВАШЕ РАДИО",
     "language": "english",
@@ -374,14 +286,6 @@
     "sessions": 2
    },
    {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 32,
-    "sessions": 3
-   },
-   {
     "uuid": "dd3e0202-7b5e-49ea-b2fc-b9280daf00c5",
     "name": "Radio Company 90",
     "language": "italian",
@@ -394,8 +298,8 @@
     "name": "France Info",
     "language": "french",
     "country": "FR",
-    "listen_s": 30,
-    "sessions": 3
+    "listen_s": 29,
+    "sessions": 2
    },
    {
     "uuid": "721b72d8-4f71-469d-a965-b715a1332c50",
@@ -406,6 +310,14 @@
     "sessions": 1
    },
    {
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 26,
+    "sessions": 2
+   },
+   {
     "uuid": "ae5fc3d3-bdde-4ac1-b7b7-45f07baccf66",
     "name": "FluxFM - XRadio – 90’s Channel",
     "language": "english",
@@ -414,12 +326,92 @@
     "sessions": 1
    },
    {
-    "uuid": "b1201e74-2979-44d8-866e-02f74347a8d0",
-    "name": "Radio Armisa",
+    "uuid": "8594e436-912b-42e2-bb47-48a4877216ed",
+    "name": "WRadio Colombia",
+    "language": "spanish",
+    "country": "CO",
+    "listen_s": 23,
+    "sessions": 1
+   },
+   {
+    "uuid": "91cce207-bf19-470b-b860-d24cf5707861",
+    "name": "Raysland Radio",
     "language": "english",
-    "country": "IT",
-    "listen_s": 24,
+    "country": "PH",
+    "listen_s": 23,
+    "sessions": 1
+   },
+   {
+    "uuid": "960f13ae-0601-11e8-ae97-52543be04c81",
+    "name": "radio SAW - 90er",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 23,
+    "sessions": 1
+   },
+   {
+    "uuid": "042d3140-227c-4fac-9387-4903b692d5f2",
+    "name": "RTL",
+    "language": "",
+    "country": "FR",
+    "listen_s": 22,
     "sessions": 2
+   },
+   {
+    "uuid": "9645613e-9f04-4e4f-8579-eefad17338af",
+    "name": "WAOB Catholic Radio 106.7 FM - Pittsburgh, PA",
+    "language": "english",
+    "country": "US",
+    "listen_s": 22,
+    "sessions": 1
+   },
+   {
+    "uuid": "3bba7ce6-b2b7-450a-88d1-ddf4da026bda",
+    "name": "90s 90s Millennium",
+    "language": "german",
+    "country": "DE",
+    "listen_s": 22,
+    "sessions": 1
+   },
+   {
+    "uuid": "191bc3a9-845b-4e9f-aca9-e3c7344b6a87",
+    "name": "Deep One",
+    "language": "russian",
+    "country": "RU",
+    "listen_s": 21,
+    "sessions": 1
+   },
+   {
+    "uuid": "3be3c4dc-b41b-11e8-afe1-52543be04c81",
+    "name": "90s90s Dance",
+    "language": "",
+    "country": "DE",
+    "listen_s": 21,
+    "sessions": 1
+   },
+   {
+    "uuid": "97dea59d-701b-41cb-8720-256234b1c1dc",
+    "name": "Radio 1160 FM lima",
+    "language": "spanish",
+    "country": "PE",
+    "listen_s": 21,
+    "sessions": 1
+   },
+   {
+    "uuid": "01b15626-3bb8-456f-a386-fb5b00ac555a",
+    "name": "DRUMFUNK.RU",
+    "language": "",
+    "country": "RU",
+    "listen_s": 21,
+    "sessions": 2
+   },
+   {
+    "uuid": "96191d31-0601-11e8-ae97-52543be04c81",
+    "name": "181.FM - Lite 90's",
+    "language": "english",
+    "country": "US",
+    "listen_s": 20,
+    "sessions": 1
    }
   ]
  }

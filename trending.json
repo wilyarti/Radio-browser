@@ -1,14 +1,38 @@
 {
- "generated": "2027-01-02T06:24:10Z",
+ "generated": "2027-01-02T14:31:21Z",
  "since": "2026-12-02T04:18:00Z",
  "windows": {
   "24h": [
    {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 20,
+    "uuid": "d4ed26a1-5714-4916-90b2-e233b2f7daa4",
+    "name": "Moonrise Radio",
+    "language": "english",
+    "country": "RO",
+    "listen_s": 24,
+    "sessions": 1
+   },
+   {
+    "uuid": "d5bb22c2-75a0-4cec-a39b-cdd936bebc51",
+    "name": "We Radio",
+    "language": "romanian",
+    "country": "RO",
+    "listen_s": 14,
+    "sessions": 1
+   },
+   {
+    "uuid": "b7f335dd-edd3-4864-838d-850ace22eee6",
+    "name": "BDPST ROCK -  96 kbit/s;",
+    "language": "hungarian",
+    "country": "HU",
+    "listen_s": 12,
+    "sessions": 1
+   },
+   {
+    "uuid": "0bc778ae-1f96-45f2-98c4-bffba88325bb",
+    "name": "Szépvíz FM Rádió -Frumoasa 101.7 FM",
+    "language": "hungarian",
+    "country": "RO",
+    "listen_s": 5,
     "sessions": 1
    }
   ],
@@ -26,8 +50,8 @@
     "name": "Sunshine Live - Drum 'N' Bass",
     "language": "german",
     "country": "DE",
-    "listen_s": 4016,
-    "sessions": 3
+    "listen_s": 3995,
+    "sessions": 2
    },
    {
     "uuid": "51b7f8ff-bbe9-4c74-8f53-0cda9f16eaec",
@@ -50,16 +74,16 @@
     "name": "Misterio FM",
     "language": "spanish",
     "country": "ES",
-    "listen_s": 3028,
-    "sessions": 3
+    "listen_s": 3024,
+    "sessions": 2
    },
    {
     "uuid": "d39ab442-6c34-4097-afd0-e298ac21e50c",
     "name": "Nostalgie HQ",
     "language": "",
     "country": "FR",
-    "listen_s": 2430,
-    "sessions": 2
+    "listen_s": 2428,
+    "sessions": 1
    },
    {
     "uuid": "961f9f7f-0601-11e8-ae97-52543be04c81",
@@ -98,8 +122,8 @@
     "name": "Jazz Radio Gospel",
     "language": "french",
     "country": "FR",
-    "listen_s": 564,
-    "sessions": 2
+    "listen_s": 561,
+    "sessions": 1
    },
    {
     "uuid": "d9a0de1e-a4cb-481f-a414-556d02b7838d",
@@ -134,14 +158,6 @@
     "sessions": 1
    },
    {
-    "uuid": "e1615580-ddfc-47bf-b616-c14843352c80",
-    "name": "Radio Seefunk Lovesongs",
-    "language": "",
-    "country": "DE",
-    "listen_s": 212,
-    "sessions": 1
-   },
-   {
     "uuid": "cfb55d7d-9576-4dc8-ac00-e8e912e10578",
     "name": "Deephouse radio",
     "language": "",
@@ -155,22 +171,6 @@
     "language": "english",
     "country": "AU",
     "listen_s": 184,
-    "sessions": 1
-   },
-   {
-    "uuid": "963c8518-0601-11e8-ae97-52543be04c81",
-    "name": "Heart",
-    "language": "english",
-    "country": "GB",
-    "listen_s": 162,
-    "sessions": 2
-   },
-   {
-    "uuid": "a1382ead-1c26-4ba7-a431-c5e17fb4e577",
-    "name": "Rádio KIKS - Big 90s",
-    "language": "slovak",
-    "country": "SK",
-    "listen_s": 150,
     "sessions": 1
    },
    {
@@ -190,43 +190,11 @@
     "sessions": 1
    },
    {
-    "uuid": "738363a2-edee-4ac6-b110-2ef70c4d06b9",
-    "name": "GotRadio - 90s Alternative",
-    "language": "english",
-    "country": "US",
-    "listen_s": 79,
-    "sessions": 1
-   },
-   {
     "uuid": "1c3e8be2-5b14-4933-bad3-87cbc227cba4",
     "name": "Deutschlandfunk | DLF | MP3 128k",
     "language": "german",
     "country": "DE",
     "listen_s": 75,
-    "sessions": 1
-   },
-   {
-    "uuid": "960761d5-0601-11e8-ae97-52543be04c81",
-    "name": ".977 90s",
-    "language": "english",
-    "country": "US",
-    "listen_s": 75,
-    "sessions": 1
-   },
-   {
-    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
-    "name": "France Inter",
-    "language": "french",
-    "country": "FR",
-    "listen_s": 54,
-    "sessions": 4
-   },
-   {
-    "uuid": "9639f338-0601-11e8-ae97-52543be04c81",
-    "name": "R101 '90",
-    "language": "italian",
-    "country": "IT",
-    "listen_s": 52,
     "sessions": 1
    },
    {
@@ -238,12 +206,12 @@
     "sessions": 1
    },
    {
-    "uuid": "96286c14-0601-11e8-ae97-52543be04c81",
-    "name": "RMC 90",
-    "language": "italian",
-    "country": "IT",
-    "listen_s": 51,
-    "sessions": 1
+    "uuid": "71ab8906-a508-4f98-a498-8840b41b79d5",
+    "name": "France Inter",
+    "language": "french",
+    "country": "FR",
+    "listen_s": 50,
+    "sessions": 2
    },
    {
     "uuid": "bb35748f-3cf8-4916-99a1-fa289b6cc7a9",
@@ -270,52 +238,12 @@
     "sessions": 1
    },
    {
-    "uuid": "960daef6-0601-11e8-ae97-52543be04c81",
-    "name": "Hit Radio FFH - 90er (MP3)",
-    "language": "",
-    "country": "DE",
-    "listen_s": 34,
-    "sessions": 1
-   },
-   {
-    "uuid": "c4077677-dc2f-11e9-a8ba-52543be04c81",
-    "name": "Heart 80s",
-    "language": "english",
-    "country": "GB",
-    "listen_s": 34,
-    "sessions": 2
-   },
-   {
-    "uuid": "dd3e0202-7b5e-49ea-b2fc-b9280daf00c5",
-    "name": "Radio Company 90",
-    "language": "italian",
-    "country": "IT",
-    "listen_s": 31,
-    "sessions": 1
-   },
-   {
     "uuid": "31074f8a-e6f4-11e9-a96c-52543be04c81",
     "name": "France Info",
     "language": "french",
     "country": "FR",
-    "listen_s": 29,
-    "sessions": 2
-   },
-   {
-    "uuid": "721b72d8-4f71-469d-a965-b715a1332c50",
-    "name": "DWDM Eagle FM 95.5",
-    "language": "english",
-    "country": "PH",
     "listen_s": 27,
     "sessions": 1
-   },
-   {
-    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
-    "name": "Christmas FM Non-stop!",
-    "language": "italian",
-    "country": "FI",
-    "listen_s": 26,
-    "sessions": 2
    },
    {
     "uuid": "ae5fc3d3-bdde-4ac1-b7b7-45f07baccf66",
@@ -326,11 +254,11 @@
     "sessions": 1
    },
    {
-    "uuid": "8594e436-912b-42e2-bb47-48a4877216ed",
-    "name": "WRadio Colombia",
-    "language": "spanish",
-    "country": "CO",
-    "listen_s": 23,
+    "uuid": "d4ed26a1-5714-4916-90b2-e233b2f7daa4",
+    "name": "Moonrise Radio",
+    "language": "english",
+    "country": "RO",
+    "listen_s": 24,
     "sessions": 1
    },
    {
@@ -342,34 +270,10 @@
     "sessions": 1
    },
    {
-    "uuid": "960f13ae-0601-11e8-ae97-52543be04c81",
-    "name": "radio SAW - 90er",
-    "language": "german",
-    "country": "DE",
-    "listen_s": 23,
-    "sessions": 1
-   },
-   {
-    "uuid": "042d3140-227c-4fac-9387-4903b692d5f2",
-    "name": "RTL",
-    "language": "",
-    "country": "FR",
-    "listen_s": 22,
-    "sessions": 2
-   },
-   {
     "uuid": "9645613e-9f04-4e4f-8579-eefad17338af",
     "name": "WAOB Catholic Radio 106.7 FM - Pittsburgh, PA",
     "language": "english",
     "country": "US",
-    "listen_s": 22,
-    "sessions": 1
-   },
-   {
-    "uuid": "3bba7ce6-b2b7-450a-88d1-ddf4da026bda",
-    "name": "90s 90s Millennium",
-    "language": "german",
-    "country": "DE",
     "listen_s": 22,
     "sessions": 1
    },
@@ -382,22 +286,6 @@
     "sessions": 1
    },
    {
-    "uuid": "3be3c4dc-b41b-11e8-afe1-52543be04c81",
-    "name": "90s90s Dance",
-    "language": "",
-    "country": "DE",
-    "listen_s": 21,
-    "sessions": 1
-   },
-   {
-    "uuid": "97dea59d-701b-41cb-8720-256234b1c1dc",
-    "name": "Radio 1160 FM lima",
-    "language": "spanish",
-    "country": "PE",
-    "listen_s": 21,
-    "sessions": 1
-   },
-   {
     "uuid": "01b15626-3bb8-456f-a386-fb5b00ac555a",
     "name": "DRUMFUNK.RU",
     "language": "",
@@ -406,11 +294,147 @@
     "sessions": 2
    },
    {
-    "uuid": "96191d31-0601-11e8-ae97-52543be04c81",
-    "name": "181.FM - Lite 90's",
+    "uuid": "595687e1-9fa0-49d7-8cb7-d6ed63f6d8b3",
+    "name": "Christmas FM Non-stop!",
+    "language": "italian",
+    "country": "FI",
+    "listen_s": 20,
+    "sessions": 1
+   },
+   {
+    "uuid": "ae81beef-726e-4fbd-9c80-20d3237e2967",
+    "name": "EuropaFM",
+    "language": "romanian",
+    "country": "RO",
+    "listen_s": 19,
+    "sessions": 1
+   },
+   {
+    "uuid": "202d25e7-1c11-4598-9585-c13e75165e5b",
+    "name": "Auckland 80's",
+    "language": "english",
+    "country": "NZ",
+    "listen_s": 18,
+    "sessions": 1
+   },
+   {
+    "uuid": "dd032a09-a9f0-4154-a4ad-ebe84eec1287",
+    "name": "Hotmix Deep House",
+    "language": "",
+    "country": "FR",
+    "listen_s": 15,
+    "sessions": 1
+   },
+   {
+    "uuid": "d5bb22c2-75a0-4cec-a39b-cdd936bebc51",
+    "name": "We Radio",
+    "language": "romanian",
+    "country": "RO",
+    "listen_s": 14,
+    "sessions": 1
+   },
+   {
+    "uuid": "2c260d07-110c-473c-8a7f-df4b937b31a8",
+    "name": "Radio Manarat",
+    "language": "arabic",
+    "country": "MA",
+    "listen_s": 14,
+    "sessions": 1
+   },
+   {
+    "uuid": "042d3140-227c-4fac-9387-4903b692d5f2",
+    "name": "RTL",
+    "language": "",
+    "country": "FR",
+    "listen_s": 14,
+    "sessions": 1
+   },
+   {
+    "uuid": "a996e9f4-b01e-4881-8fc7-7e034c8ae996",
+    "name": "สถานีวิทยุจังหวัดทหารบกลพบุรี AM 1197 KHz. Stereo",
+    "language": "thai",
+    "country": "TH",
+    "listen_s": 14,
+    "sessions": 1
+   },
+   {
+    "uuid": "24163c48-89c6-4d34-99b7-a3c2e9d4cadd",
+    "name": "yojosuknam Radio",
+    "language": "english",
+    "country": "KR",
+    "listen_s": 13,
+    "sessions": 1
+   },
+   {
+    "uuid": "b7f335dd-edd3-4864-838d-850ace22eee6",
+    "name": "BDPST ROCK -  96 kbit/s;",
+    "language": "hungarian",
+    "country": "HU",
+    "listen_s": 12,
+    "sessions": 1
+   },
+   {
+    "uuid": "c1792128-4c6a-4fd6-8f16-4115607c0f1b",
+    "name": "Retro-Ko Radio",
+    "language": "english",
+    "country": "JP",
+    "listen_s": 10,
+    "sessions": 1
+   },
+   {
+    "uuid": "d3eda505-e9d9-4c43-bb42-dae83d9566f6",
+    "name": "江苏经典流行音乐广播",
+    "language": "chinese",
+    "country": "CN",
+    "listen_s": 10,
+    "sessions": 1
+   },
+   {
+    "uuid": "db5b67b9-2239-44d7-885d-ea2120e65b61",
+    "name": "Rockabilly 626",
     "language": "english",
     "country": "US",
-    "listen_s": 20,
+    "listen_s": 9,
+    "sessions": 1
+   },
+   {
+    "uuid": "48ae85d1-56ad-41af-ba36-1cced2ac823e",
+    "name": "Klubrádió",
+    "language": "hungarian",
+    "country": "HU",
+    "listen_s": 8,
+    "sessions": 1
+   },
+   {
+    "uuid": "6fe38d95-866b-49ea-ae05-307a1316b5c4",
+    "name": "Rock Antenne - Rockabilly",
+    "language": "",
+    "country": "DE",
+    "listen_s": 7,
+    "sessions": 1
+   },
+   {
+    "uuid": "c174f4fc-6bca-4389-a8f0-a97badd2374a",
+    "name": "香港新城电台财经台",
+    "language": "chinese",
+    "country": "HK",
+    "listen_s": 7,
+    "sessions": 1
+   },
+   {
+    "uuid": "7471224a-fae1-4324-a912-6585db34fd7b",
+    "name": "Pyongyang FM Radio",
+    "language": "",
+    "country": "KP",
+    "listen_s": 6,
+    "sessions": 1
+   },
+   {
+    "uuid": "88a8205b-2ce7-4af9-990e-a55e336cd834",
+    "name": "Rockabilly Radio",
+    "language": "",
+    "country": "US",
+    "listen_s": 5,
     "sessions": 1
    }
   ]
